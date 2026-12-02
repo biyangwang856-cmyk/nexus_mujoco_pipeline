@@ -1,0 +1,337 @@
+"""Extend the copied Z32 HK and MSK-110 assets with contact-enabled fixtures."""
+
+import hashlib
+from pathlib import Path
+import shutil
+import struct
+import xml.etree.ElementTree as ET
+
+import numpy as np
+from scipy.spatial.transform import Rotation
+
+from lab_scene import FLOOR, place, section, vec
+
+
+CENTRIFUGE = "centrifuge_tube"
+CRIMP = "assemble_crimp_cell"
+CENTRIFUGE_DECK = .625
+PRESS_DECK = .752
+TUBE_LENGTH = .1158
+ROTOR_WELL_RADIUS = .0188
+RACK_CENTER = (.53338, -.2855)
+PART_DIMENSIONS = {
+    "case_shell": (.0095, .0016), "graphite_layer": (.008, .000175),
+    "separator": (.008, .00015), "zinc_sheet": (.006, .00015),
+    "spring_washer": (.008, .00020),
+}
+ADVANCED_INPUTS = {
+    CENTRIFUGE: ("instruments/z32hk/scene.xml", "contrainer/opentrons_50ml_tube.xml",
+                 "contrainer/opentrons_4in1_rack.xml"),
+    CRIMP: ("instruments/press.xml", *(f"cell/{part}.xml" for part in PART_DIMENSIONS)),
+}
+
+
+def load_xml(path):
+    root = ET.parse(path).getroot()
+    compiler = root.find("compiler")
+    if compiler is None or compiler.get("angle", "degree") == "degree":
+        for node in root.iter():
+            if "euler" in node.attrib:
+                node.set("euler", vec(np.deg2rad(np.fromstring(node.attrib["euler"], sep=" "))))
+            if "axisangle" in node.attrib:
+                angle = np.fromstring(node.attrib["axisangle"], sep=" ")
+                angle[-1] = np.deg2rad(angle[-1])
+                node.set("axisangle", vec(angle))
+    for parent in root.iter():
+        for index, node in reversed(tuple(enumerate(parent))):
+            if node.tag == "include":
+                extension = load_xml(path.parent / node.attrib["file"])
+                parent.remove(node)
+                for child in reversed(tuple(extension)):
+                    parent.insert(index, child)
+            elif node.tag in {"mesh", "texture", "hfield", "skin"} and node.get("file"):
+                node.set("file", str((path.parent / node.attrib["file"]).resolve()))
+    return root
+
+
+def merge_xml(destination, source, *, contacts=False):
+    tree = load_xml(source)
+    tags = ("asset", "default", "worldbody", "contact") if contacts else ("asset", "default", "worldbody")
+    for tag in tags:
+        for block in tree.findall(tag):
+            for item in block:
+                if tag == "worldbody" and item.tag != "body":
+                    continue
+                if tag == "asset" and item.get("type") == "skybox":
+                    continue
+                section(destination, tag).append(item)
+
+
+def box(parent, name, pos, half_size, rgba, **kwargs):
+    return ET.SubElement(parent, "geom", name=name, type="box", pos=vec(pos), size=vec(half_size), rgba=rgba, **kwargs)
+
+
+def cylinder(parent, name, pos, radius, half_height, rgba, **kwargs):
+    return ET.SubElement(parent, "geom", name=name, type="cylinder", pos=vec(pos),
+                         size=vec((radius, half_height)), rgba=rgba, **kwargs)
+
+
+def site(parent, name, pos):
+    return ET.SubElement(parent, "site", name=name, pos=vec(pos), size=".002", rgba="0 0 0 0")
+
+
+def ring(parent, prefix, x, y, z, inner, wall, height, color, count=12, **attrs):
+    radial = inner + wall / 2
+    tangential = radial * np.tan(np.pi / count) * 1.035
+    for i, angle in enumerate(np.linspace(0, 2*np.pi, count, endpoint=False)):
+        box(parent,f"{prefix}_{i:02d}",(x+radial*np.cos(angle),y+radial*np.sin(angle),z),
+            (wall/2,tangential,height/2),color,euler=vec((0.,0.,angle)),**attrs)
+
+
+def recessed_table(world, low, edge_y):
+    # The unchanged front workbench holds supplies. The instrument rests on a lower deck.
+    high = world.find("geom[@name='tabletop']")
+    high.set("pos", vec((.57,(-.64+edge_y)/2,FLOOR-.02)))
+    high.set("size", vec((.17,(edge_y+.64)/2,.02)))
+    box(world,"instrument_lower_deck",(.84,0.,low-.025),(.44,.64,.025),".22 .24 .26 1")
+
+
+def cut_closed_panels(source, output):
+    """Remove just the two painted lid-seating caps from the exterior mesh."""
+    raw = source.read_bytes()
+    vertices, normals, uv, faces = struct.unpack_from("<4i",raw)
+    verts = np.frombuffer(raw,dtype="<f4",count=vertices*3,offset=16).reshape(-1,3)
+    start = 16+4*(3*vertices+3*normals+2*uv)
+    tri = np.frombuffer(raw,dtype="<i4",count=faces*3,offset=start).reshape(-1,3)
+    height = verts[tri,2]
+    keep = ~((height.min(axis=1)>.292) & (np.ptp(height,axis=1)<.00001))
+    if not np.any(~keep):
+        raise ValueError("Z32 HK source mesh lacks the expected stock deck caps")
+    output.write_bytes(struct.pack("<4i",vertices,normals,uv,int(keep.sum()))+raw[16:start]+tri[keep].tobytes())
+
+
+def centrifuge_fixture(root, directory, selected_slot):
+    world = root.find("worldbody")
+    machine = world.find("body[@name='z32hk']")
+    place(machine,(.475,.026),CENTRIFUGE_DECK,Rotation.from_euler("z",-90,degrees=True))
+    recessed_table(world,CENTRIFUGE_DECK,-.184)
+    housing = root.find("asset/mesh[@name='housing']")
+    open_shell = (directory/"z32hk-open-housing.msh").resolve()
+    cut_closed_panels(Path(housing.attrib["file"]),open_shell)
+    housing.set("file",str(open_shell))
+    for name in ("cabinet_contact","cover_contact","cover_gasket"):
+        node = machine.find(f"geom[@name='{name}']")
+        machine.remove(node)
+    shell = ".53 .53 .49 1"
+    box(machine,"z32_base",(0,.325,.072),(.196,.323,.066),".64 .62 .57 1")
+    for sign in (-1,1):
+        box(machine,f"z32_side_{sign}",(sign*.185,.325,.238),(.014,.324,.060),shell)
+        box(machine,f"z32_chamber_wall_{sign}",(sign*.159,.193,.241),(.009,.156,.053),".38 .44 .47 1")
+    box(machine,"z32_front_backing",(0,.036,.240),(.165,.028,.054),shell)
+    box(machine,"z32_rear_deck",(0,.497,.232),(.194,.153,.065),shell)
+    box(machine,"z32_chamber_floor",(0,.201,.144),(.157,.142,.007),".39 .46 .49 1")
+    lid = machine.find("body[@name='closed_cover']")
+    lid.set("name","z32_lid")
+    lid.set("pos","0 .416 .318")
+    lid.remove(lid.find("inertial"))
+    lid.insert(0,ET.Element("joint",name="z32_lid_hinge",type="hinge",axis="-1 0 0",range="0 1.43",damping="1.8"))
+    lid.insert(1,ET.Element("inertial",pos="0 -.20 0",mass="1.4",diaginertia=".021 .020 .028"))
+    ET.SubElement(section(root,"actuator"),"position",name="z32_lid_hinge",joint="z32_lid_hinge",
+                  kp="80",kv="8",ctrlrange="0 1.43",forcerange="-55 55")
+    for geom in lid.findall("geom"):
+        geom.set("pos","0 -.416 -.318")
+    # Joint-origin offset leaves the visual cover in its original position when closed.
+    box(lid,"z32_lid_collision",(0,-.205,.0035),(.194,.202,.009),"0 0 0 0",group="3")
+    rotor = ET.SubElement(machine,"body",name="z32_rotor",pos="0 .197 .151")
+    ET.SubElement(rotor,"joint",name="z32_rotor_hinge",type="hinge",axis="0 0 1",limited="false",damping=".025")
+    ET.SubElement(rotor,"inertial",pos="0 0 .029",mass="1.0",diaginertia=".006 .006 .010")
+    ET.SubElement(section(root,"actuator"),"position",name="z32_rotor_hinge",joint="z32_rotor_hinge",
+                  kp="20",kv=".9",ctrlrange="-1 20",forcerange="-4 4")
+    cylinder(rotor,"z32_rotor_base",(0,0,.010),.120,.010,".28 .31 .35 1")
+    cylinder(rotor,"z32_rotor_hub",(0,0,.055),.024,.045,".56 .62 .66 1")
+    for slot in (1,2):
+        sign = 1. if slot == selected_slot else -1.
+        x,y = .077*sign,-.065*sign
+        rgba = ".18 .47 .53 1" if slot == 1 else ".41 .38 .57 1"
+        cylinder(rotor,f"z32_well_{slot}_seat",(x,y,.022),.023,.004,rgba)
+        ring(rotor,f"z32_well_{slot}_wall",x,y,.069,ROTOR_WELL_RADIUS,.004,.088,rgba)
+        site(rotor,f"z32_well_{slot}",(x,y,.026+TUBE_LENGTH))
+        if slot != selected_slot:
+            counterweight = ET.SubElement(rotor,"body",name="z32_counterbalance",pos=vec((x,y,.027)))
+            cylinder(counterweight,"z32_counterbalance_slug",(0,0,.044),.014,.044,".53 .56 .59 1",mass=".055")
+    for key,reach,color in (("lid",.125,".19 .43 .68 1"),("start",.211,".28 .65 .35 1")):
+        key_body = machine.find(f"frame/body[@name='key_{key}']")
+        slider = key_body.find("joint")
+        slider.set("range","0 .003")
+        slider.set("stiffness","580")
+        box(key_body,f"z32_{key}_standoff",(0,0,.019),(.004,.003,.016),color,mass=".004")
+        box(key_body,f"z32_{key}_extension",(reach*.5,0,.038),(reach*.5,.004,.003),color,mass=".010",
+            contype="1",conaffinity="3")
+        box(key_body,f"z32_{key}_paddle",(reach,0,.041),(.013,.010,.003),color,mass=".006",
+            contype="1",conaffinity="3",friction="1.1 .006 .001")
+        site(key_body,f"z32_{key}_paddle_face",(reach,0,.044))
+    indicator = cylinder(machine,"z32_indicator",(.150,.011,.292),.008,.004,".28 .29 .29 1",contype="0",conaffinity="0")
+    indicator.set("group","2")
+    tube = world.find("body[@name='ot_50ml_tube']")
+    tube.set("name","sample_tube")
+    tube.find("freejoint").set("name","sample_tube_free")
+    for geom in tube.findall("geom"):
+        if geom.get("name") == "ot_cap_collision":
+            geom.set("priority","2")
+            geom.set("friction","1.7 .024 .001")
+            geom.set("condim","6")
+    for rack_name in ("ot_50ml_rack","ot_50ml_top_plate"):
+        rack = world.find(f"body[@name='{rack_name}']")
+        rack.set("pos",vec((*RACK_CENTER,FLOOR)))
+    rack = world.find("body[@name='ot_50ml_rack']")
+    a1 = (-.02838,.01750)
+    cylinder(rack,"sample_rack_floor",(*a1,.003),.015,.003,".32 .34 .38 1")
+    site(rack,"sample_rack_seat",(*a1,.006+TUBE_LENGTH))
+    tube_pos = (*tuple(np.array(RACK_CENTER)+a1),FLOOR+.006+TUBE_LENGTH+.0005)
+    tube.set("pos",vec(tube_pos))
+
+
+def suction_tool(root, base):
+    import mujoco
+
+    model = mujoco.MjModel.from_xml_path(str(base))
+    data = mujoco.MjData(model)
+    mujoco.mj_forward(model,data)
+    tcp = data.site("tcp_r")
+    holder = model.body(int(model.site_bodyid[tcp.id]))
+    reference = data.body(holder.id)
+    basis = reference.xmat.reshape(3,3).T @ tcp.xmat.reshape(3,3)
+    origin = reference.xmat.reshape(3,3).T @ (tcp.xpos-reference.xpos)
+    parent = next(body for body in root.find("worldbody").iter("body") if body.get("name") == holder.name)
+    tool = ET.SubElement(parent,"body",name="gripper_r_support_link_suction",pos=vec(origin),
+                         quat=vec(np.roll(Rotation.from_matrix(basis).as_quat(),1)))
+    cylinder(tool,"press_suction_stem",(0,0,.033),.0028,.033,".36 .45 .51 1",contype="1",conaffinity="1",mass=".006")
+    cylinder(tool,"press_suction_pad",(0,0,.070),.0033,.002,".14 .58 .57 1",contype="1",conaffinity="1",mass=".002",
+             priority="2",solref=".012 1",friction="1.4 .002 .0003")
+    site(tool,"press_suction_site",(0,0,.072))
+
+
+def flat_layer_collision(body, source, name, radius, half_height, z):
+    """Use coplanar, inscribed strips for reliable contact at submillimeter thickness."""
+    limits = np.linspace(-.975*radius,.975*radius,8)
+    strips = [(float((left+right)/2),float((right-left)/2),
+               float(np.sqrt(radius**2-max(abs(left),abs(right))**2)))
+              for left,right in zip(limits[:-1],limits[1:],strict=True)]
+    total_area = sum(width*depth for _,width,depth in strips)
+    mass = float(source.attrib["mass"])
+    attributes = {key:value for key,value in source.attrib.items() if key not in {"name","type","size","pos","mass"}}
+    body.remove(source)
+    for index,(x,width,depth) in enumerate(strips):
+        geom_name = f"{name}_body" if index == len(strips)//2 else f"{name}_strip_{index}"
+        ET.SubElement(body,"geom",{**attributes,"name":geom_name,"type":"box","pos":vec((x,0.,z)),
+                      "size":vec((width,depth,half_height)),"mass":str(mass*width*depth/total_area)})
+
+
+def crimper_fixture(root, base):
+    world = root.find("worldbody")
+    machine = world.find("body[@name='press']")
+    root.find("option").set("timestep", "0.0005")
+    place(machine,(.620,-.174),PRESS_DECK,Rotation.from_euler("z",-90,degrees=True))
+    recessed_table(world,PRESS_DECK,-.340)
+    world.remove(world.find("body[@name='press_dummy']"))
+    suction_tool(root,base)
+    ram = machine.find("body[@name='press_ram']")
+    ram_contact = ram.find("geom[@name='press_lower_face']")
+    ram_contact.set("friction",".75 .008 .001")
+    ET.SubElement(section(root,"actuator"),"position",name="press_ram_slide",joint="press_ram_slide",
+                  kp="2300",kv="32",ctrlrange="0 .055",forcerange="-45 45")
+    ET.SubElement(section(root,"sensor"),"touch",name="press_contact",site="press_tool_contact")
+    # A captured horizontal feeder aligns a vertical die insert to the native ram.
+    shuttle = ET.SubElement(machine,"body",name="press_shuttle",pos="0 -.132 .169")
+    ET.SubElement(shuttle,"joint",name="press_shuttle_slide",type="slide",axis="0 1 0",range="0 .132",
+                  damping="5",frictionloss=".85",solreflimit=".006 1")
+    shuttle_color = ".30 .49 .55 1"
+    for side in (-1,1):
+        box(shuttle,f"shuttle_guide_{side}",(side*.031,-.020,-.010),(.005,.048,.003),shuttle_color,mass=".017")
+        box(machine,f"slide_rail_{side}",(side*.031,-.070,.150),(.004,.090,.004),".42 .46 .48 1")
+    box(shuttle,"shuttle_push_tab",(0,-.057,.016),(.024,.011,.010),".94 .53 .14 1",mass=".020",friction="1.1 .008 .001")
+    site(shuttle,"shuttle_push_face",(0,-.068,.016))
+    nest = ET.SubElement(shuttle,"body",name="press_insert",pos="0 0 .0025")
+    ET.SubElement(nest,"joint",name="press_insert_travel",type="slide",axis="0 0 1",range="0 .040",
+                  damping="1.5",solreflimit=".004 1")
+    ET.SubElement(nest,"inertial",pos="0 0 0",mass=".045",diaginertia=".000008 .000008 .000008")
+    box(nest,"press_nest_floor",(0,0,.003),(.0104,.0104,.003),shuttle_color,friction="1.15 .012 .001")
+    ring(nest,"press_nest_rim",0,0,.0066,.0104,.002,.0024,shuttle_color)
+    site(nest,"press_assembly_nest",(0,0,.006))
+    handle = machine.find("body[@name='press_handle']")
+    hinge = handle.find("joint")
+    hinge.set("stiffness","1.7")
+    hinge.set("springref","0")
+    hinge.set("solreflimit",".004 1")
+    box(handle,"press_pump_paddle",(0,-.110,.147),(.025,.016,.006),".75 .50 .21 1",mass=".023",friction="1.1 .008 .001")
+    site(handle,"press_pump_paddle_face",(0,-.110,.153))
+    for index,(name,(radius,half)) in enumerate(PART_DIMENSIONS.items()):
+        item = world.find(f"body[@name='{name}']")
+        item.find("freejoint").set("name",f"{name}_free")
+        face = item.find("geom[@type='cylinder']")
+        if face is None:
+            face = item.find("geom[@type='ellipsoid']")
+        face.set("priority","2")
+        face.set("friction","1.65 .010 .001")
+        face.set("condim","6")
+        face.set("solref",".003 1")
+        face.set("solimp",".97 .999 .00005")
+        if name == "case_shell":
+            # Keep the source appearance. Give the collision model an actual open cavity.
+            flat_layer_collision(item,face,name,radius,.00030,-.00130)
+            ring(item,"case_shell_wall",0,0,.0007,.00835,.00115,.0042,"0 0 0 0",count=16,
+                 group="3",mass=".00001",friction=".65 .008 .001")
+        else:
+            flat_layer_collision(item,face,name,radius,half,0.)
+        x = .465 + .044*(index%2)
+        y = -.370 - .052*(index//2)
+        pickup_height = FLOOR+.037
+        cylinder(world,f"pickup_fixture_{name}",(x,y,FLOOR+.0185),min(.0055,radius*.72),.0185,
+                 ".35 .42 .46 1",friction=".9 .004 .0002")
+        place(item,(x,y),pickup_height+half+.0003,Rotation.identity())
+
+
+def configure_advanced(root, sources, base, directory, goal, plan):
+    provenance = {}
+    for relative in ADVANCED_INPUTS[goal]:
+        path = sources / "advanced" / relative
+        provenance[relative] = hashlib.sha256(path.read_bytes()).hexdigest()
+        merge_xml(root,path,contacts=relative=="instruments/press.xml")
+    if goal == CENTRIFUGE:
+        centrifuge_fixture(root,directory,plan["tube_slot"])
+    else:
+        crimper_fixture(root,base)
+    manifest = sources / "advanced" / "source-assets.json"
+    provenance["copied-source-manifest"] = hashlib.sha256(manifest.read_bytes()).hexdigest()
+    return provenance
+
+
+def copy_advanced_assets(source, output):
+    import json
+
+    origin = source / "src/battery_lab/assets"
+    root = output / "advanced"
+    seen = set()
+
+    def copy(relative):
+        relative = Path(relative)
+        if relative in seen:
+            return
+        path = origin / relative
+        target = root / relative
+        target.parent.mkdir(parents=True,exist_ok=True)
+        shutil.copy2(path,target)
+        seen.add(relative)
+        if path.suffix in {".xml", ".inc"}:
+            for node in ET.parse(path).getroot().iter():
+                if node.get("file"):
+                    copy(relative.parent / node.attrib["file"])
+
+    for files in ADVANCED_INPUTS.values():
+        for name in files:
+            copy(name)
+    for relative in ("contrainer/meshes/LICENSE", "contrainer/meshes/OPENTRONS_CAD_ATTRIBUTION.md"):
+        copy(relative)
+    (root/"source-assets.json").write_text(json.dumps({
+        path.as_posix():hashlib.sha256((root/path).read_bytes()).hexdigest() for path in sorted(seen)
+    },ensure_ascii=False,indent=2)+"\n",encoding="utf-8")

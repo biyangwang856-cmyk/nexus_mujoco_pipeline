@@ -1,0 +1,84 @@
+[
+  {
+    "task": "ultrasonic_clean",
+    "accepted": true,
+    "frames": 7247,
+    "format": "v3.0",
+    "checks": {
+      "synchronized": true,
+      "plan_executed": true,
+      "recorded_skills": true,
+      "physical_timer_set": true,
+      "timer_confirmed": true,
+      "physical_panel_contact": true,
+      "deterministic_cycle_completed": true,
+      "workpiece_supported_by_basket_during_cycle": true,
+      "workpiece_released_on_handoff": true
+    }
+  },
+  {
+    "task": "xs205_weigh",
+    "accepted": true,
+    "frames": 2766,
+    "format": "v3.0",
+    "checks": {
+      "synchronized": true,
+      "plan_executed": true,
+      "recorded_skills": true,
+      "physical_open": true,
+      "physical_close": true,
+      "sample_supported_and_released": true,
+      "stable_measured_load": true
+    }
+  },
+  {
+    "task": "pipette_transfer",
+    "accepted": true,
+    "frames": 2324,
+    "format": "v3.0",
+    "checks": {
+      "synchronized": true,
+      "plan_executed": true,
+      "recorded_skills": true,
+      "tip_physically_installed": true,
+      "plunger_contact_on_both_strokes": true,
+      "transfer_zones_observed": true,
+      "aspiration_into_fitted_tip": true,
+      "requested_volume_in_target_proxy": true,
+      "volume_conserved": true
+    }
+  },
+  {
+    "task": "centrifuge_tube",
+    "accepted": true,
+    "frames": 4576,
+    "format": "v3.0",
+    "checks": {
+      "synchronized": true,
+      "plan_executed": true,
+      "recorded_skills": true,
+      "physical_panel_operations": true,
+      "selected_indexed_well": true,
+      "closed_and_seated_while_spinning": true,
+      "actual_rotor_program_completed": true,
+      "opened_only_after_stop": true,
+      "tube_released_in_rack": true
+    }
+  },
+  {
+    "task": "assemble_crimp_cell",
+    "accepted": true,
+    "frames": 6138,
+    "format": "v3.0",
+    "checks": {
+      "synchronized": true,
+      "plan_executed": true,
+      "recorded_skills": true,
+      "work_order_physically_placed": true,
+      "actual_pickup_contacts": true,
+      "loaded_stack_transferred_under_die": true,
+      "physical_handle_stroke_and_ram_load": true,
+      "stack_retained_after_pressure": true
+    }
+  }
+]
