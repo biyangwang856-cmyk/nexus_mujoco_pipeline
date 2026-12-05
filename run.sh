@@ -24,6 +24,10 @@ fi
 if [[ "${1:-}" == check-platform ]]; then
     exec "$PWD/reader-env/bin/python" -B check_platform.py
 fi
+if [[ "${1:-}" == shared-bench ]]; then
+    shift
+    exec "$PWD/reader-env/bin/python" -B shared_bench.py "$@"
+fi
 if [[ "${1:-}" == render-cleaner-preview ]]; then
     shift
     exec "$PWD/reader-env/bin/python" -B offline-showcase/render_cleaner.py "$@"

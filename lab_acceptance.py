@@ -43,7 +43,8 @@ def verify_lab(rows, plan, trace):
                            and abs(finish["t"]-start["t"]-duration) <= .04,
                        "workpiece_supported_by_basket_during_cycle": bool(in_basket) and all(in_basket),
                        "workpiece_released_on_handoff": stable_support(rows,name,CLEANER_HANDOFF_PAD) and
-                          np.linalg.norm(np.asarray(rows[-1]["poses"][name][0])[:2] - CLEANER_HANDOFF) < .03})
+                          np.linalg.norm(np.asarray(rows[-1]["poses"][name][0])[:2] -
+                            np.asarray(rows[-1].get("handoff_xyz", CLEANER_HANDOFF))[:2]) < .03})
         return checks, {"preset_s":duration,"cycle_elapsed_s":finish["t"]-start["t"] if start and finish else None,
                         "panel_events":rows[-1]["panel_events"],"cleaning_model":"timer and device state only"}
     if goal == "xs205_weigh":
@@ -69,6 +70,7 @@ def verify_lab(rows, plan, trace):
                        and any(r["over_target"] and r["target_ul"] == volume for r in dispense),
                    "aspiration_into_fitted_tip": aspirate[-1]["tip_ul"] == volume and aspirate[-1]["target_ul"] == 0.,
                    "requested_volume_in_target_proxy": final["target_ul"] == volume and final["tip_ul"] == 0.,
+                   "tip_attached_while_carrying_liquid": all(r["tip_fit"]["fitted"] for r in rows if r["tip_ul"] > 0.),
                    "volume_conserved": all(abs(r["water_source_ul"]+r["tip_ul"]+r["target_ul"]-1000.) < 1e-6 for r in rows)})
     return checks, {"requested_ul":volume,"target_ul":final["target_ul"],"fluid_model":"contact-gated volume ledger"}
 

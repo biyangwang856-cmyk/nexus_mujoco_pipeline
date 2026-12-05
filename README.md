@@ -1,6 +1,6 @@
 # Nexus MuJoCo 轨迹生成管线
 
-这个独立项目用 Qwen 把自然语言解析为技能计划，再由 MuJoCo 仿真执行 G2 控制、检查物理结果、生成三路视频和 LeRobot v3.0 数据。仓库包含平台 API、作业队列、轨迹读回工具、场景构建脚本和演示指令。[五个实验室工位的已验收记录](examples/verified-lab-runs.json)
+这个独立项目用 Qwen 把自然语言解析为技能计划，再由 MuJoCo 执行 G2 控制并验收物理结果。单任务管线提供平台 API、作业队列、三路视频和 LeRobot v3.0 数据。共用实验台入口在同一场景中连续执行五项实验室操作，保存原始轨迹和四路同步视频。[单工位验收](examples/verified-lab-runs.json) · [五站连续回合验收](examples/shared-bench/workflow-acceptance.json)
 
 ## 安装
 
@@ -22,7 +22,7 @@ bash run.sh --help
 
 | 运行范围 | 场景目录 |
 | --- | --- |
-| 实验室五项任务 | `assets/scene-v2/` 和 `assets/battery-lab/` |
+| 实验室五项任务 | `assets/scene-v2/` 和 `assets/battery-lab/`。共用实验台另外读取上游原桌和试剂瓶资产 |
 | XPR204E 倒样称重 | `assets/scene-v2/` |
 | 手机装盒、拿起归位以及跨场景示例 | `assets/finemanip-phone_in_box-v2/` |
 | 双臂盖笔帽 | `assets/finemanip-cap_pen-v1/` |
@@ -89,6 +89,29 @@ bash smoke.sh crimp
 离心机与封口机的设备驱动通道留在原始记录中。LeRobot 动作记录 G2 驱动通道，封口另有吸盘真空开关。
 
 每回合的 `raw/independent-acceptance.json` 是发布依据。失败会保存 `raw/physics.jsonl` 和实际运动数据。通过后继续渲染和导出，并写出官方读回回执。各工位目前使用一个固定场景配置。
+
+## 原尺寸黑桌上的五站连续回合
+
+共用场景复用原版 `photo_table` 整块黑桌，长 2.80 m、宽 1.08 m、台面距地 0.88 m。清洗、称重、移液、离心和组装压合共用同一个 MuJoCo 场景和仿真时钟。G2 使用轮式底盘转场，按工位调整躯干姿态和腕姿。清洗机使用加长的旋钮拨杆。[桌体几何核验](examples/shared-bench/table-geometry-audit.json)
+
+用已授权的上游源码和已校准的 G2 场景准备资产，再执行一次整段自然语言请求。`--instruction` 可覆盖默认指令。
+
+```bash
+export GENIE_BATTERY_LAB_SOURCE=/path/to/battery-lab-mujoco
+export GENIE_QWEN_CONFIG="$PWD/secrets/qwen.json"
+reader-env/bin/python lab_scene.py "$GENIE_BATTERY_LAB_SOURCE" assets/battery-lab
+bash run.sh shared-bench --output shared-workflow/new-run
+```
+
+在同一环境中复跑仓库内的 62 步已验证计划，可执行以下命令。
+
+```bash
+bash run.sh shared-bench --reuse-plan examples/shared-bench --output shared-workflow/replay-01
+```
+
+输出目录的 `plan/`、`scene/` 和 `source/` 保存计划、场景与源码快照。`episode/raw/` 保存 50 Hz 状态、控制指令和接触证据，`episode/workflow-acceptance.json` 记录各阶段及全程验收。成功后输出全景、俯视、左腕和右腕四路 25 fps 视频，逐帧解码核对时间戳。可设置 `GENIE_EGL_GPU` 指定 NVIDIA EGL 设备编号。
+
+已验收的样本长 622.22 秒，保存 31,111 个物理采样点，各机位 15,556 帧。连续回合的数据交付为原始轨迹。LeRobot v3.0 导出和官方读回已在单工位链路验证。清洗用设备状态和定时模型，移液用接触约束的体积模型，离心用演示程序，封口记录压头接触力。[四路视频与原始轨迹下载](https://github.com/biyangwang856-cmyk/nexus_mujoco_pipeline/releases/tag/shared-bench-20261206) · [完整回合数据与解码核验](examples/shared-bench/delivery-audit.json)
 
 ## 产物位置
 

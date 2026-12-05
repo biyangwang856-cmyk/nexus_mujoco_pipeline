@@ -184,7 +184,9 @@ class Controller:
                 return {"geoms": [], "reason": "held payload tilts outside its destination"}
         return None
 
-    def control_joint_path(self, path, max_increment=0.013, on_tick=None):
+    def control_joint_path(self, path, max_increment=0.013, on_tick=None, stop_when=None):
+        if stop_when is not None and stop_when():
+            return True
         previous = self.curr_q()
         for target in path:
             steps = max(4,int(np.ceil(np.max(np.abs(target-previous))/max_increment)))
@@ -192,9 +194,14 @@ class Controller:
                 self.tick(self.arm_commands((1-a)*previous+a*target))
                 if on_tick is not None:
                     on_tick()
+                if stop_when is not None and stop_when():
+                    return True
             previous = target
         for _ in range(15):
             self.tick(self.arm_commands(previous))
+            if stop_when is not None and stop_when():
+                return True
+        return False
 
     def park_right_arm(self):
         start=self.curr_q()
@@ -209,7 +216,9 @@ class Controller:
         self.control_joint_path(result["waypoints"][1:])
 
     def along(self, goal, rotation, *, allowed=(), distance_step=0.03, direct=False,
-              position_tolerance=None):
+              position_tolerance=None, max_joint_step=.018, stop_when=None):
+        if stop_when is not None and stop_when():
+            return
         p0, r0 = self.tcp()
         q0 = self.curr_q()
         angle = Rotation.from_matrix(rotation @ r0.T).magnitude()
@@ -248,13 +257,17 @@ class Controller:
             q = accepted
         previous = q0
         for command in path:
-            steps = max(4, int(max(abs(command-previous)) / 0.018))
+            steps = max(4, int(max(abs(command-previous)) / max_joint_step))
             for i in range(1, steps+1):
                 alpha = i / steps
                 self.tick(self.arm_commands(previous*(1-alpha)+command*alpha))
+                if stop_when is not None and stop_when():
+                    return
             previous = command
         for _ in range(14):
             self.tick(self.arm_commands(previous))
+            if stop_when is not None and stop_when():
+                return
         error = np.linalg.norm(self.tcp()[0]-goal)
         self.events.append({"phase": self.stage, "tick": len(self.rows), "tcp_error_m": float(error)})
         tolerance = position_tolerance if position_tolerance is not None else (0.028 if allowed else 0.014)

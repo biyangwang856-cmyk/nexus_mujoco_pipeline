@@ -1,0 +1,11 @@
+{
+  "stock_geometry_exact": true,
+  "surface_count": 1,
+  "dimensions_m": [
+    2.8,
+    1.08,
+    0.88
+  ],
+  "source_sha256": "f134a1ceca035d370e559c90bc061f7b860ddd419c7afaced9befcfcf257a251",
+  "scene_sha256": "612f61ab788835cb2e05a604c3dd4f7f2195804358309148484f62c2571b3251"
+}

@@ -1,0 +1,164 @@
+{
+  "success": true,
+  "checks": {
+    "one_physics_clock": true,
+    "finite_state_and_commands": true,
+    "no_warnings": true,
+    "five_verified_stages": true,
+    "cleaning_part_remained_on_handoff": true,
+    "sample_remained_on_closed_balance": true,
+    "pipette_released_and_volume_remained": true,
+    "tube_remained_in_rack": true,
+    "pressed_stack_retained": true
+  },
+  "frames": 31111,
+  "duration_s": 622.219999992011,
+  "error": null,
+  "mujoco_version": "3.3.7",
+  "navigation_only": false,
+  "tested_station": null,
+  "stages": [
+    {
+      "goal": "ultrasonic_clean",
+      "start_tick": 225,
+      "end_tick": 6942,
+      "checks": {
+        "recorded_skills": true,
+        "physical_timer_set": true,
+        "timer_confirmed": true,
+        "physical_panel_contact": true,
+        "deterministic_cycle_completed": true,
+        "workpiece_supported_by_basket_during_cycle": true,
+        "workpiece_released_on_handoff": true,
+        "plan_executed": true
+      },
+      "measurements": {
+        "preset_s": 60,
+        "cycle_elapsed_s": 59.999999999938744,
+        "panel_events": [
+          "right.ccw",
+          "right.press",
+          "right.press",
+          "right.ccw",
+          "right.ccw",
+          "right.ccw",
+          "right.ccw",
+          "right.ccw",
+          "vacuum_on:cleaning_part",
+          "right.ccw",
+          "right.ccw",
+          "vacuum_off:cleaning_part"
+        ],
+        "cleaning_model": "timer and device state only"
+      },
+      "success": true,
+      "integration_step_s": 0.002
+    },
+    {
+      "goal": "xs205_weigh",
+      "start_tick": 7529,
+      "end_tick": 10352,
+      "checks": {
+        "recorded_skills": true,
+        "physical_open": true,
+        "physical_close": true,
+        "sample_supported_and_released": true,
+        "stable_measured_load": true,
+        "plan_executed": true
+      },
+      "measurements": {
+        "pan_mean_g": 25.0,
+        "pan_range_g": 7.105427357601002e-15,
+        "sim_sample_mass_g": 25.0
+      },
+      "success": true,
+      "integration_step_s": 0.0005
+    },
+    {
+      "goal": "pipette_transfer",
+      "start_tick": 10981,
+      "end_tick": 17149,
+      "checks": {
+        "recorded_skills": true,
+        "tip_physically_installed": true,
+        "plunger_contact_on_both_strokes": true,
+        "transfer_zones_observed": true,
+        "aspiration_into_fitted_tip": true,
+        "requested_volume_in_target_proxy": true,
+        "tip_attached_while_carrying_liquid": true,
+        "volume_conserved": true,
+        "plan_executed": true,
+        "pipette_stably_parked": true,
+        "aspirate_supported_stroke": true,
+        "dispense_supported_stroke": true
+      },
+      "measurements": {
+        "requested_ul": 50.0,
+        "target_ul": 50.0,
+        "fluid_model": "contact-gated volume ledger"
+      },
+      "success": true,
+      "integration_step_s": 0.002
+    },
+    {
+      "goal": "centrifuge_tube",
+      "start_tick": 17641,
+      "end_tick": 23413,
+      "checks": {
+        "recorded_skills": true,
+        "physical_panel_operations": true,
+        "selected_indexed_well": true,
+        "closed_and_seated_while_spinning": true,
+        "actual_rotor_program_completed": true,
+        "opened_only_after_stop": true,
+        "tube_released_in_rack": true,
+        "plan_executed": true
+      },
+      "measurements": {
+        "tube_slot": 1,
+        "program": "DEMO-01",
+        "rotor_turns": 1.9999999999999958,
+        "max_simulated_rpm": 20.941446213621933,
+        "max_running_bore_offset_m": 0.004988185912006457,
+        "min_running_tip_support_n": 0.5294469481918403,
+        "separation_model": "rigid tube and device cycle"
+      },
+      "success": true,
+      "integration_step_s": 0.0005
+    },
+    {
+      "goal": "assemble_crimp_cell",
+      "start_tick": 24150,
+      "end_tick": 31111,
+      "checks": {
+        "recorded_skills": true,
+        "work_order_physically_placed": true,
+        "actual_pickup_contacts": true,
+        "loaded_stack_transferred_under_die": true,
+        "physical_handle_stroke_and_ram_load": true,
+        "stack_retained_after_pressure": true,
+        "plan_executed": true
+      },
+      "measurements": {
+        "parts_order": [
+          "case_shell",
+          "graphite_layer",
+          "separator",
+          "zinc_sheet",
+          "spring_washer"
+        ],
+        "peak_contact_force_n": 12.649427465811717,
+        "minimum_final_press_hold_n": 11.265493057952394,
+        "layer_seating_gaps_m": [
+          -6.665623142332322e-08,
+          -7.172389904219756e-08,
+          -3.2589611453914813e-07,
+          -2.38857800871628e-07
+        ],
+        "press_model": "instrument contact and proxy force without permanent deformation"
+      },
+      "success": true,
+      "integration_step_s": 0.0005
+    }
+  ]
+}

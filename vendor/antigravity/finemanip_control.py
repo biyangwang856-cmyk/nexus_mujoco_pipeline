@@ -57,6 +57,7 @@ class ManipulationController(Controller):
         super().__init__(plant,seed)
         self.held={}
         self.payload_components={}
+        self.payload_body_names={}
         self.parked={}
         self.precision=False
         self.cap_roll=0.
@@ -84,14 +85,28 @@ class ManipulationController(Controller):
     def active_arm(self,body):
         return f"arm_{self.side}_" in body or body.startswith(f"gripper_{self.side}_")
 
+    def payload_subtree(self, name):
+        if name not in self.payload_body_names:
+            body_id = self.model.body(name).id
+            members = {body_id}
+            for index in range(body_id+1, self.model.nbody):
+                if int(self.model.body_parentid[index]) in members:
+                    members.add(index)
+            self.payload_body_names[name] = {self.model.body(index).name for index in members}
+        return self.payload_body_names[name]
+
     def forbidden(self,data,allowed,*,assembly_contact=False):
         payload=self.held.get(self.side)
         item=payload[0] if payload else None
         items={item,*self.payload_components.get(item,{})}
+        if item:
+            items.update(self.payload_subtree(item))
         for _,con,names,bodies in self.plant.contacts(data):
             if con.dist>=-0.00045:
                 continue
             pair=set(bodies)
+            if pair <= items:
+                continue
             if assembly_contact and pair=={"pen","cap"}:
                 continue
             arm=any(self.active_arm(b) for b in bodies)

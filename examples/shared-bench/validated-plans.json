@@ -1,0 +1,354 @@
+[
+  {
+    "supported": true,
+    "robot_id": "g2crsb90d",
+    "goal": "ultrasonic_clean",
+    "count": 1,
+    "distinct_scenes": false,
+    "repeat": false,
+    "steps": [
+      {
+        "skill": "grasp",
+        "object": "cleaning_part",
+        "arm": "right"
+      },
+      {
+        "skill": "lift",
+        "object": "cleaning_part",
+        "arm": "right"
+      },
+      {
+        "skill": "place_held",
+        "object": "cleaning_part",
+        "arm": "right",
+        "target": "basket"
+      },
+      {
+        "skill": "retreat",
+        "arm": "right"
+      },
+      {
+        "skill": "set_timer",
+        "arm": "right"
+      },
+      {
+        "skill": "confirm_timer",
+        "arm": "right"
+      },
+      {
+        "skill": "start_cleaner",
+        "arm": "right"
+      },
+      {
+        "skill": "wait_cleaner"
+      },
+      {
+        "skill": "grasp",
+        "object": "cleaning_part",
+        "arm": "right"
+      },
+      {
+        "skill": "lift",
+        "object": "cleaning_part",
+        "arm": "right"
+      },
+      {
+        "skill": "place_held",
+        "object": "cleaning_part",
+        "arm": "right",
+        "target": "handoff"
+      },
+      {
+        "skill": "retreat",
+        "arm": "right"
+      }
+    ],
+    "timer_minutes": 1
+  },
+  {
+    "supported": true,
+    "robot_id": "g2crsb90d",
+    "goal": "xs205_weigh",
+    "count": 1,
+    "distinct_scenes": false,
+    "repeat": false,
+    "steps": [
+      {
+        "skill": "slide_door",
+        "arm": "right",
+        "target": "open"
+      },
+      {
+        "skill": "grasp",
+        "object": "weighing_part",
+        "arm": "right"
+      },
+      {
+        "skill": "lift",
+        "object": "weighing_part",
+        "arm": "right"
+      },
+      {
+        "skill": "place_held",
+        "object": "weighing_part",
+        "arm": "right",
+        "target": "pan"
+      },
+      {
+        "skill": "retreat",
+        "arm": "right"
+      },
+      {
+        "skill": "slide_door",
+        "arm": "right",
+        "target": "closed"
+      },
+      {
+        "skill": "read_balance"
+      }
+    ]
+  },
+  {
+    "supported": true,
+    "robot_id": "g2crsb90d",
+    "goal": "pipette_transfer",
+    "count": 1,
+    "distinct_scenes": false,
+    "repeat": false,
+    "steps": [
+      {
+        "skill": "grasp",
+        "object": "pipette",
+        "arm": "right"
+      },
+      {
+        "skill": "lift",
+        "object": "pipette",
+        "arm": "right"
+      },
+      {
+        "skill": "install_tip",
+        "arm": "right"
+      },
+      {
+        "skill": "aspirate",
+        "arm": "right"
+      },
+      {
+        "skill": "dispense",
+        "arm": "right"
+      },
+      {
+        "skill": "place_held",
+        "object": "pipette",
+        "arm": "right",
+        "target": "pipette_rest"
+      },
+      {
+        "skill": "retreat",
+        "arm": "right"
+      }
+    ],
+    "volume_ul": 50.0
+  },
+  {
+    "supported": true,
+    "robot_id": "g2crsb90d",
+    "goal": "centrifuge_tube",
+    "count": 1,
+    "distinct_scenes": false,
+    "repeat": false,
+    "steps": [
+      {
+        "skill": "open_lid",
+        "arm": "right"
+      },
+      {
+        "skill": "grasp",
+        "object": "sample_tube",
+        "arm": "right"
+      },
+      {
+        "skill": "lift",
+        "object": "sample_tube",
+        "arm": "right"
+      },
+      {
+        "skill": "place_held",
+        "object": "sample_tube",
+        "arm": "right",
+        "target": "rotor_well"
+      },
+      {
+        "skill": "retreat",
+        "arm": "right"
+      },
+      {
+        "skill": "close_lid",
+        "arm": "right"
+      },
+      {
+        "skill": "start_centrifuge",
+        "arm": "right"
+      },
+      {
+        "skill": "wait_centrifuge"
+      },
+      {
+        "skill": "open_lid",
+        "arm": "right"
+      },
+      {
+        "skill": "grasp",
+        "object": "sample_tube",
+        "arm": "right"
+      },
+      {
+        "skill": "lift",
+        "object": "sample_tube",
+        "arm": "right"
+      },
+      {
+        "skill": "place_held",
+        "object": "sample_tube",
+        "arm": "right",
+        "target": "tube_rack"
+      },
+      {
+        "skill": "retreat",
+        "arm": "right"
+      }
+    ],
+    "tube_slot": 1,
+    "cycle_program": "DEMO-01"
+  },
+  {
+    "supported": true,
+    "robot_id": "g2crsb90d",
+    "goal": "assemble_crimp_cell",
+    "count": 1,
+    "distinct_scenes": false,
+    "repeat": false,
+    "steps": [
+      {
+        "skill": "grasp",
+        "object": "case_shell",
+        "arm": "right"
+      },
+      {
+        "skill": "lift",
+        "object": "case_shell",
+        "arm": "right"
+      },
+      {
+        "skill": "place_held",
+        "object": "case_shell",
+        "arm": "right",
+        "target": "assembly_nest"
+      },
+      {
+        "skill": "retreat",
+        "arm": "right"
+      },
+      {
+        "skill": "grasp",
+        "object": "graphite_layer",
+        "arm": "right"
+      },
+      {
+        "skill": "lift",
+        "object": "graphite_layer",
+        "arm": "right"
+      },
+      {
+        "skill": "place_held",
+        "object": "graphite_layer",
+        "arm": "right",
+        "target": "assembly_nest"
+      },
+      {
+        "skill": "retreat",
+        "arm": "right"
+      },
+      {
+        "skill": "grasp",
+        "object": "separator",
+        "arm": "right"
+      },
+      {
+        "skill": "lift",
+        "object": "separator",
+        "arm": "right"
+      },
+      {
+        "skill": "place_held",
+        "object": "separator",
+        "arm": "right",
+        "target": "assembly_nest"
+      },
+      {
+        "skill": "retreat",
+        "arm": "right"
+      },
+      {
+        "skill": "grasp",
+        "object": "zinc_sheet",
+        "arm": "right"
+      },
+      {
+        "skill": "lift",
+        "object": "zinc_sheet",
+        "arm": "right"
+      },
+      {
+        "skill": "place_held",
+        "object": "zinc_sheet",
+        "arm": "right",
+        "target": "assembly_nest"
+      },
+      {
+        "skill": "retreat",
+        "arm": "right"
+      },
+      {
+        "skill": "grasp",
+        "object": "spring_washer",
+        "arm": "right"
+      },
+      {
+        "skill": "lift",
+        "object": "spring_washer",
+        "arm": "right"
+      },
+      {
+        "skill": "place_held",
+        "object": "spring_washer",
+        "arm": "right",
+        "target": "assembly_nest"
+      },
+      {
+        "skill": "retreat",
+        "arm": "right"
+      },
+      {
+        "skill": "transfer_cell",
+        "arm": "right"
+      },
+      {
+        "skill": "pump_press",
+        "arm": "right"
+      },
+      {
+        "skill": "retreat",
+        "arm": "right"
+      }
+    ],
+    "parts_order": [
+      "case_shell",
+      "graphite_layer",
+      "separator",
+      "zinc_sheet",
+      "spring_washer"
+    ]
+  }
+]

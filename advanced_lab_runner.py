@@ -7,6 +7,7 @@ from scipy.spatial.transform import Rotation
 from advanced_lab_scene import CENTRIFUGE, CRIMP, PART_DIMENSIONS, ROTOR_WELL_RADIUS, TUBE_LENGTH
 from controller import StageFailure, orientation
 from lab_runner import LabPlant, LabSkills, UP, normalized
+from lab_vacuum import vacuum_grasp
 
 
 ROTOR_OPEN = 1.34
@@ -17,9 +18,9 @@ PRESS_STROKE_LIMIT_M = .041
 
 
 class AdvancedLabPlant(LabPlant):
-    def __init__(self, scene, goal, plan):
+    def __init__(self, scene, goal, plan, *, simulation=None):
         self.goal = goal
-        self.load_scene(scene)
+        self.bind_workcell(scene, simulation)
         self.objects = ["sample_tube"] if goal == CENTRIFUGE else list(PART_DIMENSIONS)
         self.object_geoms = {name: np.flatnonzero((self.model.geom_bodyid == self.model.body(name).id) &
                                                  (self.model.geom_contype != 0)) for name in self.objects}
@@ -35,23 +36,12 @@ class AdvancedLabPlant(LabPlant):
         self.press_started_at = None
         self.pump_latched = False
         self.shuttle_latched = False
-        self.suction = None
-        self.suction_request = None
-        self.suction_seals = []
-        self.grasped = set()
+        self.setup_vacuum()
         self.physics_steps = round(.02/self.model.opt.timestep)
         from component_probe import HOME
 
-        self.reset(HOME)
-
-    def contact_load(self, body, geom):
-        wrench = np.zeros(6)
-        return sum(self._contact_force(i,wrench) for i, con, names, bodies in self.contacts()
-                   if body in bodies and geom in names and con.efc_address >= 0)
-
-    def _contact_force(self,index,buffer):
-        mujoco.mj_contactForce(self.model,self.data,index,buffer)
-        return float(buffer[0])
+        if simulation is None:
+            self.reset(HOME)
 
     def well_sample_state(self):
         frame = self.site(f"z32_well_{self.well}")
@@ -112,63 +102,13 @@ class AdvancedLabPlant(LabPlant):
             self.rotor_finished = True
             self.events.append("rotor_stopped")
 
-    def start_suction(self,name):
-        force = self.contact_load(name,"press_suction_pad")
-        if force <= 0.:
-            raise StageFailure(f"Vacuum cup did not touch {name}")
-        tool = self.site("press_suction_site")
-        part = self.body(name)
-        basis = tool.xmat.reshape(3,3)
-        self.suction = name, basis.T @ (part.xpos-tool.xpos), basis.T @ part.xmat.reshape(3,3)
-        self.suction_seals.append({"part":name,"time_s":float(self.data.time),"load_n":force})
-        self.grasped.add(name)
-        self.events.append(f"vacuum_on:{name}")
-
-    def stop_suction(self):
-        if self.suction is not None:
-            name = self.suction[0]
-            self.events.append(f"vacuum_off:{name}")
-            self.data.xfrc_applied[self.model.body(name).id] = 0
-        self.suction = None
-
-    def update_suction(self):
-        holder_id = self.model.body("gripper_r_support_link_suction").id
-        self.data.xfrc_applied[holder_id] = 0
-        if self.suction is None:
-            return
-        name,local,local_rotation = self.suction
-        tool = self.site("press_suction_site")
-        part = self.body(name)
-        basis = tool.xmat.reshape(3,3)
-        goal = tool.xpos + basis@local
-        displacement = goal-part.xpos
-        rotation = Rotation.from_matrix(basis@local_rotation@part.xmat.reshape(3,3).T).as_rotvec()
-        if np.linalg.norm(displacement)>.015 or np.linalg.norm(rotation)>.65:
-            self.stop_suction()
-            self.events.append(f"vacuum_dropped:{name}")
-            return
-        speed = np.zeros(6)
-        tool_speed = np.zeros(6)
-        mujoco.mj_objectVelocity(self.model,self.data,mujoco.mjtObj.mjOBJ_BODY,part.id,speed,0)
-        mujoco.mj_objectVelocity(self.model,self.data,mujoco.mjtObj.mjOBJ_SITE,tool.id,tool_speed,0)
-        desired_velocity = tool_speed[3:] + np.cross(tool_speed[:3],goal-tool.xpos)
-        mass = self.model.body_mass[part.id]
-        moment = self.model.body_inertia[part.id].mean()
-        force = np.clip(mass*(150.**2*displacement+270.*(desired_velocity-speed[3:])-self.model.opt.gravity),-.28,.28)
-        torque = np.clip(moment*(130.**2*rotation+220.*(tool_speed[:3]-speed[:3])), -.001,.001)
-        self.data.xfrc_applied[part.id] = np.concatenate((force,torque))
-        self.data.xfrc_applied[holder_id] = np.concatenate((-force,-torque))
-
     def stack_on_fixture(self):
         center = self.site("press_assembly_nest").xpos
         return all(np.linalg.norm(self.body(p).xpos[:2]-center[:2]) < .008 and
                    abs(self.body(p).xpos[2]-center[2]) < .022 for p in self.objects)
 
     def update_press(self):
-        if self.suction_request is not None and self.contact_load(self.suction_request,"press_suction_pad")>.00015:
-            self.start_suction(self.suction_request)
-            self.suction_request = None
-        self.update_suction()
+        self.update_vacuum_tool()
         shuttle = self.data.joint("press_shuttle_slide")
         travel = float(shuttle.qpos[0])
         if not self.shuttle_latched and travel >= .130 and self.force_on("press_shuttle")>.1:
@@ -186,6 +126,8 @@ class AdvancedLabPlant(LabPlant):
         self.data.ctrl[self.names["press_ram_slide"]] = self.press_request
 
     def step(self,targets=None,ticks=None):
+        if self.simulation is not None:
+            return self.simulation.step(targets)
         for name,value in (targets or {}).items():
             index = self.names[name]
             self.data.ctrl[index] = np.clip(value,*self.model.actuator_ctrlrange[index])
@@ -204,7 +146,9 @@ class AdvancedLabPlant(LabPlant):
                     "rotor_running":self.rotor_t0 is not None and not self.rotor_finished and not self.rotor_canceled,
                     "rotor_finished":self.rotor_finished,"device_events":list(self.events),
                     "start_key_n":self.force_on("key_start"),"lid_key_n":self.force_on("key_lid"),
-                    "start_key_m":self.q("key_start_slide"),"lid_key_m":self.q("key_lid_slide")}
+                    "start_key_m":self.q("key_start_slide"),"lid_key_m":self.q("key_lid_slide"),
+                    "tube_vacuum_active":self.suction is not None,
+                    "tube_vacuum_seals":list(self.suction_seals)}
         return {"nest_xyz":self.site("press_assembly_nest").xpos.tolist(),"stack_on_fixture":bool(self.stack_on_fixture()),
                 "shuttle_m":self.q("press_shuttle_slide"),"shuttle_hand_n":self.force_on("press_shuttle"),
                 "shuttle_latched":self.shuttle_latched,
@@ -261,12 +205,23 @@ class AdvancedLabSkills(LabSkills):
     def grasp(self,name):
         if self.plant.goal == CENTRIFUGE:
             if self.well_pick_frame is not None:
+                if self.plant.simulation is not None:
+                    self.tick({"press_tool_slide": 0.},repeat=35)
+                    cap = self.data.geom("ot_cap_collision")
+                    axis = cap.xmat.reshape(3,3)[:,2]
+                    center = cap.xpos + axis*self.model.geom(cap.id).size[1]
+                    for direction in (normalized(axis-[.51,0.,0.]), normalized(axis-[.38,.22,0.]), axis):
+                        try:
+                            vacuum_grasp(self, name, center, direction)
+                            return
+                        except StageFailure as exc:
+                            self.events.append({"phase":self.stage,"cap_seal_approach_rejected":str(exc)})
+                    self.tick({"press_tool_slide": -.078},repeat=35)
                 self.tick(self.plant.grip(0.,self.side),repeat=15)
                 center,point,rotation,entry,release = self.well_pick_frame
                 offset = rotation.T@(point-center)
                 tilted = tuple(orientation(normalized((pitch,0.,-1.)),rotation[:,1]) for pitch in (.34,.52))
-                _,tube_rotation = self.plant.pose(name)
-                orientations = (rotation,*tilted) if tube_rotation[2,2]>.993 else (*tilted,rotation)
+                orientations = (rotation,*tilted)
                 for frame in orientations:
                     tool = self.data.geom("ot_cap_collision").xpos+frame@offset
                     try:
@@ -277,44 +232,23 @@ class AdvancedLabSkills(LabSkills):
                         return
                     except StageFailure as exc:
                         self.events.append({"phase":self.stage,"recorded_well_approach_rejected":str(exc)})
+                        self.held.pop(self.side,None)
                         self.tick(self.plant.grip(0.,self.side),repeat=12)
             return super().grasp(name)
-        self.tick(self.plant.grip(.66,self.side),repeat=12)
-        for jaw in ((0.,1.,0.),(1.,1.,0.),(-1.,1.,0.),(1.,0.,0.),(1.,-1.,0.)):
-            surface = self.plant.body(name).xpos + UP*PART_DIMENSIONS[name][1]
-            rotation = orientation(-UP,jaw)
-            pre = surface+UP*.095
-            try:
-                try:
-                    self.along(pre,rotation,direct=True,position_tolerance=.010)
-                except StageFailure:
-                    self.plan_free_tool(pre,rotation,())
-                self.plant.suction_request = name
-                for offset in (.076,.074,.072,.0705,.069,.0675,.066):
-                    self.along(surface+UP*offset,rotation,allowed=(name,),distance_step=.004,position_tolerance=.004)
-                    if self.ready_pick(name):
-                        self.hold_transform(name)
-                        self.tick(repeat=5)
-                        if self.ready_pick(name):
-                            return
-                        self.held.pop(self.side,None)
-                        break
-            except StageFailure as exc:
-                self.events.append({"phase":self.stage,"suction_candidate_rejected":str(exc)})
-                self.plant.stop_suction()
-                self.held.pop(self.side,None)
-            finally:
-                self.plant.suction_request = None
-        raise StageFailure(f"No physical suction cup contact with {name}")
+        vacuum_grasp(self, name, self.plant.body(name).xpos+UP*PART_DIMENSIONS[name][1], UP)
 
     def ready_pick(self,name):
-        return (self.plant.suction is not None and self.plant.suction[0] == name if self.plant.goal == CRIMP
-                else self.plant.loaded_grip(name,self.side))
+        if self.plant.suction is not None:
+            return self.plant.suction[0] == name
+        return self.plant.goal != CRIMP and self.plant.loaded_grip(name,self.side)
 
     def tracked(self,name,goal,*,allow=(),tol=.005,max_move=.031):
         for _ in range(16):
             if not self.ready_pick(name):
-                raise StageFailure(f"Lost tool contact on {name}")
+                if self.plant.goal != CENTRIFUGE or name not in {item[0] for item in self.held.values()}:
+                    raise StageFailure(f"Lost tool contact on {name}")
+                if not self.stabilize_grasp(name):
+                    raise StageFailure(f"Could not recover bilateral grip on {name}")
             center,_ = self.plant.pose(name)
             delta = goal-center
             distance = np.linalg.norm(delta)
@@ -323,11 +257,18 @@ class AdvancedLabSkills(LabSkills):
             p,rotation = self.tcp()
             self.hold_transform(name)
             target = p+delta*min(1.,max_move/distance)
+            stop_when = self.vacuum_loss_guard(name)
+            slow = self.plant.goal == CENTRIFUGE and (stop_when is not None or max_move < .01)
             try:
-                self.along(target,rotation,allowed=(name,*allow),distance_step=.012,position_tolerance=.010)
+                self.along(target,rotation,allowed=(name,*allow),distance_step=.012,position_tolerance=.010,
+                           max_joint_step=.005 if slow else .018,
+                           stop_when=stop_when if self.plant.goal == CENTRIFUGE else None)
             except StageFailure as exc:
                 self.events.append({"phase":self.stage,"cartesian_carry_rejected":str(exc)})
-                self.plan_free_tool(target,rotation,(name,*allow))
+                self.plan_free_tool(target,rotation,(name,*allow),
+                                    stop_when=stop_when if self.plant.goal == CENTRIFUGE else None)
+            if stop_when is not None and stop_when():
+                raise StageFailure(f"Vacuum contact lost while carrying {name}")
         raise StageFailure(f"{name} could not reach the placement waypoint at {goal.round(4).tolist()}")
 
     def lift(self,name):
@@ -335,21 +276,56 @@ class AdvancedLabSkills(LabSkills):
         height = .083 if self.plant.goal == CENTRIFUGE else .043
         from_well = self.plant.goal == CENTRIFUGE and self.well_pick_frame is not None
         if from_well:
-            _,rotation = self.plant.pose(name)
-            self.tracked(name,first+rotation[:,2]*.014,allow=("z32_rotor",),tol=.0025,max_move=.007)
-            center,rotation = self.plant.pose(name)
             guide = self.data.geom(f"z32_well_{self.plant.well}_wall_00")
             lip = guide.xpos[2]+self.model.geom(guide.id).size[2]
-            aim = center.copy()
-            aim[:2] -= rotation[:2,2]*(center[2]-lip)/rotation[2,2]
-            self.align_tube_upright(name,aim,allow=("z32_rotor",))
-            target = self.plant.body(name).xpos.copy()
-            target[2] = first[2]+height
-            self.tracked(name,target,allow=("z32_rotor",),tol=.003,max_move=.012)
+            well = self.plant.site(f"z32_well_{self.plant.well}").xpos
+            exit_height = lip + TUBE_LENGTH + .006
+            # Keep the measured shaft/guide intersection centered until its
+            # lower end clears the lip. Reorienting inside the bore can jam it.
+            for _ in range(30):
+                center, rotation = self.plant.pose(name)
+                if center[2] >= exit_height - .002:
+                    break
+                slope = rotation[:2,2] / max(.8, rotation[2,2])
+                entry = center[:2] + (lip-center[2])*slope
+                correction = well[:2]-entry
+                rise = min(.007, exit_height-center[2])
+                target = center + UP*rise
+                target[:2] += rise*slope + np.clip(.40*correction, -.0013, .0013)
+                try:
+                    self.tracked(name,target,allow=("z32_rotor",),tol=.0018,max_move=.006)
+                except StageFailure:
+                    if not self.ready_pick(name):
+                        raise
+                    self.recenter_in_well(name, well, lip)
+            else:
+                raise StageFailure("Tube could not clear the measured rotor guide")
+            center, _ = self.plant.pose(name)
+            self.align_tube_upright(name,center,allow=("z32_rotor",))
+            center[2] = max(exit_height, first[2]+height)
+            self.tracked(name,center,allow=("z32_rotor",),tol=.003,max_move=.012)
         else:
             self.tracked(name,first+UP*height)
         if self.plant.body(name).xpos[2]-first[2] < height-.012:
             raise StageFailure(f"{name} did not lift under contact")
+
+    def recenter_in_well(self, name, well, lip):
+        center, rotation = self.plant.pose(name)
+        slope = rotation[:2,2]/max(.8, rotation[2,2])
+        correction = well[:2]-center[:2]-(lip-center[2])*slope
+        limit = np.linalg.norm(correction)
+        if limit < .0008:
+            raise StageFailure("The centered tube has no feasible extraction path")
+        for fraction, rise in ((1.,0.),(.65,0.),(.8,.001),(.55,.002)):
+            target = center+UP*rise
+            target[:2] += correction*min(fraction,.0045/limit)
+            try:
+                self.tracked(name,target,allow=("z32_rotor",),tol=.0008,max_move=.004)
+                return
+            except StageFailure:
+                if not self.ready_pick(name):
+                    raise
+        raise StageFailure("The tube could not recenter inside the rotor guide")
 
     def align_tube_upright(self,name,goal_center,*,allow=()):
         center,rotation = self.plant.pose(name)
@@ -358,17 +334,10 @@ class AdvancedLabSkills(LabSkills):
         correction = Rotation.align_vectors([UP],[rotation[:,2]])[0].as_matrix()
         tool,frame = self.tcp()
         self.along(goal_center+correction@(tool-center),correction@frame,
-                   allowed=(name,*allow),distance_step=.007,position_tolerance=.008)
+                   allowed=(name,*allow),distance_step=.007,position_tolerance=.008,
+                   max_joint_step=.005 if self.plant.suction is not None else .018)
         if not self.ready_pick(name):
             raise StageFailure("Tube slipped while the gripper corrected its alignment")
-
-    def release(self):
-        if self.plant.goal == CRIMP:
-            self.plant.stop_suction()
-            self.held.pop(self.side,None)
-            self.tick(repeat=24)
-        else:
-            return super().release()
 
     def place_lab(self,name,target):
         if self.plant.goal == CENTRIFUGE:
@@ -385,10 +354,12 @@ class AdvancedLabSkills(LabSkills):
             over_lip = np.array([*access_xy,crossing_z])
             above_well = np.array([*well[:2],inside_z])
             if to_well:
-                raised = max(self.plant.body(name).xpos[2],crossing_z)
-                waypoints = (np.array([*access_xy,raised]),access,above_well)
+                pickup = self.plant.body(name).xpos.copy()
+                raised = max(pickup[2],crossing_z)
+                waypoints = (np.array([*pickup[:2],raised]),np.array([*access_xy,raised]),access,above_well)
             else:
-                waypoints = (above_well,access,over_lip)
+                # Keep the tapered end above the full wall height before moving toward the rack.
+                waypoints = (np.array([*well[:2],crossing_z]),over_lip,np.array([*rack[:2],crossing_z]))
             for waypoint in waypoints:
                 self.tracked(name,waypoint,tol=.004)
             entry = self.curr_q().copy()
@@ -396,10 +367,12 @@ class AdvancedLabSkills(LabSkills):
                 self.align_tube_upright(name,above_well,allow=("z32_rotor",))
             else:
                 self.align_tube_upright(name,self.plant.body(name).xpos.copy())
-                self.tracked(name,np.array([*rack[:2],rack[2]+.083]),tol=.004)
             destination = well if to_well else rack
             supports = ("z32_rotor",) if to_well else ("ot_50ml_top_plate","ot_50ml_rack")
-            self.tracked(name,destination+UP*.004,allow=supports,tol=.0025,max_move=.014)
+            if to_well:
+                self.tracked(name,destination+UP*.004,allow=supports,tol=.0025,max_move=.014)
+            else:
+                self.lower_tube_to_rack(name, rack, supports)
             if to_well:
                 point,rotation = self.tcp()
                 cap = self.data.geom("ot_cap_collision").xpos.copy()
@@ -444,6 +417,37 @@ class AdvancedLabSkills(LabSkills):
             raise StageFailure(f"{name} did not settle aligned in the assembly fixture")
         self.placed.append(name)
 
+    def lower_tube_to_rack(self, name, rack, supports):
+        try:
+            self.tracked(name,rack+UP*.083,tol=.004)
+            self.tracked(name,rack+UP*.004,allow=supports,tol=.0025,max_move=.014)
+            return
+        except StageFailure as exc:
+            if not self.ready_pick(name):
+                raise
+            self.events.append({"phase":self.stage,"fixed_wrist_rack_approach_rejected":str(exc)})
+        _, initial = self.plant.pose(name)
+        for yaw in (-30.,30.,-60.,60.,-95.,95.,145.,-145.):
+            center, _ = self.plant.pose(name)
+            rotation = Rotation.from_euler("z",yaw,degrees=True).as_matrix() @ initial
+            self.hold_transform(name)
+            _,offset,relative = self.held[self.side]
+            tool_frame = rotation @ relative.T
+            end = rack + UP*.004
+            wrist = end - tool_frame @ offset
+            allowed = (name,*supports)
+            if not any(self.passage_ok(q,q,allowed) is None for q,_ in self.ik(wrist,tool_frame,self.curr_q(),7)):
+                continue
+            try:
+                self.item_pose(name,center,rotation,allow=supports)
+                self.tracked(name,end,allow=supports,tol=.0025,max_move=.010)
+                return
+            except StageFailure as exc:
+                if not self.ready_pick(name):
+                    raise
+                self.events.append({"phase":self.stage,"rack_yaw_rejected":str(exc),"yaw_deg":yaw})
+        raise StageFailure("No contact-preserving wrist orientation lowered the tube into its rack")
+
     def press_key(self,key):
         site = self.plant.site(f"z32_{key}_paddle_face")
         joint_axis = self.data.xaxis[self.model.joint(f"key_{key}_slide").id].copy()
@@ -464,6 +468,10 @@ class AdvancedLabSkills(LabSkills):
         self.tick(repeat=15)
 
     def toggle_lid(self,open_lid):
+        if open_lid and self.plant.rotor_finished:
+            # Use the same clearance posture as the first lid press, rather
+            # than crossing the console directly from the start button.
+            self.park_right_arm()
         self.press_key("lid")
         self.park_right_arm()
         self.tick(repeat=85)
@@ -483,15 +491,28 @@ class AdvancedLabSkills(LabSkills):
     def transfer_cell(self):
         axis = self.data.xaxis[self.model.joint("press_shuttle_slide").id].copy()
         point = self.plant.site("shuttle_push_face").xpos.copy()
-        start,rot,body,_ = self.engage("shuttle_push_tab",[point,point+UP*.006],axis,
-                                      (axis,normalized(axis-UP*.25),normalized(axis+UP*.22)))
+        _,rot,body,_ = self.engage("shuttle_push_tab",[point,point+UP*.006],axis,
+                                  (normalized(axis+UP*.22),axis,normalized(axis-UP*.25)),
+                                  rolls=(np.pi/2,-np.pi/2,0.,np.pi))
+        line = self.tcp()[0].copy()
         stalled = 0
         for _ in range(90):
             progress = self.plant.q("press_shuttle_slide")
             if progress>.130:
                 break
-            lead = .006 + .0003*min(stalled,6)
-            self.along(start+axis*min(.137,progress+lead),rot,allowed=(body,),distance_step=.004,position_tolerance=.010)
+            # Reference the live fingertip. Approaching the tab can already
+            # advance the shuttle, so an absolute lead can double count travel.
+            origin = line + axis*(axis @ (self.tcp()[0]-line))
+            lead = .004 + .00025*min(stalled,6)
+            for fraction in (1.,.65,.40):
+                target = origin + axis*min(lead*fraction,max(.001,.132-progress))
+                try:
+                    self.along(target,rot,allowed=(body,),distance_step=.004,position_tolerance=.008)
+                    break
+                except StageFailure as exc:
+                    if fraction == .40:
+                        raise
+                    self.events.append({"phase":self.stage,"straight_push_rejected":str(exc)})
             stalled = stalled+1 if self.plant.q("press_shuttle_slide")-progress < .0005 else 0
             if stalled > 10:
                 raise StageFailure(f"Shuttle stalled at {progress:.4f} m while pushing the tab")
@@ -513,14 +534,14 @@ class AdvancedLabSkills(LabSkills):
         start,rotation,body,facing = self.engage("press_pump_paddle",locations,-UP,fronts,closure=.66,
                                                stand_off=.0028,max_gap=.008,pad_names=("press_suction_pad",))
         stopped = 0
-        for _ in range(30):
+        for _ in range(46):
             if self.plant.pump_latched:
                 break
             current = self.plant.site("press_pump_paddle_face").xpos.copy()
-            direction = .20*normalized(np.cross(axis,current-pivot))-.80*UP
+            direction = .52*normalized(np.cross(axis,current-pivot))-.48*UP
             angle = self.plant.q("press_pump_hinge")
-            self.along(start+current-point+direction*(.0046+.00035*min(stopped,6)),rotation,
-                       allowed=(body,),distance_step=.004,position_tolerance=.009)
+            self.along(start+current-point+direction*(.0062+.00045*min(stopped,6)),rotation,
+                       allowed=(body,),distance_step=.004,position_tolerance=.006)
             stopped = stopped+1 if self.plant.q("press_pump_hinge")-angle < .004 else 0
             if stopped > 10:
                 raise StageFailure(f"Pump handle stalled at {angle:.3f} rad under robot contact")
