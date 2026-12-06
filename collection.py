@@ -14,7 +14,7 @@ from genie_extensions import Registry
 from lab_contracts import LAB_GOALS, LAB_PLAN_FIELDS
 from lerobot_layout import DATASET_FORMAT, FILES_MANIFEST
 from qwen_backend import QwenAPI
-from task_plan import GOALS, ROBOT, Unsupported, model_plan
+from task_plan import GOALS, ROBOT, SUPPORTED_ROBOTS, Unsupported, model_plan
 
 ROOT = Path(__file__).resolve().parent
 
@@ -37,12 +37,12 @@ def finalize_dataset(output):
             "files_manifest": FILES_MANIFEST}
 
 
-def publish_episode(work, plant, instruction, audit):
+def publish_episode(work, plant, instruction, audit, *, robot_id=ROBOT):
     from dataset import export_episode
 
     output = work / "dataset-v3-0"
     episode = work / "raw"
-    export_episode(output, episode, plant, instruction, audit)
+    export_episode(output, episode, plant, instruction, audit, robot_id=robot_id)
     reader = ROOT / "reader-env" / "bin" / "python"
     env = {**os.environ, "PYTHONPATH": os.pathsep.join([str(ROOT), str(ROOT / "vendor/platform")]),
            "PYTHONDONTWRITEBYTECODE": "1", "HF_HUB_OFFLINE": "1"}
@@ -71,17 +71,20 @@ def collect_with_mujoco(payload, on_native_job):
         api.audit_directory = job
         api.receipts = job / "api-receipts.jsonl"
         goal_ids = payload.get("task_ids", list(GOALS))
+        robot_id = payload.get("robot_id", ROBOT)
         instruction = payload["instruction"]
         result["instruction"] = instruction
+        result["robot_id"] = robot_id
         try:
-            plan = model_plan(api, instruction, goal_ids, job)
+            plan = model_plan(api, instruction, goal_ids, job, robot_id=robot_id)
         except Unsupported as exc:
             previous = json.loads((job / "qwen-initial.json").read_text(encoding="utf-8"))["output"]
             if not isinstance(previous, dict) or previous.get("supported") is not True or exc.code not in {
                     "PLAN_INVALID", "SKILL_NOT_REGISTERED"}:
                 raise
             plan = model_plan(api, instruction, goal_ids, job,
-                              repair={"plan_error": exc.code, "evidence": exc.missing, "prior_plan": previous})
+                              repair={"plan_error": exc.code, "evidence": exc.missing, "prior_plan": previous},
+                              robot_id=robot_id)
         write_json(job / "plan.json", plan)
         result.update(status="prepared", goal=plan["goal"], requested=plan["count"])
         if payload["execute"]:
@@ -117,7 +120,7 @@ def execute_job(job, payload, result, plan, api):
     write_json(job / "job.json", result)
     sources = job / "source"
     sources.mkdir()
-    for name in ("task_plan.py", "mujoco_runner.py", "dataset.py", "collection.py", "run.sh",
+    for name in ("task_plan.py", "mujoco_runner.py", "dataset.py", "collection.py", "run.sh", "o6_hand.py",
                  "lab_contracts.py", "lab_runner.py", "lab_scene.py", "lab_acceptance.py",
                  "advanced_lab_runner.py", "advanced_lab_scene.py"):
         shutil.copy2(ROOT / name, sources / name)
@@ -145,7 +148,8 @@ def execute_job(job, payload, result, plan, api):
             work = job / f"sample-{sample + 1:02d}-try-{attempt + 1}"
             work.mkdir()
             write_json(work / "executed-plan.json", plan)
-            scene = scene_for(ROOT / "assets", goal, layout, work, task_plan=plan)
+            robot_id = plan.get("robot_id", payload.get("robot_id", ROBOT))
+            scene = scene_for(ROOT / "assets", goal, layout, work, task_plan=plan, robot_id=robot_id)
             episode = work / "raw"
             plant, audit = run_episode(scene, plan, seed, episode)
             record = {"path": str(work), "seed": seed, "scene": layout, "physics_passed": audit["success"],
@@ -165,7 +169,7 @@ def execute_job(job, payload, result, plan, api):
                           resolution=(480, 360), shadows=False, interval=1, last_tick=len(rows)-1, overlay=False)
                           for camera in CAMERAS]
             write_json(episode / "video-readback.json", videos)
-            published = publish_episode(work, plant, payload["instruction"], audit)
+            published = publish_episode(work, plant, payload["instruction"], audit, robot_id=robot_id)
             approved.append((seed, identity))
             result["episodes"].append({"scene": layout, "identity": identity, **published})
             write_json(job / "job.json", result)
@@ -180,7 +184,7 @@ def registry():
     extensions = Registry()
     extensions.handlers.pop("isaac_physx")
     extensions.scopes.pop("isaac_physx")
-    extensions.register("mujoco", collect_with_mujoco, scope={"robot_ids": [ROBOT], "task_ids": list(GOALS),
+    extensions.register("mujoco", collect_with_mujoco, scope={"robot_ids": list(SUPPORTED_ROBOTS), "task_ids": list(GOALS),
                                                                "scenes": ["0", "1", "2", "3", "4"]})
     return extensions
 
@@ -188,10 +192,11 @@ def registry():
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("instruction")
+    parser.add_argument("--robot-id", default=ROBOT, choices=list(SUPPORTED_ROBOTS))
     parser.add_argument("--scene", action="append", choices=["0", "1", "2", "3", "4"])
     parser.add_argument("--prepare-only", action="store_true")
     args = parser.parse_args()
-    payload = {"instruction": args.instruction, "execute": not args.prepare_only}
+    payload = {"instruction": args.instruction, "robot_id": args.robot_id, "execute": not args.prepare_only}
     if args.scene:
         payload["scenes"] = args.scene
     extensions = registry()

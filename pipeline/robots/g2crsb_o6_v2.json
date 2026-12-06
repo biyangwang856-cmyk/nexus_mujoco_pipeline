@@ -1,0 +1,69 @@
+{
+  "robot_id": "g2crsb_o6_v2",
+  "adapter_class": "g2_o6_v1",
+  "arms": ["left", "right"],
+  "scene_task_prefix": "g2crsb_o6_v2_finemanip_",
+  "capabilities": [
+    "bimanual",
+    "friction_grasp",
+    "held_object_motion",
+    "joint_position_velocity_control",
+    "dexterous_hand_o6",
+    "underactuated_mimic_hand",
+    "dorsal_wrist_camera_12deg"
+  ],
+  "validation_status": "o6_v2_dorsal_wrist_cam_12deg_mujoco_adapted_from_isaac_n18_verified",
+  "tcp": {
+    "frame": "tcp_{side}",
+    "wrist_offset_m": 0.152,
+    "hand_base_offset_m": 0.007,
+    "rotation_rpy_rad": [0.0, 0.0, 0.0]
+  },
+  "gripper": {
+    "type": "dexterous_underactuated_o6",
+    "units": "rad",
+    "actuator_groups": {
+      "left": [
+        "lh_thumb_cmc_yaw",
+        "lh_thumb_cmc_pitch",
+        "lh_index_mcp_pitch",
+        "lh_middle_mcp_pitch",
+        "lh_ring_mcp_pitch",
+        "lh_pinky_mcp_pitch"
+      ],
+      "right": [
+        "rh_thumb_cmc_yaw",
+        "rh_thumb_cmc_pitch",
+        "rh_index_mcp_pitch",
+        "rh_middle_mcp_pitch",
+        "rh_ring_mcp_pitch",
+        "rh_pinky_mcp_pitch"
+      ]
+    },
+    "mimic_couplings": {
+      "thumb_ip": {"driver": "thumb_cmc_pitch", "multiplier": 1.86},
+      "index_dip": {"driver": "index_mcp_pitch", "multiplier": 0.89},
+      "middle_dip": {"driver": "middle_mcp_pitch", "multiplier": 0.89},
+      "ring_dip": {"driver": "ring_mcp_pitch", "multiplier": 0.89},
+      "pinky_dip": {"driver": "pinky_mcp_pitch", "multiplier": 0.89}
+    },
+    "mjcf_forcerange_nm": {
+      "thumb_cmc_yaw": [-1.0, 1.0],
+      "thumb_cmc_pitch": [-3.8148, 3.8148],
+      "fingers_mcp_pitch": [-2.55, 2.55]
+    },
+    "primitives": ["open", "pinch_3finger", "poke_index", "hook_edge", "palm_press", "fist"]
+  },
+  "cameras": {
+    "workcell": "workcell",
+    "left_wrist": "left_wrist",
+    "right_wrist": "right_wrist",
+    "wrist_mount": "dorsal_-X_12deg_zero_palm_protrusion"
+  },
+  "data": {
+    "joint_order_source": "mujoco_actuator_trnid_native",
+    "state_units": "rad for revolute joints; m for prismatic joints",
+    "fixed_dimension": false
+  },
+  "second_robot_execution_verified": false
+}

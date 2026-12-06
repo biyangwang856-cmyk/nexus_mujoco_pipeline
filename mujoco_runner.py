@@ -19,6 +19,7 @@ from plant import Plant
 from verify_run import verify as verify_weighing
 from lab_contracts import LAB_GOALS
 from lab_scene import build_lab_scene
+from o6_hand import is_o6_robot, resolve_o6_assets_dir, swap_g2_to_o6_v2
 
 CAMERAS = ("workcell", "left_wrist", "right_wrist")
 SCENE_SOURCE = {"phone_in_box": "finemanip-phone_in_box-v2", "phone_on_table": "finemanip-phone_in_box-v2",
@@ -36,7 +37,7 @@ def add_camera(parent, name, pos, axes, fovy):
     ET.SubElement(parent, "camera", name=name, pos=vec(pos), xyaxes=vec(axes), fovy=str(fovy))
 
 
-def scene_for(assets, goal, layout, directory, *, task_plan=None):
+def scene_for(assets, goal, layout, directory, *, task_plan=None, robot_id="g2crsb90d"):
     lab = goal in LAB_GOALS
     source = assets / ("scene-v2" if lab else SCENE_SOURCE[goal])
     original = source / "scene.xml"
@@ -44,24 +45,28 @@ def scene_for(assets, goal, layout, directory, *, task_plan=None):
     compiler = root.find("compiler")
     compiler.set("meshdir", str((source / compiler.get("meshdir", "meshes")).resolve()))
     fixture_sources = build_lab_scene(root, assets, goal, directory=directory, task_plan=task_plan) if lab else {}
+    use_o6 = is_o6_robot(robot_id)
+    if use_o6:
+        swap_g2_to_o6_v2(root, resolve_o6_assets_dir(assets))
     world = root.find("worldbody")
     if world.find("camera[@name='workcell']") is None:
         view = world.find("camera[@name='wide']")
         if view is None:
             raise ValueError("The copied weighing scene requires a wide camera")
         ET.SubElement(world, "camera", {**view.attrib, "name": "workcell"})
-    for side, camera in (("l", "left_wrist"), ("r", "right_wrist")):
-        hand = next(body for body in world.iter("body") if body.find(f"site[@name='tcp_{side}']") is not None)
-        tool = hand.find(f"site[@name='tcp_{side}']")
-        origin = np.fromstring(tool.get("pos", "0 0 0"), sep=" ")
-        quat = np.fromstring(tool.get("quat", "1 0 0 0"), sep=" ")
-        rot = Rotation.from_quat(np.roll(quat, -1)).as_matrix()
-        eye = origin + rot @ [-0.045, 0.012, -0.024]
-        backward = eye - (origin + 0.09 * rot[:, 2])
-        backward /= np.linalg.norm(backward)
-        x = np.cross(rot[:, 1], backward)
-        x /= np.linalg.norm(x)
-        add_camera(hand, camera, eye, (*x, *np.cross(backward, x)), 62)
+    if not use_o6:
+        for side, camera in (("l", "left_wrist"), ("r", "right_wrist")):
+            hand = next(body for body in world.iter("body") if body.find(f"site[@name='tcp_{side}']") is not None)
+            tool = hand.find(f"site[@name='tcp_{side}']")
+            origin = np.fromstring(tool.get("pos", "0 0 0"), sep=" ")
+            quat = np.fromstring(tool.get("quat", "1 0 0 0"), sep=" ")
+            rot = Rotation.from_quat(np.roll(quat, -1)).as_matrix()
+            eye = origin + rot @ [-0.045, 0.012, -0.024]
+            backward = eye - (origin + 0.09 * rot[:, 2])
+            backward /= np.linalg.norm(backward)
+            x = np.cross(rot[:, 1], backward)
+            x /= np.linalg.norm(x)
+            add_camera(hand, camera, eye, (*x, *np.cross(backward, x)), 62)
     offsets = LAYOUTS[layout]
     roles = {}
     for obj in world.findall("body"):
@@ -79,7 +84,7 @@ def scene_for(assets, goal, layout, directory, *, task_plan=None):
     scene = directory / "scene.xml"
     ET.indent(root)
     ET.ElementTree(root).write(scene, encoding="utf-8")
-    evidence = {"layout": layout, "poses": roles, "scene_sha256": hashlib.sha256(scene.read_bytes()).hexdigest(),
+    evidence = {"robot_id": robot_id, "layout": layout, "poses": roles, "scene_sha256": hashlib.sha256(scene.read_bytes()).hexdigest(),
                 "source_sha256": hashlib.sha256(original.read_bytes()).hexdigest(), "asset_bundle": source.name,
                 "lab_fixture_sha256": fixture_sources}
     dump(directory / "scene-admission.json", evidence)

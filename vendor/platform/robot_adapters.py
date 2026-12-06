@@ -47,7 +47,11 @@ class G2ParallelAdapter(RobotAdapter):
         return (*super().calibrated_urdf_targets(calibration),'/workspace/config/robot_cfg/G2/G2_crsB_90D_from_usd.urdf')
 
 
-ADAPTERS={'g2_parallel_v1':G2ParallelAdapter}
+class G2O6Adapter(RobotAdapter):
+    robot_ids=frozenset({'g2crsb_o6','g2crsb_o6_v2'})
+
+
+ADAPTERS={'g2_parallel_v1':G2ParallelAdapter,'g2_o6_v1':G2O6Adapter}
 
 
 def load_robot(robot_id='g2crsb90d',root=ROOT):

@@ -14,6 +14,7 @@ from grasp_helpers import close_until_contact
 from lab_scene import FLOOR
 from lab_vacuum import VacuumPlant, vacuum_grasp
 from motion_planner import _plan_birrt
+from o6_hand import is_o6_hand_body, is_o6_model, o6_finger_loads, o6_pad_geom_names
 from push_candidates import finger_vertices
 
 OBJECTS = {"ultrasonic_clean": ["cleaning_part"], "xs205_weigh": ["weighing_part"],
@@ -90,6 +91,8 @@ class LabPlant(VacuumPlant, ManipulationPlant):
         return (side == "r" and self.suction is not None and self.suction[0] == name) or self.loaded_grip(name, side)
 
     def finger_loads(self, object_body, side):
+        if is_o6_model(self.actuator_names):
+            return o6_finger_loads(self, object_body, side)
         force = np.empty(6)
         fingers = [0., 0.]
         for i, contact, names, bodies in self.contacts():
@@ -104,7 +107,7 @@ class LabPlant(VacuumPlant, ManipulationPlant):
         force = np.zeros(6)
         total = 0.
         for i, contact, _, bodies in self.contacts():
-            if body in bodies and any(name.startswith("gripper_") for name in bodies) and contact.efc_address >= 0:
+            if body in bodies and any(name.startswith("gripper_") or is_o6_hand_body(name) for name in bodies) and contact.efc_address >= 0:
                 mujoco.mj_contactForce(self.model, self.data, i, force)
                 total += force[0]
         return float(total)
@@ -219,6 +222,8 @@ class LabSkills(ManipulationController):
                     break
 
     def pad_name(self, index):
+        if is_o6_model(self.plant.actuator_names):
+            return o6_pad_geom_names(self.side)[index - 1]
         if self.plant.goal == "xs205_weigh" and self.side == "r":
             return f"lab_extension_{index}"
         return f"pad_gripper_{self.side}_support_link{index}"
