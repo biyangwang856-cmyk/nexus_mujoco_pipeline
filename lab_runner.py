@@ -335,7 +335,10 @@ class LabSkills(ManipulationController):
         for point, rotation, _, _ in self.grasp_options(name):
             try:
                 approach = -UP if (is_o6_model(self.plant.actuator_names) and name == "sample_tube") else rotation[:,2]
-                self.along(point-approach*approach_distance, rotation, direct=True)
+                if is_o6_model(self.plant.actuator_names) and name == "sample_tube" and getattr(self, "_o6_grasp_seed", None) is not None:
+                    self.plan_free_tool(point - approach * approach_distance, rotation, (), seed=self._o6_grasp_seed)
+                else:
+                    self.along(point-approach*approach_distance, rotation, direct=True)
                 self.along(point, rotation, allowed=(name,), distance_step=.014, position_tolerance=.005)
                 self.close_grasp(name)
                 return
@@ -526,9 +529,14 @@ class LabSkills(ManipulationController):
         slow = stop_when is not None or (self.plant.goal=="pipette_transfer" and self.plant.suction is not None)
         return self.control_joint_path(path, max_increment=.005 if slow else .013, stop_when=stop_when)
 
-    def plan_free_tool(self, goal, rotation, allowed, *, seed=None, stop_when=None):
+    def plan_free_tool(self, goal, rotation, allowed, *, seed=None, stop_when=None, max_joint_delta=None):
         start = self.curr_q() if seed is None else seed
         for candidate, _ in self.ik(goal, rotation, start, 22):
+            if max_joint_delta is not None:
+                if float(np.max(np.abs(candidate - start))) > max_joint_delta:
+                    continue
+                if self.passage_ok(start, candidate, allowed) is not None:
+                    continue
             try:
                 if self.transfer_joints(candidate,allowed,stop_when=stop_when):
                     return

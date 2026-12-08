@@ -197,12 +197,16 @@ class AdvancedLabSkills(LabSkills):
         R0 = np.column_stack(([0.0, -1.0, 0.0], [0.0, 0.0, -1.0], [1.0, 0.0, 0.0]))
         for pitch_deg in (0.0, 10.0, 20.0):
             R_tilt = Rotation.from_euler("x", -pitch_deg, degrees=True).as_matrix()
-            for yaw_deg in (30.0, 60.0, 0.0, 15.0, 45.0, 75.0, 90.0):
+            for yaw_deg in (30.0, 45.0, 60.0, 15.0, 0.0, 75.0, 90.0):
                 R = Rotation.from_euler("z", yaw_deg, degrees=True).as_matrix() @ R0 @ R_tilt
                 for dz in (-0.010, -0.004, 0.0, -0.016):
                     target = cap + np.array([0.0, 0.0, dz], dtype=float)
                     point = target - R @ pocket
-                    for q, _ in self.ik(point, R, self.curr_q(), 4):
+                    for q, _ in self.ik(point, R, self.curr_q(), 12):
+                        # Avoid wrapped shoulder/wrist branches pinned near ±3.07 rad stops (which force
+                        # mid-carry branch flips during 03_place_held).
+                        if abs(float(q[0])) > 2.2 or float(np.min(np.minimum(q - self.low, self.high - q))) < 0.18:
+                            continue
                         scratch = self.plant.scratch
                         scratch.qpos[:] = self.data.qpos
                         scratch.qpos[list(self.nodes.values())] = q
@@ -215,6 +219,7 @@ class AdvancedLabSkills(LabSkills):
                             mujoco.mj_forward(self.model, scratch)
                             gaps = self.finger_distances(name, scratch)
                             if -.009 < min(gaps) <= max(gaps) < .006 and self.forbidden(scratch, (name,)) is None:
+                                self._o6_grasp_seed = q.copy()
                                 self.events.append({
                                     "phase": self.stage,
                                     "o6_tube_candidate": {
@@ -340,8 +345,15 @@ class AdvancedLabSkills(LabSkills):
                            stop_when=stop_when if self.plant.goal == CENTRIFUGE else None)
             except StageFailure as exc:
                 self.events.append({"phase":self.stage,"cartesian_carry_rejected":str(exc)})
-                self.plan_free_tool(target,rotation,(name,*allow),
-                                    stop_when=stop_when if self.plant.goal == CENTRIFUGE else None)
+                if is_o6_model(self.plant.actuator_names) and name == "sample_tube":
+                    # Never allow unconstrained BiRRT elbow-branch flips while carrying sample_tube;
+                    # only allow tight local joint clearance (<=0.45 rad), else let caller apply smooth yaw relief.
+                    self.plan_free_tool(target,rotation,(name,*allow),
+                                        stop_when=stop_when if self.plant.goal == CENTRIFUGE else None,
+                                        max_joint_delta=0.45)
+                else:
+                    self.plan_free_tool(target,rotation,(name,*allow),
+                                        stop_when=stop_when if self.plant.goal == CENTRIFUGE else None)
             if stop_when is not None and stop_when():
                 raise StageFailure(f"Vacuum contact lost while carrying {name}")
         raise StageFailure(f"{name} could not reach the placement waypoint at {goal.round(4).tolist()}")
@@ -378,7 +390,7 @@ class AdvancedLabSkills(LabSkills):
                                    distance_step=.006, position_tolerance=.025, max_joint_step=.012)
                     except StageFailure as exc:
                         self.events.append({"phase": self.stage, "o6_well_lift_fallback": str(exc)})
-                        self.plan_free_tool(target_tcp, r_start, (name, "z32_rotor"))
+                        self.plan_free_tool(target_tcp, r_start, (name, "z32_rotor"), max_joint_delta=0.55)
                 else:
                     if self.plant.pose(name)[0][2] < exit_height - .010:
                         raise StageFailure("Tube could not clear the measured rotor guide")
@@ -565,14 +577,26 @@ class AdvancedLabSkills(LabSkills):
             if not self.ready_pick(name):
                 raise
             self.events.append({"phase": self.stage, "o6_well_fixed_wrist_rejected": str(exc)})
-        # If the initial carry wrist yaw is near reach limit over z32_well_1, rotate the symmetric upright tube
-        # around world Z at above_well to pull the wrist comfortably inside reach before lowering into the bore.
+        # If the initial carry wrist yaw brushes torso/reach limits over z32_well_1, rotate the symmetric upright tube
+        # smoothly in small Cartesian steps around world Z (strictly along(), NEVER unconstrained BiRRT/plan_free_tool)
+        # to pull arm_r_link2 outward from body_link5 while keeping the tube dead-center inside the head camera FOV.
         _, initial = self.plant.pose(name)
-        for yaw in (25., 40., -25., 55., -40.):
-            center, _ = self.plant.pose(name)
-            rotation = Rotation.from_euler("z", yaw, degrees=True).as_matrix() @ initial
+        for yaw in (20., 35., 50., -20., -35., 65., -50.):
+            center, cur_rot = self.plant.pose(name)
+            hover = np.array([*well[:2], max(center[2], above_well[2])])
+            target_rot = Rotation.from_euler("z", yaw, degrees=True).as_matrix() @ initial
+            rel_rotvec = Rotation.from_matrix(target_rot @ cur_rot.T).as_rotvec()
+            steps = max(2, int(np.ceil(np.linalg.norm(rel_rotvec) / np.deg2rad(10.0))))
             try:
-                self.item_pose(name, np.array([*well[:2], max(center[2], above_well[2])]), rotation, allow=supports)
+                self.hold_transform(name)
+                _, offset, relative = self.held[self.side]
+                for si in range(1, steps + 1):
+                    step_rot = Rotation.from_rotvec(rel_rotvec * (si / steps)).as_matrix() @ cur_rot
+                    tool_rot = step_rot @ relative.T
+                    goal_tcp = hover - tool_rot @ offset
+                    self.along(goal_tcp, tool_rot, allowed=(name, *supports),
+                               distance_step=.010, position_tolerance=.014, max_joint_step=.014)
+                self.hold_transform(name)
                 self.tracked(name, guided_release, allow=supports, tol=.0035, max_move=.014)
                 self.align_tube_upright(name, self.plant.body(name).xpos.copy(), allow=supports)
                 return
