@@ -489,6 +489,9 @@ def test_advanced_lab_runner_press_key_uses_o6_poke_and_execute_plan_switches_ar
     assert recorded["geom_name"] == "z32_lid_paddle"
     assert recorded["kw"]["profile"] == "poke_index"
     assert recorded["kw"]["pad_names"] == ("lh_index_distal_col_geom",)
+    assert "rolls" in recorded["kw"]
+    assert all(r < 0.0 for r in recorded["kw"]["rolls"])
+    assert pytest.approx(np.pi / 2) not in recorded["kw"]["rolls"]
 
     # 1b. Without 90D paddle extensions (O6 native Z32HK panel mode), press_key targets native key_lid_cap directly.
     recorded.clear()
@@ -501,6 +504,7 @@ def test_advanced_lab_runner_press_key_uses_o6_poke_and_execute_plan_switches_ar
     assert recorded["geom_name"] == "key_lid_cap"
     assert recorded["kw"]["profile"] == "poke_index"
     assert recorded["kw"]["pad_names"] == ("lh_index_distal_col_geom",)
+    assert all(r < 0.0 for r in recorded["kw"]["rolls"])
 
     # 2. execute_plan switches between left and right arms per step["arm"].
     selected_arms = []
@@ -524,6 +528,47 @@ def test_advanced_lab_runner_press_key_uses_o6_poke_and_execute_plan_switches_ar
     runner.execute_plan(plan, trace)
     assert len(trace) == 15
     assert selected_arms == ["l", "r", "r", "r", "r", "l", "l", "r", "l", "r", "r", "r", "r", "l", "l"]
+
+
+def test_o6_tube_grasp_options_uses_pronated_forehand_and_filters_wrapped_ik():
+    import types
+
+    advanced = _import_with_mujoco_stub("advanced_lab_runner")
+    skills = object.__new__(advanced.AdvancedLabSkills)
+    skills.side = "r"
+    skills.stage = "01_grasp"
+    skills.events = []
+    skills.nodes = {f"j{i}": i for i in range(7)}
+    skills.low = np.full(7, -3.07)
+    skills.high = np.full(7, 3.07)
+    skills.parked = {"r": np.array([0.2, -0.5, 0.2, 1.3, 0.0, 0.2, 0.0])}
+    skills.model = object()
+    skills.data = types.SimpleNamespace(
+        qpos=np.zeros(7),
+        geom=lambda n: types.SimpleNamespace(xpos=np.array([0.50, -0.27, 1.00])),
+    )
+    skills.plant = types.SimpleNamespace(
+        actuator_names=list(o6_hand.o6_actuator_names("r")),
+        scratch=types.SimpleNamespace(qpos=np.zeros(7)),
+    )
+    skills._o6_grasp_profile = lambda _name: "well_pinch_tucked"
+    skills._set_scratch_grip = lambda *_a, **_k: None
+    skills.forbidden = lambda *_a, **_k: None
+    skills.finger_distances = lambda *_a, **_k: (0.001, 0.001)
+
+    q_wrapped = np.array([-3.06, -0.5, 0.2, 1.3, 0.0, 0.2, 0.0])  # wrapped shoulder near hard stop
+    q_far = np.array([1.2, -1.2, 0.8, 1.8, 0.5, 0.5, 0.4])
+    q_near = np.array([0.3, -0.45, 0.25, 1.25, 0.05, 0.15, 0.05])
+    skills.ik = lambda *_a, **_k: [(q_wrapped, 0.0), (q_far, 0.0), (q_near, 0.0)]
+
+    options = list(skills.o6_tube_grasp_options("sample_tube"))
+    assert len(options) > 0
+    _point, rot, closure, _gaps = options[0]
+    assert closure == pytest.approx(0.72)
+    # Palm normal (+X local) points downward (-Z world) -> dorsal wrist camera (-X local) faces upward (+Z world).
+    assert rot[2, 0] < -0.5
+    # Best-ranked IK must pick the elbow-down comfortable branch and reject the wrapped q[0] = -3.06 branch.
+    np.testing.assert_allclose(skills._o6_grasp_seed, q_near)
 
 
 def test_centrifuge_fixture_o6_removes_paddles_and_exposes_tube_geoms(tmp_path, monkeypatch):

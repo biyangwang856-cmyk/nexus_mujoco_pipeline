@@ -339,13 +339,14 @@ class LabSkills(ManipulationController):
                     self.plan_free_tool(point - approach * approach_distance, rotation, (), seed=self._o6_grasp_seed)
                 else:
                     self.along(point-approach*approach_distance, rotation, direct=True)
-                self.along(point, rotation, allowed=(name,), distance_step=.014, position_tolerance=.005)
+                pos_tol = .010 if (is_o6_model(self.plant.actuator_names) and name == "sample_tube") else .005
+                self.along(point, rotation, allowed=(name,), distance_step=.014, position_tolerance=pos_tol)
                 self.close_grasp(name)
                 return
             except StageFailure as exc:
                 self.events.append({"phase":self.stage,"grasp_candidate_rejected":str(exc)})
-                self.tick(self._grip_targets(0.05 if is_o6_model(self.plant.actuator_names) else 0.,
-                                             profile=self._o6_grasp_profile(name)),repeat=10)
+                open_c = 0.15 if (is_o6_model(self.plant.actuator_names) and name == "sample_tube") else (0.05 if is_o6_model(self.plant.actuator_names) else 0.)
+                self.tick(self._grip_targets(open_c, profile=self._o6_grasp_profile(name)),repeat=15)
         if name=="cleaning_part" and self.plant.simulation is not None:
             self.held.pop(self.side,None)
             self.retract_lab()
@@ -382,7 +383,7 @@ class LabSkills(ManipulationController):
             # Verified O6 centrifuge grasps:
             # - tube_wrap (rack pick): trigger at 2.5 N bilateral load + 0.16 hold margin (~0.86-0.90)
             # - well_pinch (vertical top-down well extract): trigger at 2.5 N + 0.24 hold margin (~0.77)
-            if profile == "well_pinch":
+            if profile in ("well_pinch", "well_pinch_tucked"):
                 from o6_hand import O6_PRIMITIVES, side_prefix
                 idx_j = f"{side_prefix(self.side)}index_mcp_pitch"
                 lo_i, hi_i = O6_PRIMITIVES["well_pinch_open"][2], O6_PRIMITIVES["well_pinch_close"][2]
@@ -392,7 +393,7 @@ class LabSkills(ManipulationController):
             else:
                 hold_margin = {"cleaning_part": .22, "sample_tube": .16}.get(name, .20)
                 threshold = 2.5
-            starting_closure = max(starting_closure, 0.05)
+            starting_closure = max(starting_closure, 0.15 if profile == "well_pinch_tucked" else 0.05)
             read_force = lambda: float(min(self.plant.finger_loads(name, self.side)))
         else:
             hold_margin = {"cleaning_part": .23, "sample_tube": .28}.get(name, .15)
@@ -403,6 +404,13 @@ class LabSkills(ManipulationController):
             hold_extra_frac=hold_margin,
             read_force_fn=read_force,force_threshold=threshold)
         self.tick(repeat=15)
+        if is_o6_model(self.plant.actuator_names) and profile == "well_pinch_tucked":
+            # Smoothly lock pronated forehand cap pinch to verified 0.85 holding closure before lift.
+            from o6_hand import o6_grip_targets
+            t85 = o6_grip_targets(0.85, side=self.side, profile=profile)
+            c0 = {k: float(self.plant.data.ctrl[self.plant.names[k]]) for k in t85}
+            for alpha in np.linspace(0.0, 1.0, 6)[1:]:
+                self.tick({k: max(c0[k], c0[k] * (1.0 - alpha) + t85[k] * alpha) for k in t85}, repeat=3)
         if not self.plant.loaded_grip(name,self.side):
             raise StageFailure(f"Object {name} did not sustain two-finger contact")
         self.hold_transform(name)
@@ -647,7 +655,7 @@ class LabSkills(ManipulationController):
 
     def _o6_grasp_profile(self, name=None):
         if name == "sample_tube" or (name is None and self.plant.goal == "centrifuge_tube"):
-            return "tube_wrap"
+            return "well_pinch_tucked"
         return "pinch_3finger"
 
     def _grip_targets(self, closure, *, profile=None):

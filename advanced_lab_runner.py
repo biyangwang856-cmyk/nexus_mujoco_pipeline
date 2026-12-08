@@ -190,46 +190,63 @@ class AdvancedLabSkills(LabSkills):
                 yield from self.tube_grasp_depths(name,center,tool)
 
     def o6_tube_grasp_options(self, name):
-        """Lateral 5-finger cylindrical wrap candidates aligning O6 thumb+index/middle on cap and ring/pinky on barrel."""
+        """Natural palm-down pronated right-hand cap pinch (palm down -Z, thumb inward +Y, wrist high above rack)."""
         cap = self.data.geom("ot_cap_collision").xpos.copy()
-        pocket = np.array([0.056, 0.016, -0.044], dtype=float)
-        # Prefer horizontal lateral wrap grasps (yaw=30/60 deg, dz=-10 mm verified for stable lift & carry).
-        R0 = np.column_stack(([0.0, -1.0, 0.0], [0.0, 0.0, -1.0], [1.0, 0.0, 0.0]))
-        for pitch_deg in (0.0, 10.0, 20.0):
-            R_tilt = Rotation.from_euler("x", -pitch_deg, degrees=True).as_matrix()
-            for yaw_deg in (30.0, 45.0, 60.0, 15.0, 0.0, 75.0, 90.0):
-                R = Rotation.from_euler("z", yaw_deg, degrees=True).as_matrix() @ R0 @ R_tilt
-                for dz in (-0.010, -0.004, 0.0, -0.016):
+        # Exact c=0.70 midpoint between thumb and index/middle in tcp_r frame; at Ry(+20..40 deg), thumb & index
+        # oppose horizontally at equal world Z (zero vertical shear) while dorsal camera faces up-forward.
+        pocket = np.array([0.049, 0.013, -0.053], dtype=float)
+        R_pronated = np.column_stack(([0.0, 0.0, -1.0], [0.0, 1.0, 0.0], [1.0, 0.0, 0.0]))
+        q_comfort = self.parked[self.side] if hasattr(self, "parked") and self.side in self.parked else self.curr_q()
+        comfort_w = np.array([1.2, 1.5, 1.2, 0.8, 0.7, 0.6, 0.5], dtype=float)
+        profile = self._o6_grasp_profile(name)
+        open_c = 0.15
+        ranked = []
+        for pitch_deg in (20.0, 30.0, 40.0):
+            R_tilt = Rotation.from_euler("y", pitch_deg, degrees=True).as_matrix()
+            for yaw_deg in (30.0, 15.0, 0.0, 45.0, 60.0):
+                R = Rotation.from_euler("z", yaw_deg, degrees=True).as_matrix() @ R_pronated @ R_tilt
+                for dz in (0.010, 0.008, 0.012):
                     target = cap + np.array([0.0, 0.0, dz], dtype=float)
                     point = target - R @ pocket
-                    for q, _ in self.ik(point, R, self.curr_q(), 12):
-                        # Avoid wrapped shoulder/wrist branches pinned near ±3.07 rad stops (which force
-                        # mid-carry branch flips during 03_place_held).
+                    best_q = None
+                    best_score = float("inf")
+                    for q, _ in self.ik(point, R, q_comfort, 10):
+                        # Filter wrapped/hard-stop branches and pick the most natural elbow-down IK near q_comfort.
                         if abs(float(q[0])) > 2.2 or float(np.min(np.minimum(q - self.low, self.high - q))) < 0.18:
                             continue
                         scratch = self.plant.scratch
                         scratch.qpos[:] = self.data.qpos
                         scratch.qpos[list(self.nodes.values())] = q
-                        self._set_scratch_grip(scratch, 0.05, profile="tube_wrap")
+                        self._set_scratch_grip(scratch, open_c, profile=profile)
                         mujoco.mj_forward(self.model, scratch)
                         if self.forbidden(scratch, (name,)) is not None:
                             continue
-                        for closure in (0.35, 0.45, 0.55, 0.65, 0.75, 0.85):
-                            self._set_scratch_grip(scratch, closure, profile="tube_wrap")
-                            mujoco.mj_forward(self.model, scratch)
-                            gaps = self.finger_distances(name, scratch)
-                            if -.009 < min(gaps) <= max(gaps) < .006 and self.forbidden(scratch, (name,)) is None:
-                                self._o6_grasp_seed = q.copy()
-                                self.events.append({
-                                    "phase": self.stage,
-                                    "o6_tube_candidate": {
-                                        "pitch_deg": pitch_deg, "yaw_deg": yaw_deg, "dz": dz,
-                                        "closure": closure, "gaps_mm": [round(g * 1000.0, 2) for g in gaps],
-                                    },
-                                })
-                                yield point, R, closure, gaps
-                                break
-                        break
+                        score = float(np.linalg.norm(comfort_w * (q - q_comfort)))
+                        if score < best_score:
+                            best_score = score
+                            best_q = q.copy()
+                    if best_q is None:
+                        continue
+                    scratch = self.plant.scratch
+                    scratch.qpos[:] = self.data.qpos
+                    scratch.qpos[list(self.nodes.values())] = best_q
+                    self._set_scratch_grip(scratch, 0.72, profile=profile)
+                    mujoco.mj_forward(self.model, scratch)
+                    gaps = self.finger_distances(name, scratch)
+                    if max(gaps) < .005 and self.forbidden(scratch, (name,)) is None:
+                        ranked.append((best_score, pitch_deg, yaw_deg, dz, point, R, 0.72, gaps, best_q))
+        ranked.sort(key=lambda item: item[0])
+        for score, pitch_deg, yaw_deg, dz, point, R, closure, gaps, best_q in ranked:
+            self._o6_grasp_seed = best_q.copy()
+            self.events.append({
+                "phase": self.stage,
+                "o6_tube_candidate": {
+                    "pitch_deg": pitch_deg, "yaw_deg": yaw_deg, "dz": dz,
+                    "closure": closure, "comfort_cost": round(score, 3),
+                    "gaps_mm": [round(g * 1000.0, 2) for g in gaps],
+                },
+            })
+            yield point, R, closure, gaps
 
     def tube_grasp_depths(self,name,center,tool):
         for offset in (.041,.038,.045,.050,.033):
@@ -312,7 +329,9 @@ class AdvancedLabSkills(LabSkills):
                         self.tick(self._grip_targets(0.05 if is_o6_model(self.plant.actuator_names) else 0.,
                                                      profile=self._o6_grasp_profile(name)),repeat=12)
             if is_o6_model(self.plant.actuator_names):
-                self.tick(self._grip_targets(0.05, profile=self._o6_grasp_profile(name)), repeat=12)
+                self.tick(self._grip_targets(0.15 if name == "sample_tube" else 0.05,
+                                             profile=self._o6_grasp_profile(name)),
+                          repeat=30 if name == "sample_tube" else 12)
             return super().grasp(name)
         vacuum_grasp(self, name, self.plant.body(name).xpos+UP*PART_DIMENSIONS[name][1], UP)
 
@@ -425,13 +444,23 @@ class AdvancedLabSkills(LabSkills):
         else:
             if self.plant.goal == CENTRIFUGE:
                 supports = ("ot_50ml_top_plate", "ot_50ml_rack")
-                # Lift straight upward in small increments (no sideways drag while barrel is inside the rack bore).
-                for _ in range(18):
+                rack_xy = self.plant.site("sample_rack_seat").xpos[:2]
+                # Lift straight upward centered on the rack hole so the barrel never wedges against the bore lip.
+                for step_i in range(18):
                     center, _ = self.plant.pose(name)
                     if center[2] >= first[2] + height - .004:
                         break
+                    if step_i == 4 and is_o6_model(self.plant.actuator_names):
+                        # Lock well_pinch_tucked firmly at verified 0.85 holding closure while rack bore still guides vertical.
+                        from o6_hand import o6_grip_targets
+                        target_85 = o6_grip_targets(0.85, side=self.side, profile=self._o6_active_profile or "well_pinch_tucked")
+                        cur_ctrl = {k: float(self.plant.data.ctrl[self.plant.names[k]]) for k in target_85}
+                        for alpha in np.linspace(0.0, 1.0, 6)[1:]:
+                            cmd = {k: max(cur_ctrl[k], cur_ctrl[k] * (1.0 - alpha) + target_85[k] * alpha) for k in target_85}
+                            self.tick(cmd, repeat=3)
                     rise = min(.008, first[2] + height - center[2])
-                    self.tracked(name, center + UP * rise, allow=supports, tol=.004, max_move=.008)
+                    target_up = np.array([rack_xy[0], rack_xy[1], center[2] + rise]) if is_o6_model(self.plant.actuator_names) else center + UP * rise
+                    self.tracked(name, target_up, allow=supports, tol=.004, max_move=.008)
             else:
                 self.tracked(name, first + UP * height)
         if self.plant.body(name).xpos[2]-first[2] < height-.012:
@@ -565,18 +594,19 @@ class AdvancedLabSkills(LabSkills):
         if not is_o6_model(self.plant.actuator_names):
             self.tracked(name, end, allow=supports, tol=.0025, max_move=.014)
             return
-        # With O6 horizontal tube_wrap, the centrifuge console rim (z=0.928) sits above the seated cap (z=0.913),
-        # while the vertical z32_well guide bore extends up to z=0.889. Lowering the upright tube into the bore
-        # (well + 60 mm puts 26 mm of the barrel inside the guide) and releasing seats it cleanly (cos=1.000).
+        # With palm-down pronated O6 grip, the hand sits above the cap and can lower the tube deep inside the
+        # z32_well guide bore (well + 18 mm puts 68 mm of the barrel inside the bore so release seats cleanly).
+        for dz_well in (.018, .035, .060):
+            guided_release = well + UP * dz_well
+            try:
+                self.tracked(name, guided_release, allow=supports, tol=.0035, max_move=.014)
+                self.align_tube_upright(name, self.plant.body(name).xpos.copy(), allow=supports)
+                return
+            except StageFailure as exc:
+                if not self.ready_pick(name):
+                    raise
+                self.events.append({"phase": self.stage, "o6_well_fixed_wrist_rejected": str(exc), "dz_well": dz_well})
         guided_release = well + UP * .060
-        try:
-            self.tracked(name, guided_release, allow=supports, tol=.0035, max_move=.014)
-            self.align_tube_upright(name, self.plant.body(name).xpos.copy(), allow=supports)
-            return
-        except StageFailure as exc:
-            if not self.ready_pick(name):
-                raise
-            self.events.append({"phase": self.stage, "o6_well_fixed_wrist_rejected": str(exc)})
         # If the initial carry wrist yaw brushes torso/reach limits over z32_well_1, rotate the symmetric upright tube
         # smoothly in small Cartesian steps around world Z (strictly along(), NEVER unconstrained BiRRT/plan_free_tool)
         # to pull arm_r_link2 outward from body_link5 while keeping the tube dead-center inside the head camera FOV.
@@ -684,6 +714,8 @@ class AdvancedLabSkills(LabSkills):
             engage_kwargs = {
                 "profile": "poke_index",
                 "pad_names": (o6_poke_geom_name(self.side),),
+                # Restrict O6 finger press to natural palm-down / dorsal-up rolls (never inverted backhand +pi/2).
+                "rolls": (-np.pi / 2, -np.pi / 3, -2 * np.pi / 3, -np.pi / 4, -3 * np.pi / 4),
             }
         point,rot,body,facing = self.engage(target_geom,locations,forward,
             (forward,normalized(forward+np.array([.3,0,0])),normalized(forward+np.array([0,.3,0])), -UP),
