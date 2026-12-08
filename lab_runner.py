@@ -393,7 +393,7 @@ class LabSkills(ManipulationController):
             else:
                 hold_margin = {"cleaning_part": .22, "sample_tube": .16}.get(name, .20)
                 threshold = 2.5
-            starting_closure = max(starting_closure, 0.15 if profile == "well_pinch_tucked" else 0.05)
+            starting_closure = max(starting_closure, 0.15 if profile in ("well_pinch", "well_pinch_tucked") else 0.05)
             read_force = lambda: float(min(self.plant.finger_loads(name, self.side)))
         else:
             hold_margin = {"cleaning_part": .23, "sample_tube": .28}.get(name, .15)
@@ -404,8 +404,7 @@ class LabSkills(ManipulationController):
             hold_extra_frac=hold_margin,
             read_force_fn=read_force,force_threshold=threshold)
         self.tick(repeat=15)
-        if is_o6_model(self.plant.actuator_names) and profile == "well_pinch_tucked":
-            # Smoothly lock pronated forehand cap pinch to verified 0.85 holding closure before lift.
+        if is_o6_model(self.plant.actuator_names) and profile in ("well_pinch", "well_pinch_tucked"):
             from o6_hand import o6_grip_targets
             t85 = o6_grip_targets(0.85, side=self.side, profile=profile)
             c0 = {k: float(self.plant.data.ctrl[self.plant.names[k]]) for k in t85}
@@ -485,6 +484,14 @@ class LabSkills(ManipulationController):
                 end = 0.02 if profile in ("tube_wrap", "well_pinch", "well_pinch_tucked") else 0.0
                 for amount in np.linspace(start, end, 10):
                     self.tick(self._grip_targets(amount, profile=profile), repeat=3)
+                if profile in ("well_pinch", "well_pinch_tucked"):
+                    # Uncurl ring/pinky and relax thumb yaw smoothly (natural open hand release) so no finger
+                    # hooks the 34 mm overhanging cap rim and the tube settles cleanly onto the seat.
+                    pfx = side_prefix(self.side)
+                    t_open = self.plant.grip(0.0, self.side, profile="open")
+                    c_cur = {k: float(self.plant.data.ctrl[self.plant.names[k]]) for k in t_open}
+                    for alpha in np.linspace(0.0, 1.0, 8)[1:]:
+                        self.tick({k: c_cur[k] * (1.0 - alpha) + t_open[k] * alpha for k in t_open}, repeat=2)
                 self.held.pop(self.side, None)
                 self._o6_active_profile = None
                 self.tick(repeat=18)
@@ -709,7 +716,8 @@ class LabSkills(ManipulationController):
         return clouds
 
     def engage(self, name, sites, push, fronts, closure=.86, *, stand_off=.0025, max_gap=None, pad_names=None,
-               stop_when=None, rolls=(0., np.pi/2, -np.pi/2, np.pi, np.pi/4, -np.pi/4), profile=None):
+               stop_when=None, rolls=(0., np.pi/2, -np.pi/2, np.pi, np.pi/4, -np.pi/4), profile=None,
+               approach_distance=.045):
         """Reach a position a few mm before the control surface, using actual pad hulls."""
         self.tick(self._grip_targets(closure, profile=profile), repeat=12)
         supports = self.pad_clouds(closure, pad_names, profile=profile)
@@ -717,6 +725,11 @@ class LabSkills(ManipulationController):
         geom = self.model.geom(name)
         body = self.model.body(self.model.geom_bodyid[geom.id]).name
         gap_limit = max_gap if max_gap is not None else (.0065 if self.plant.goal == "ultrasonic_clean" else .0055)
+        ik_seed = (
+            self.parked[self.side]
+            if is_o6_model(self.plant.actuator_names) and hasattr(self, "parked") and self.side in self.parked
+            else self.curr_q()
+        )
         ik_candidates = gap_candidates = clear_candidates = 0
         rejected = None
         for facing in fronts:
@@ -732,7 +745,7 @@ class LabSkills(ManipulationController):
                     offset = cloud[projected > projected.max() - .0017].mean(axis=0)
                     for contact in sites:
                         point = np.asarray(contact) - offset - push * stand_off
-                        for q, _ in self.ik(point, rotation, self.curr_q(), 3):
+                        for q, _ in self.ik(point, rotation, ik_seed, 3):
                             ik_candidates += 1
                             scratch = self.plant.scratch
                             scratch.qpos[:] = self.data.qpos
@@ -750,7 +763,7 @@ class LabSkills(ManipulationController):
                                 continue
                             clear_candidates += 1
                             try:
-                                approach = point - facing * .045 + UP * .006
+                                approach = point - facing * approach_distance + UP * .006
                                 try:
                                     self.along(approach, rotation, direct=True,
                                                max_joint_step=.004 if stop_when is not None else .018,

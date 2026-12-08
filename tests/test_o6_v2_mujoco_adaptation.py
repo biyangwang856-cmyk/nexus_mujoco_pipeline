@@ -474,11 +474,11 @@ def test_advanced_lab_runner_press_key_uses_o6_poke_and_execute_plan_switches_ar
         events=[],
     )
     skills.model = types.SimpleNamespace(joint=lambda _n: types.SimpleNamespace(id=0))
-    skills.data = types.SimpleNamespace(xaxis=[np.array([0.0, 0.0, -1.0])])
+    skills.data = types.SimpleNamespace(xaxis=[np.array([0.898, 0.0, -0.439])])
 
     def fake_engage(geom_name, sites, push, fronts, **kw):
-        recorded.update(geom_name=geom_name, kw=kw)
-        return np.array([0.5, 0.0, 0.91]), np.eye(3), "key_lid", np.array([0.0, 0.0, -1.0])
+        recorded.update(geom_name=geom_name, fronts=fronts, kw=kw)
+        return np.array([0.5, 0.0, 0.91]), np.eye(3), "key_lid", np.array([0.898, 0.0, -0.439])
 
     skills.engage = fake_engage
     skills.along = lambda *_a, **_k: skills.plant.events.append("lid_open_requested")
@@ -492,6 +492,8 @@ def test_advanced_lab_runner_press_key_uses_o6_poke_and_execute_plan_switches_ar
     assert "rolls" in recorded["kw"]
     assert all(r < 0.0 for r in recorded["kw"]["rolls"])
     assert pytest.approx(np.pi / 2) not in recorded["kw"]["rolls"]
+    # O6 press_key must never include overhead -UP reverse-wrist pokes in fronts.
+    assert all(float(f[0]) > 0.5 for f in recorded["fronts"])
 
     # 1b. Without 90D paddle extensions (O6 native Z32HK panel mode), press_key targets native key_lid_cap directly.
     recorded.clear()
@@ -505,6 +507,8 @@ def test_advanced_lab_runner_press_key_uses_o6_poke_and_execute_plan_switches_ar
     assert recorded["kw"]["profile"] == "poke_index"
     assert recorded["kw"]["pad_names"] == ("lh_index_distal_col_geom",)
     assert all(r < 0.0 for r in recorded["kw"]["rolls"])
+    assert recorded["kw"]["approach_distance"] == pytest.approx(0.026)
+    assert all(float(f[0]) > 0.5 for f in recorded["fronts"])
 
     # 2. execute_plan switches between left and right arms per step["arm"].
     selected_arms = []

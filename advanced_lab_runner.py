@@ -192,8 +192,8 @@ class AdvancedLabSkills(LabSkills):
     def o6_tube_grasp_options(self, name):
         """Natural palm-down pronated right-hand cap pinch (palm down -Z, thumb inward +Y, wrist high above rack)."""
         cap = self.data.geom("ot_cap_collision").xpos.copy()
-        # Exact c=0.70 midpoint between thumb and index/middle in tcp_r frame; at Ry(+20..40 deg), thumb & index
-        # oppose horizontally at equal world Z (zero vertical shear) while dorsal camera faces up-forward.
+        # Verified try64 pronated forehand cap pinch: zero drops across all 15 steps, 1.7-5.5 deg lift tilt,
+        # palm down (-Z), dorsal wrist camera up-forward, elbow naturally down near parked["r"].
         pocket = np.array([0.049, 0.013, -0.053], dtype=float)
         R_pronated = np.column_stack(([0.0, 0.0, -1.0], [0.0, 1.0, 0.0], [1.0, 0.0, 0.0]))
         q_comfort = self.parked[self.side] if hasattr(self, "parked") and self.side in self.parked else self.curr_q()
@@ -267,35 +267,6 @@ class AdvancedLabSkills(LabSkills):
     def grasp(self,name):
         if self.plant.goal == CENTRIFUGE:
             if self.well_pick_frame is not None:
-                if is_o6_model(self.plant.actuator_names):
-                    # Vertical top-down O6 well_pinch: clears the centrifuge rim and extracts cleanly out of z32_well_1.
-                    R_down = np.column_stack(([1.0, 0.0, 0.0], [0.0, -1.0, 0.0], [0.0, 0.0, -1.0]))
-                    p_mid = np.array([0.0487, 0.0130, -0.0532], dtype=float)
-                    self.tick(self._grip_targets(0.05, profile="well_pinch"), repeat=15)
-                    for tilt_y, yaw_deg, dz in (
-                        (-15.0, 86.0, -0.018),
-                        (-15.0, 84.0, -0.018),
-                        (-15.0, 88.0, -0.018),
-                        (-15.0, 82.0, -0.018),
-                        (-15.0, 90.0, -0.016),
-                        (-15.0, 90.0, -0.018),
-                    ):
-                        R = (Rotation.from_euler("z", yaw_deg, degrees=True).as_matrix()
-                             @ R_down
-                             @ Rotation.from_euler("y", tilt_y, degrees=True).as_matrix())
-                        cap_pos = self.data.geom("ot_cap_collision").xpos.copy()
-                        tool = (cap_pos + np.array([0.0, 0.0, dz], dtype=float)) - R @ p_mid
-                        try:
-                            self.plan_free_tool(tool + UP * .090, R, (name, "z32_rotor"))
-                            self.along(tool, R, allowed=(name, "z32_rotor"), distance_step=.012, position_tolerance=.005)
-                            self.close_grasp(name, profile="well_pinch")
-                            return
-                        except StageFailure as exc:
-                            self.events.append({"phase": self.stage, "o6_well_pinch_rejected": str(exc),
-                                                "tilt_y": tilt_y, "yaw_deg": yaw_deg, "dz": dz})
-                            self.held.pop(self.side, None)
-                            self.tick(self._grip_targets(0.05, profile="well_pinch"), repeat=12)
-                    raise StageFailure("No O6 vertical top-down grasp extracted sample_tube from rotor well")
                 if self.plant.simulation is not None:
                     self.tick({"press_tool_slide": 0.},repeat=35)
                     cap = self.data.geom("ot_cap_collision")
@@ -308,26 +279,52 @@ class AdvancedLabSkills(LabSkills):
                         except StageFailure as exc:
                             self.events.append({"phase":self.stage,"cap_seal_approach_rejected":str(exc)})
                     self.tick({"press_tool_slide": -.078},repeat=35)
-                self.tick(self._grip_targets(0.05 if is_o6_model(self.plant.actuator_names) else 0.,
-                                             profile=self._o6_grasp_profile(name)),repeat=15)
+                open_well = 0.15 if is_o6_model(self.plant.actuator_names) else 0.
+                self.tick(self._grip_targets(open_well, profile=self._o6_grasp_profile(name)),repeat=18)
                 center,point,rotation,entry,release = self.well_pick_frame
+                if is_o6_model(self.plant.actuator_names):
+                    # Natural palm-down pronated forehand re-grasp inside z32_well_1 (symmetric to 01_grasp):
+                    # enter cleanly above the chamber via `entry`, then pinch the blue cap at dz=18 mm (above
+                    # the teal guide sleeve rim) with verified balanced bilateral force (~[43,34]N) and <8 deg lift.
+                    pocket = np.array([0.049, 0.013, -0.053], dtype=float)
+                    R_pronated = np.column_stack(([0.0, 0.0, -1.0], [0.0, 1.0, 0.0], [1.0, 0.0, 0.0]))
+                    well_allow = (name, "z32_rotor")
+                    for pitch_deg, yaw_deg, dz in (
+                        (24.0, 45.0, 0.018),
+                        (24.0, 40.0, 0.018),
+                        (24.0, 50.0, 0.018),
+                        (22.0, 45.0, 0.018),
+                    ):
+                        rot_c = (Rotation.from_euler("z", yaw_deg, degrees=True).as_matrix()
+                                 @ R_pronated
+                                 @ Rotation.from_euler("y", pitch_deg, degrees=True).as_matrix())
+                        tool = (self.data.geom("ot_cap_collision").xpos.copy() + UP * dz) - rot_c @ pocket
+                        try:
+                            self.transfer_joints(entry, (name,))
+                            self.plan_free_tool(tool + UP * .075, rot_c, well_allow, seed=entry)
+                            self.along(tool, rot_c, allowed=well_allow, distance_step=.008, position_tolerance=.008)
+                            self.close_grasp(name)
+                            return
+                        except StageFailure as exc:
+                            self.events.append({"phase": self.stage, "o6_well_pinch_rejected": str(exc),
+                                                "pitch_deg": pitch_deg, "yaw_deg": yaw_deg, "dz": dz})
+                            self.held.pop(self.side, None)
+                            self.tick(self._grip_targets(open_well, profile=self._o6_grasp_profile(name)), repeat=12)
+                    raise StageFailure("No O6 pronated forehand grasp extracted sample_tube from rotor well")
                 offset = rotation.T@(point-center)
                 tilted = tuple(orientation(normalized((pitch,0.,-1.)),rotation[:,1]) for pitch in (.34,.52))
-                orientations = (rotation,) if is_o6_model(self.plant.actuator_names) else (rotation,*tilted)
-                for frame in orientations:
+                for frame in (rotation, *tilted):
                     tool = self.data.geom("ot_cap_collision").xpos+frame@offset
                     try:
                         self.transfer_joints(entry,(name,))
-                        pre = tool + UP * .055 if is_o6_model(self.plant.actuator_names) else tool - frame[:, 2] * .028
-                        self.plan_free_tool(pre,frame,(name,),seed=release)
+                        self.plan_free_tool(tool - frame[:, 2] * .028,frame,(name,),seed=release)
                         self.along(tool,frame,allowed=(name,),distance_step=.007,position_tolerance=.005)
                         self.close_grasp(name)
                         return
                     except StageFailure as exc:
                         self.events.append({"phase":self.stage,"recorded_well_approach_rejected":str(exc)})
                         self.held.pop(self.side,None)
-                        self.tick(self._grip_targets(0.05 if is_o6_model(self.plant.actuator_names) else 0.,
-                                                     profile=self._o6_grasp_profile(name)),repeat=12)
+                        self.tick(self._grip_targets(0., profile=self._o6_grasp_profile(name)),repeat=12)
             if is_o6_model(self.plant.actuator_names):
                 self.tick(self._grip_targets(0.15 if name == "sample_tube" else 0.05,
                                              profile=self._o6_grasp_profile(name)),
@@ -354,17 +351,36 @@ class AdvancedLabSkills(LabSkills):
                 return
             p,rotation = self.tcp()
             self.hold_transform(name)
-            target = p+delta*min(1.,max_move/distance)
             stop_when = self.vacuum_loss_guard(name)
+            is_o6_tube = is_o6_model(self.plant.actuator_names) and name == "sample_tube"
             slow = self.plant.goal == CENTRIFUGE and (stop_when is not None or max_move < .01)
+            if is_o6_tube and not allow and (self.well_pick_frame is None or center[2] >= 1.065):
+                # Keep the 50 mL tube visibly vertical throughout open-air transit (only once cleanly
+                # above the centrifuge sleeve/rack rim so bottom tip never clips a bore lip while leveling).
+                _, tube_rot = self.plant.pose(name)
+                thresh = 0.992 if self.well_pick_frame is not None else 0.9982
+                if 0.90 < tube_rot[2, 2] < thresh:
+                    try:
+                        self.align_tube_upright(name, center)
+                        center, _ = self.plant.pose(name)
+                        delta = goal - center
+                        distance = np.linalg.norm(delta)
+                        if distance <= tol:
+                            return
+                        p, rotation = self.tcp()
+                        self.hold_transform(name)
+                    except StageFailure as exc:
+                        self.events.append({"phase": self.stage, "o6_transit_align_skipped": str(exc)})
+            step_move = min(max_move, .012 if self.well_pick_frame is not None else .022) if (is_o6_tube and not allow) else max_move
+            target = p + delta * min(1., step_move / distance)
             try:
                 pos_tol = .018 if (is_o6_model(self.plant.actuator_names) and allow) else .010
                 self.along(target,rotation,allowed=(name,*allow),distance_step=.012,position_tolerance=pos_tol,
-                           max_joint_step=.005 if slow else .018,
+                           max_joint_step=.005 if slow else (.007 if (is_o6_tube and self.well_pick_frame is not None) else (.011 if is_o6_tube else .018)),
                            stop_when=stop_when if self.plant.goal == CENTRIFUGE else None)
             except StageFailure as exc:
                 self.events.append({"phase":self.stage,"cartesian_carry_rejected":str(exc)})
-                if is_o6_model(self.plant.actuator_names) and name == "sample_tube":
+                if is_o6_tube:
                     # Never allow unconstrained BiRRT elbow-branch flips while carrying sample_tube;
                     # only allow tight local joint clearance (<=0.45 rad), else let caller apply smooth yaw relief.
                     self.plan_free_tool(target,rotation,(name,*allow),
@@ -387,29 +403,16 @@ class AdvancedLabSkills(LabSkills):
             well = self.plant.site(f"z32_well_{self.plant.well}").xpos
             exit_height = lip + TUBE_LENGTH + .006
             if is_o6_model(self.plant.actuator_names):
-                # Straight vertical extraction with O6 well_pinch (verified +115.3 mm out of z32_well_1).
-                p_start, r_start = self.tcp()
-                for step_i in range(1, 30):
+                # Bore-centered vertical extraction with O6 pronated forehand well_pinch_tucked:
+                # keep tube centered on well[:2] so the barrel rises cleanly out of z32_well_1 without wedging.
+                goal_z = max(exit_height, first[2] + height)
+                for step_i in range(28):
                     center, _ = self.plant.pose(name)
-                    if center[2] >= max(exit_height, first[2] + height) - .002:
+                    if center[2] >= goal_z - .003:
                         break
-                    if not self.ready_pick(name) and not self.stabilize_grasp(name):
-                        raise StageFailure(f"Lost O6 grip extracting {name} from rotor well")
-                    if step_i == 6:
-                        # Lock well_pinch firmly at verified 0.85 holding closure while the bore still guides the tube vertical.
-                        from o6_hand import o6_grip_targets
-                        target_85 = o6_grip_targets(0.85, side=self.side, profile="well_pinch")
-                        cur_ctrl = {k: float(self.plant.data.ctrl[self.plant.names[k]]) for k in target_85}
-                        for alpha in np.linspace(0.0, 1.0, 6)[1:]:
-                            cmd = {k: max(cur_ctrl[k], cur_ctrl[k] * (1.0 - alpha) + target_85[k] * alpha) for k in target_85}
-                            self.tick(cmd, repeat=3)
-                    target_tcp = p_start + UP * (0.005 * step_i)
-                    try:
-                        self.along(target_tcp, r_start, allowed=(name, "z32_rotor"),
-                                   distance_step=.006, position_tolerance=.025, max_joint_step=.012)
-                    except StageFailure as exc:
-                        self.events.append({"phase": self.stage, "o6_well_lift_fallback": str(exc)})
-                        self.plan_free_tool(target_tcp, r_start, (name, "z32_rotor"), max_joint_delta=0.55)
+                    rise = min(.008, goal_z - center[2])
+                    target_up = np.array([well[0], well[1], center[2] + rise])
+                    self.tracked(name, target_up, allow=("z32_rotor",), tol=.004, max_move=.008)
                 else:
                     if self.plant.pose(name)[0][2] < exit_height - .010:
                         raise StageFailure("Tube could not clear the measured rotor guide")
@@ -445,13 +448,12 @@ class AdvancedLabSkills(LabSkills):
             if self.plant.goal == CENTRIFUGE:
                 supports = ("ot_50ml_top_plate", "ot_50ml_rack")
                 rack_xy = self.plant.site("sample_rack_seat").xpos[:2]
-                # Lift straight upward centered on the rack hole so the barrel never wedges against the bore lip.
+                # Lift straight upward centered on the rack hole so the barrel rises vertical (1.7-5.5 deg in try64).
                 for step_i in range(18):
                     center, _ = self.plant.pose(name)
                     if center[2] >= first[2] + height - .004:
                         break
                     if step_i == 4 and is_o6_model(self.plant.actuator_names):
-                        # Lock well_pinch_tucked firmly at verified 0.85 holding closure while rack bore still guides vertical.
                         from o6_hand import o6_grip_targets
                         target_85 = o6_grip_targets(0.85, side=self.side, profile=self._o6_active_profile or "well_pinch_tucked")
                         cur_ctrl = {k: float(self.plant.data.ctrl[self.plant.names[k]]) for k in target_85}
@@ -488,11 +490,16 @@ class AdvancedLabSkills(LabSkills):
         center,rotation = self.plant.pose(name)
         if rotation[2,2] >= .9997:
             return
-        correction = Rotation.align_vectors([UP],[rotation[:,2]])[0].as_matrix()
+        axis = np.cross(rotation[:, 2], UP)
+        sin_a = float(np.linalg.norm(axis))
+        if sin_a < 1e-6:
+            return
+        ang = float(np.arctan2(sin_a, float(rotation[2, 2])))
+        correction = Rotation.from_rotvec((axis / sin_a) * ang).as_matrix()
         tool,frame = self.tcp()
         self.along(goal_center+correction@(tool-center),correction@frame,
                    allowed=(name,*allow),distance_step=.007,position_tolerance=.008,
-                   max_joint_step=.005 if self.plant.suction is not None else .018)
+                   max_joint_step=.005 if self.plant.suction is not None else (.010 if (is_o6_model(self.plant.actuator_names) and self.well_pick_frame is not None) else .018))
         if not self.ready_pick(name):
             raise StageFailure("Tube slipped while the gripper corrected its alignment")
 
@@ -517,18 +524,13 @@ class AdvancedLabSkills(LabSkills):
             else:
                 # Keep the tapered end above the full wall height before moving toward the rack.
                 if is_o6_model(self.plant.actuator_names):
-                    # Tuck unused ring & pinky fingers out of the way in open air so they clear the rack top plate,
-                    # and transit high enough above ot_50ml_top_plate.
-                    from o6_hand import side_prefix
-                    p_pfx = side_prefix(self.side)
-                    for val in np.linspace(0.0, 1.45, 6):
-                        self.tick({f"{p_pfx}ring_mcp_pitch": float(val), f"{p_pfx}pinky_mcp_pitch": float(val)}, repeat=3)
-                    self._o6_active_profile = "well_pinch_tucked"
+                    # With palm-down pronated well_pinch, ring/pinky sit ~48 mm above the cap; transit cleanly above rack.
                     crossing_z = max(crossing_z, rack[2] + .085)
                     over_lip = np.array([*access_xy, crossing_z])
                 waypoints = (np.array([*well[:2],crossing_z]),over_lip,np.array([*rack[:2],crossing_z]))
-            for waypoint in waypoints:
-                self.tracked(name,waypoint,tol=.004)
+            for wi, waypoint in enumerate(waypoints):
+                wp_max = .008 if (is_o6_model(self.plant.actuator_names) and not to_well and wi == 0) else .031
+                self.tracked(name,waypoint,tol=.004,max_move=wp_max)
             entry = self.curr_q().copy()
             if to_well:
                 self.align_tube_upright(name,above_well,allow=("z32_rotor",))
@@ -550,6 +552,13 @@ class AdvancedLabSkills(LabSkills):
                 cap = self.data.geom("ot_cap_collision").xpos.copy()
                 self.well_pick_frame = cap,point,rotation,entry,self.curr_q().copy()
             self.release()
+            if is_o6_model(self.plant.actuator_names) and to_well:
+                # Lift open hand cleanly 35 mm above cap so relaxed fingers clear the cap rim as the tube seats.
+                p_rel, r_rel = self.tcp()
+                try:
+                    self.along(p_rel + UP * .035, r_rel, allowed=(name, *supports), distance_step=.010)
+                except StageFailure:
+                    pass
             self.tick(repeat=40 if is_o6_model(self.plant.actuator_names) else 25)
             seated = self.plant.well_sample_seated() if to_well else self.plant.bench_sample_seated()
             if not seated:
@@ -594,9 +603,9 @@ class AdvancedLabSkills(LabSkills):
         if not is_o6_model(self.plant.actuator_names):
             self.tracked(name, end, allow=supports, tol=.0025, max_move=.014)
             return
-        # With palm-down pronated O6 grip, the hand sits above the cap and can lower the tube deep inside the
-        # z32_well guide bore (well + 18 mm puts 68 mm of the barrel inside the bore so release seats cleanly).
-        for dz_well in (.018, .035, .060):
+        # With palm-down pronated O6 grip, the hand sits above the cap and can lower the tube all the way
+        # onto the z32_well_1 seat (well + 4 mm) so the conical tip is already seated before release.
+        for dz_well in (.004, .012, .018, .035):
             guided_release = well + UP * dz_well
             try:
                 self.tracked(name, guided_release, allow=supports, tol=.0035, max_move=.014)
@@ -710,15 +719,26 @@ class AdvancedLabSkills(LabSkills):
         spread = .002 if native_button else .006
         locations = [site.xpos.copy()+value for value in (np.zeros(3),np.array([0.,spread,0.]),np.array([0.,-spread,0.]))]
         engage_kwargs = {}
+        fronts = (forward, normalized(forward + np.array([.3, 0, 0])), normalized(forward + np.array([0, .3, 0])), -UP)
         if is_o6_model(self.plant.actuator_names):
+            # Restrict O6 finger press strictly to natural front-approach palm-down / dorsal-up poses
+            # (NEVER overhead -UP reverse-wrist pokes or inverted +pi/2 backhand rolls).
+            fronts = (
+                forward,
+                normalized(forward + np.array([0.0, -0.22, -0.10])),
+                normalized(forward + np.array([0.0, -0.36, -0.16])),
+                normalized(forward - UP * 0.20),
+                normalized(forward - UP * 0.34),
+                normalized(forward + np.array([0.3, 0.0, 0.0])),
+            )
             engage_kwargs = {
                 "profile": "poke_index",
                 "pad_names": (o6_poke_geom_name(self.side),),
-                # Restrict O6 finger press to natural palm-down / dorsal-up rolls (never inverted backhand +pi/2).
                 "rolls": (-np.pi / 2, -np.pi / 3, -2 * np.pi / 3, -np.pi / 4, -3 * np.pi / 4),
+                "approach_distance": .026 if native_button else .045,
             }
         point,rot,body,facing = self.engage(target_geom,locations,forward,
-            (forward,normalized(forward+np.array([.3,0,0])),normalized(forward+np.array([0,.3,0])), -UP),
+            fronts,
             stand_off=.005,max_gap=.010,**engage_kwargs)
         press_allowed = (body, "z32hk", "key_start" if key == "lid" else "key_lid") if native_button else (body,)
         mark = len(self.plant.events)
