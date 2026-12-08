@@ -55,9 +55,10 @@
     "primitives": ["open", "pinch_3finger", "poke_index", "hook_edge", "palm_press", "fist"]
   },
   "cameras": {
-    "workcell": "workcell",
+    "head": "head",
     "left_wrist": "left_wrist",
     "right_wrist": "right_wrist",
+    "head_mount": "head_link3_egocentric_44deg_fovy65",
     "wrist_mount": "dorsal_-X_12deg_zero_palm_protrusion"
   },
   "data": {

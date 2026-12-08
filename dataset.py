@@ -7,7 +7,7 @@ import pyarrow as pa
 
 from lerobot_layout import CHUNK_SIZE, DATASET_FORMAT, DATA_PATH, VIDEO_PATH
 from lerobot_v3 import DATA_SIZE_MB, VIDEO_SIZE_MB, V3Shards, probe_clip
-from mujoco_runner import CAMERAS, dump
+from mujoco_runner import cameras_for, dump
 
 FPS = 50
 INSTRUMENT_ACTUATORS = {"centrifuge_tube": ("z32_lid_hinge", "z32_rotor_hinge"), "assemble_crimp_cell": ("press_ram_slide",)}
@@ -75,7 +75,7 @@ def export_episode(output, episode, plant, instruction, acceptance, *, robot_id=
     shards = V3Shards(output, FPS, None)
     metadata = {"episode_index": 0, "tasks": [instruction], "length": length, "dataset_from_index": 0,
                 "dataset_to_index": length, **shards.add_data(pa.table(data))}
-    for camera in CAMERAS:
+    for camera in cameras_for(robot_id):
         key = "observation.images." + camera
         features[key], statistics[key], clip = probe_clip(episode / f"{camera}.mp4", length, FPS)
         metadata.update(shards.add_video(key, clip))

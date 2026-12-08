@@ -23,6 +23,14 @@ O6_PASSIVE_SUFFIXES = (
     "ring_dip",
     "pinky_dip",
 )
+# Official LinkerHand O6 MJCF equality couplings: (active_suffix, ratio, passive_upper_limit).
+O6_MIMIC_COUPLINGS = {
+    "thumb_ip": ("thumb_cmc_pitch", 1.86, 1.08),
+    "index_dip": ("index_mcp_pitch", 0.89, 1.43),
+    "middle_dip": ("middle_mcp_pitch", 0.89, 1.43),
+    "ring_dip": ("ring_mcp_pitch", 0.89, 1.43),
+    "pinky_dip": ("pinky_mcp_pitch", 0.89, 1.43),
+}
 O6_JOINT_LIMITS = {
     "thumb_cmc_yaw": (0.0, 1.36),
     "thumb_cmc_pitch": (0.0, 0.58),
@@ -34,8 +42,14 @@ O6_JOINT_LIMITS = {
 # Verified G2_crsB_o6_v2 hand primitives (order matches O6_ACTIVE_SUFFIXES).
 O6_PRIMITIVES = {
     "open": (0.00, 0.00, 0.00, 0.00, 0.00, 0.00),
-    "pinch_open": (0.90, 0.08, 0.10, 0.10, 0.00, 0.00),
-    "pinch_close": (1.32, 0.52, 1.25, 1.25, 0.00, 0.00),
+    "pinch_open": (1.32, 0.00, 0.10, 0.10, 0.00, 0.00),
+    "pinch_close": (1.32, 0.50, 1.30, 1.30, 0.00, 0.00),
+    "tube_wrap_open": (1.32, 0.00, 0.10, 0.10, 0.10, 0.10),
+    "tube_wrap_close": (1.32, 0.54, 1.30, 1.30, 1.25, 1.10),
+    "well_pinch_open": (1.32, 0.00, 0.20, 0.20, 0.00, 0.00),
+    "well_pinch_close": (1.32, 0.56, 1.58, 1.58, 0.00, 0.00),
+    "well_pinch_tucked_open": (1.32, 0.00, 0.20, 0.20, 1.45, 1.45),
+    "well_pinch_tucked_close": (1.32, 0.56, 1.58, 1.58, 1.45, 1.45),
     "poke_index": (1.20, 0.45, 0.00, 1.45, 1.45, 1.45),
     "hook_edge": (0.55, 0.12, 0.35, 0.35, 0.35, 0.35),
     "palm_press": (0.00, 0.58, 0.22, 0.22, 0.22, 0.22),
@@ -43,8 +57,11 @@ O6_PRIMITIVES = {
 }
 O6_HAND_MOUNT_POS = (0.0, 0.0, 0.007)
 O6_TCP_IN_BASE_POS = (0.0, 0.0, 0.145)  # 0.007 + 0.145 = 0.152 m from arm_{l,r}_end_link
-O6_DORSAL_CAM_POS = (-0.032, 0.0, 0.024)
+O6_DORSAL_CAM_POS = (-0.062, 0.0, 0.042)
 O6_DORSAL_CAM_PITCH_DEG = 12.0
+O6_HEAD_CAM_POS = (0.125, 0.0, 0.035)
+O6_HEAD_CAM_PITCH_DEG = 44.0
+O6_HEAD_CAM_FOVY = 65
 LEGACY_90D_PREFIXES = {
     "l": ("idx31_", "idx32_", "idx33_", "idx34_", "idx35_", "idx36_"),
     "r": ("idx71_", "idx72_", "idx73_", "idx74_", "idx75_", "idx76_"),
@@ -88,13 +105,36 @@ def o6_pad_geom_names(side):
     return (f"{prefix}thumb_distal_col_geom", f"{prefix}index_distal_col_geom")
 
 
+def o6_poke_geom_name(side):
+    """Return the extended index fingertip collision geom used for poke_index panel presses."""
+    return f"{side_prefix(side)}index_distal_col_geom"
+
+
+def o6_coupled_qpos(targets, side="r"):
+    """Expand active O6 joint targets with underactuated passive mimic joints for kinematic scratch queries."""
+    prefix = side_prefix(side)
+    full = dict(targets)
+    for passive_suffix, (active_suffix, ratio, upper) in O6_MIMIC_COUPLINGS.items():
+        active_key = f"{prefix}{active_suffix}"
+        if active_key in targets:
+            full[f"{prefix}{passive_suffix}"] = float(np.clip(float(targets[active_key]) * ratio, 0.0, upper))
+    return full
+
+
 def o6_grip_targets(closure, side="r", profile="pinch_3finger"):
     """Map scalar closure in [0, 1] or named primitive to 6-DOF active O6 targets."""
     prefix = side_prefix(side)
-    if profile == "pinch_3finger":
+    if profile in ("pinch_3finger", "tube_wrap", "well_pinch", "well_pinch_tucked"):
         c = float(np.clip(closure, 0.0, 1.0))
-        lo = np.asarray(O6_PRIMITIVES["pinch_open"], dtype=float)
-        hi = np.asarray(O6_PRIMITIVES["pinch_close"], dtype=float)
+        bounds = {
+            "pinch_3finger": ("pinch_open", "pinch_close"),
+            "tube_wrap": ("tube_wrap_open", "tube_wrap_close"),
+            "well_pinch": ("well_pinch_open", "well_pinch_close"),
+            "well_pinch_tucked": ("well_pinch_tucked_open", "well_pinch_tucked_close"),
+        }
+        lo_key, hi_key = bounds[profile]
+        lo = np.asarray(O6_PRIMITIVES[lo_key], dtype=float)
+        hi = np.asarray(O6_PRIMITIVES[hi_key], dtype=float)
         values = (1.0 - c) * lo + c * hi if c > 1e-4 else np.asarray(O6_PRIMITIVES["open"], dtype=float)
     elif profile in O6_PRIMITIVES:
         values = np.asarray(O6_PRIMITIVES[profile], dtype=float)
@@ -183,6 +223,16 @@ def _vec(values):
     return " ".join(f"{float(v):.9f}" for v in values)
 
 
+def _head_camera_xyaxes(pitch_down_deg=O6_HEAD_CAM_PITCH_DEG):
+    """Compute upright egocentric G2 head camera axes on head_link3 (+X forward, +Y left, +Z up)."""
+    rad = np.deg2rad(float(pitch_down_deg))
+    look = np.array([np.cos(rad), 0.0, -np.sin(rad)], dtype=float)
+    cam_x = np.array([0.0, -1.0, 0.0], dtype=float)
+    cam_y = np.cross(-look, cam_x)
+    cam_y /= np.linalg.norm(cam_y)
+    return (*cam_x, *cam_y)
+
+
 def _dorsal_wrist_camera_xyaxes(pitch_deg=O6_DORSAL_CAM_PITCH_DEG):
     """Compute upright dorsal-mounted wrist camera axes looking toward +Z fingertips with downward pitch."""
     # In arm_{l,r}_end_link frame: +X is palm-outward, -X is dorsal (back of hand), +Z is wrist->fingertips.
@@ -264,6 +314,27 @@ def swap_g2_to_o6_v2(root, o6_assets_dir):
     existing_defaults = {node.get("class") for node in default_section.iter("default") if node.get("class")}
     cam_xyaxes = _dorsal_wrist_camera_xyaxes(O6_DORSAL_CAM_PITCH_DEG)
 
+    # Mount egocentric G2 head camera on head_link3 (matching real G2 / Isaac Sim 3-camera layout).
+    world = root.find("worldbody")
+    if world is not None:
+        head_body = next(
+            (b for name in ("head_link3", "head_link2", "head_base_link")
+             for b in world.iter("body") if b.get("name") == name),
+            None,
+        )
+        if head_body is not None:
+            for existing in list(head_body.findall("camera")):
+                if existing.get("name") == "head":
+                    head_body.remove(existing)
+            ET.SubElement(
+                head_body,
+                "camera",
+                name="head",
+                pos=_vec(O6_HEAD_CAM_POS),
+                xyaxes=_vec(_head_camera_xyaxes(O6_HEAD_CAM_PITCH_DEG)),
+                fovy=str(O6_HEAD_CAM_FOVY),
+            )
+
     for side, hand_file, cam_name in (
         ("l", o6_dir / "linkerhand_o6_left.xml", "left_wrist"),
         ("r", o6_dir / "linkerhand_o6_right.xml", "right_wrist"),
@@ -310,6 +381,10 @@ def swap_g2_to_o6_v2(root, o6_assets_dir):
             cls = geom.get("class", "")
             if cls == "hand_linkerhand_o6_collision" and not geom.get("name") and old_mesh:
                 geom.set("name", f"{prefix}{old_mesh}_geom")
+            if cls == "hand_linkerhand_o6_collision" and old_mesh and old_mesh != "hand_base_col":
+                geom.set("friction", "1.6 0.02 0.001")
+                geom.set("condim", "6")
+                geom.set("solref", "0.008 1")
         for site_node in list(hand_base.findall("site")):
             if site_node.get("name") == "wrist_mount":
                 site_node.set("name", f"{prefix}wrist_mount")
@@ -329,18 +404,22 @@ def swap_g2_to_o6_v2(root, o6_assets_dir):
             fovy="62",
         )
 
-        # 5. Merge 6 active actuators with joint-matching names so dataset/controller lookups work uniformly.
+        # 5. Merge 6 active actuators with joint-matching names and compliant contact gains.
         src_act = hand_root.find("actuator")
         if src_act is not None:
             for act in list(src_act):
                 joint_name = act.attrib["joint"]
                 act.set("name", joint_name)
+                act.set("kp", "60")
+                act.set("kv", "2.5")
                 actuator_section.append(act)
 
-        # 6. Merge underactuated mimic equality constraints (1.86 thumb, 0.89 four fingers).
+        # 6. Merge underactuated mimic equality constraints (1.86 thumb, 0.89 four fingers) with stable solref.
         src_eq = hand_root.find("equality")
         if src_eq is not None:
             for eq in list(src_eq):
+                eq.set("solref", "0.008 1")
+                eq.set("solimp", "0.95 0.99 0.001 0.5 2")
                 equality_section.append(eq)
 
         # 7. Merge self-collision exclusions plus wrist flange exclusion.

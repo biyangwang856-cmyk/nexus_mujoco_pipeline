@@ -100,7 +100,7 @@ def collect_with_mujoco(payload, on_native_job):
 def execute_job(job, payload, result, plan, api):
     import mujoco
 
-    from mujoco_runner import CAMERAS, run_episode, scene_for
+    from mujoco_runner import cameras_for, run_episode, scene_for
     from render_run import write_video
     import numpy as np
 
@@ -167,7 +167,7 @@ def execute_job(job, payload, result, plan, api):
                 rows = [json.loads(line) for line in (episode / "physics.jsonl").read_text(encoding="utf-8").splitlines()]
                 videos = [write_video(plant, raw, rows, episode / f"{camera}.mp4", camera, True,
                           resolution=(480, 360), shadows=False, interval=1, last_tick=len(rows)-1, overlay=False)
-                          for camera in CAMERAS]
+                          for camera in cameras_for(robot_id)]
             write_json(episode / "video-readback.json", videos)
             published = publish_episode(work, plant, payload["instruction"], audit, robot_id=robot_id)
             approved.append((seed, identity))

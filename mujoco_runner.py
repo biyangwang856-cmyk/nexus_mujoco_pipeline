@@ -22,6 +22,11 @@ from lab_scene import build_lab_scene
 from o6_hand import is_o6_robot, resolve_o6_assets_dir, swap_g2_to_o6_v2
 
 CAMERAS = ("workcell", "left_wrist", "right_wrist")
+O6_CAMERAS = ("head", "left_wrist", "right_wrist")
+
+
+def cameras_for(robot_id="g2crsb90d"):
+    return O6_CAMERAS if is_o6_robot(robot_id) else CAMERAS
 SCENE_SOURCE = {"phone_in_box": "finemanip-phone_in_box-v2", "phone_on_table": "finemanip-phone_in_box-v2",
                 "cap_pen": "finemanip-cap_pen-v1", "weigh_sample": "scene-v2"}
 LAYOUTS = {"0": (0., 0.), "1": (0.009, -0.008), "2": (-0.009, 0.008),
@@ -44,8 +49,8 @@ def scene_for(assets, goal, layout, directory, *, task_plan=None, robot_id="g2cr
     root = ET.parse(original).getroot()
     compiler = root.find("compiler")
     compiler.set("meshdir", str((source / compiler.get("meshdir", "meshes")).resolve()))
-    fixture_sources = build_lab_scene(root, assets, goal, directory=directory, task_plan=task_plan) if lab else {}
     use_o6 = is_o6_robot(robot_id)
+    fixture_sources = build_lab_scene(root, assets, goal, directory=directory, task_plan=task_plan, use_o6=use_o6) if lab else {}
     if use_o6:
         swap_g2_to_o6_v2(root, resolve_o6_assets_dir(assets))
     world = root.find("worldbody")

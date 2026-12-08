@@ -110,7 +110,7 @@ def cut_closed_panels(source, output):
     output.write_bytes(struct.pack("<4i",vertices,normals,uv,int(keep.sum()))+raw[16:start]+tri[keep].tobytes())
 
 
-def centrifuge_fixture(root, directory, selected_slot):
+def centrifuge_fixture(root, directory, selected_slot, *, use_o6=False):
     world = root.find("worldbody")
     machine = world.find("body[@name='z32hk']")
     place(machine,(.475,.026),CENTRIFUGE_DECK,Rotation.from_euler("z",-90,degrees=True))
@@ -164,18 +164,26 @@ def centrifuge_fixture(root, directory, selected_slot):
         slider = key_body.find("joint")
         slider.set("range","0 .003")
         slider.set("stiffness","580")
-        box(key_body,f"z32_{key}_standoff",(0,0,.019),(.004,.003,.016),color,mass=".004")
-        box(key_body,f"z32_{key}_extension",(reach*.5,0,.038),(reach*.5,.004,.003),color,mass=".010",
-            contype="1",conaffinity="3")
-        box(key_body,f"z32_{key}_paddle",(reach,0,.041),(.013,.010,.003),color,mass=".006",
-            contype="1",conaffinity="3",friction="1.1 .006 .001")
-        site(key_body,f"z32_{key}_paddle_face",(reach,0,.044))
+        if use_o6:
+            # LinkerHand O6 presses the native HERMLE Z 32 HK front-panel buttons directly (no 90D paddle sticks).
+            cap_geom = key_body.find(f"geom[@name='key_{key}_cap']")
+            if cap_geom is not None:
+                cap_geom.set("friction", "1.1 .006 .001")
+        else:
+            box(key_body,f"z32_{key}_standoff",(0,0,.019),(.004,.003,.016),color,mass=".004")
+            box(key_body,f"z32_{key}_extension",(reach*.5,0,.038),(reach*.5,.004,.003),color,mass=".010",
+                contype="1",conaffinity="3")
+            box(key_body,f"z32_{key}_paddle",(reach,0,.041),(.013,.010,.003),color,mass=".006",
+                contype="1",conaffinity="3",friction="1.1 .006 .001")
+            site(key_body,f"z32_{key}_paddle_face",(reach,0,.044))
     indicator = cylinder(machine,"z32_indicator",(.150,.011,.292),.008,.004,".28 .29 .29 1",contype="0",conaffinity="0")
     indicator.set("group","2")
     tube = world.find("body[@name='ot_50ml_tube']")
     tube.set("name","sample_tube")
     tube.find("freejoint").set("name","sample_tube_free")
     for geom in tube.findall("geom"):
+        if geom.get("group") == "5":
+            geom.set("group", "2")
         if geom.get("name") == "ot_cap_collision":
             geom.set("priority","2")
             geom.set("friction","1.7 .024 .001")
@@ -291,14 +299,14 @@ def crimper_fixture(root, base):
         place(item,(x,y),pickup_height+half+.0003,Rotation.identity())
 
 
-def configure_advanced(root, sources, base, directory, goal, plan):
+def configure_advanced(root, sources, base, directory, goal, plan, *, use_o6=False):
     provenance = {}
     for relative in ADVANCED_INPUTS[goal]:
         path = sources / "advanced" / relative
         provenance[relative] = hashlib.sha256(path.read_bytes()).hexdigest()
         merge_xml(root,path,contacts=relative=="instruments/press.xml")
     if goal == CENTRIFUGE:
-        centrifuge_fixture(root,directory,plan["tube_slot"])
+        centrifuge_fixture(root,directory,plan["tube_slot"],use_o6=use_o6)
     else:
         crimper_fixture(root,base)
     manifest = sources / "advanced" / "source-assets.json"

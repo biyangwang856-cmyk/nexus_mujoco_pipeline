@@ -112,13 +112,17 @@ class ManipulationController(Controller):
             if assembly_contact and pair=={"pen","cap"}:
                 continue
             arm=any(self.active_arm(b) for b in bodies)
-            pads=any(b.startswith(f"gripper_{self.side}_support_link") or is_o6_finger_pad_body(b, self.side) for b in bodies)
-            if arm and pads and pair.intersection(allowed) and con.dist>-0.006:
+            pads=any(b.startswith(f"gripper_{self.side}_support_link") or is_o6_hand_body(b, self.side) for b in bodies)
+            pad_tol = -0.018 if is_o6_model(self.plant.actuator_names) else -0.006
+            if arm and pads and pair.intersection(allowed) and con.dist > pad_tol:
+                continue
+            if all(is_o6_finger_pad_body(b, self.side) for b in bodies):
                 continue
             if arm and all(self.active_arm(b) for b in bodies) and con.dist>=-0.004:
                 continue
             if items.intersection(pair) and not arm:
-                if pair.intersection(allowed) and con.dist>-0.0022:
+                allow_tol = -0.010 if is_o6_model(self.plant.actuator_names) else -0.0022
+                if pair.intersection(allowed) and con.dist > allow_tol:
                     continue
                 return {"geoms":names,"bodies":bodies,"distance_m":float(con.dist)}
             if arm:
