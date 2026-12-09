@@ -82,15 +82,18 @@ def verify_advanced(rows, plan, trace):
 
     if plan["goal"] == "centrifuge_tube":
         first_open, second_open = [frames for _,frames in records("open_lid")]
-        closed = records("close_lid")[0][1]
+        close_records = [frames for _,frames in records("close_lid")]
+        closed = close_records[0]
+        final_closed = close_records[1] if len(close_records) > 1 else None
         loaded, returned = [frames for _,frames in records("place_held")]
         running = [r for r in rows if r["rotor_running"]]
         final = rows[-25:]
         turn = abs(rows[-1]["rotor_rad"]-rows[0]["rotor_rad"])
         speed = max(abs(r["rotor_speed_rad_s"]) for r in rows)
+        lid_phases = (first_open, closed, second_open, *((final_closed,) if final_closed is not None else ()))
         checks = {
             "physical_panel_operations": all(any(r["lid_key_n"]>.05 for r in phase)
-                   for phase in (first_open,closed,second_open))
+                   for phase in lid_phases)
                    and any(r["start_key_n"]>.05 for r in records("start_centrifuge")[0][1]),
             "selected_indexed_well": all(r["tube_slot"] == plan["tube_slot"] and r["tube_seated"]
                                         and not any(r["grips"]["sample_tube"].values()) for r in loaded[-15:]),
@@ -101,6 +104,8 @@ def verify_advanced(rows, plan, trace):
             "tube_released_in_rack": all(r["tube_in_rack"] and not any(r["grips"]["sample_tube"].values())
                                         for r in [*returned[-10:],*final]),
         }
+        if final_closed is not None or plan.get("close_lid_at_end"):
+            checks["lid_closed_at_verdict"] = bool(final_closed is not None and all(r["lid_rad"]<=.045 for r in final))
         return checks, {"tube_slot":plan["tube_slot"],"program":plan["cycle_program"],"rotor_turns":turn/(2*np.pi),
                         "max_simulated_rpm":speed*60/(2*np.pi),
                         "max_running_bore_offset_m":max((r["well_radial_m"] for r in running),default=None),

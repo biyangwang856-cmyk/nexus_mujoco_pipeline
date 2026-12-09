@@ -10,6 +10,7 @@ from scipy.spatial.transform import Rotation
 from component_probe import HOME
 from controller import Controller, StageFailure, orientation
 from grasp_helpers import close_until_contact
+from o6_hand import is_o6_finger_pad_body, is_o6_hand_body, is_o6_model, o6_grip_fraction, o6_pad_geom_names
 from plant import Plant
 
 
@@ -83,7 +84,8 @@ class ManipulationController(Controller):
         self.events.append({"phase":stage,"tick":len(self.rows),"arm":self.side})
 
     def active_arm(self,body):
-        return f"arm_{self.side}_" in body or body.startswith(f"gripper_{self.side}_")
+        return (f"arm_{self.side}_" in body or body.startswith(f"gripper_{self.side}_")
+                or is_o6_hand_body(body, self.side))
 
     def payload_subtree(self, name):
         if name not in self.payload_body_names:
@@ -110,13 +112,17 @@ class ManipulationController(Controller):
             if assembly_contact and pair=={"pen","cap"}:
                 continue
             arm=any(self.active_arm(b) for b in bodies)
-            pads=any(b.startswith(f"gripper_{self.side}_support_link") for b in bodies)
-            if arm and pads and pair.intersection(allowed) and con.dist>-0.006:
+            pads=any(b.startswith(f"gripper_{self.side}_support_link") or is_o6_hand_body(b, self.side) for b in bodies)
+            pad_tol = -0.018 if is_o6_model(self.plant.actuator_names) else -0.006
+            if arm and pads and pair.intersection(allowed) and con.dist > pad_tol:
+                continue
+            if all(is_o6_finger_pad_body(b, self.side) for b in bodies):
                 continue
             if arm and all(self.active_arm(b) for b in bodies) and con.dist>=-0.004:
                 continue
             if items.intersection(pair) and not arm:
-                if pair.intersection(allowed) and con.dist>-0.0022:
+                allow_tol = -0.010 if is_o6_model(self.plant.actuator_names) else -0.0022
+                if pair.intersection(allowed) and con.dist > allow_tol:
                     continue
                 return {"geoms":names,"bodies":bodies,"distance_m":float(con.dist)}
             if arm:
@@ -157,11 +163,20 @@ class ManipulationController(Controller):
         self.held[self.side]=(name,rot.T@(p-tool),rot.T@r)
 
     def grip_fraction(self):
+        if is_o6_model(self.plant.actuator_names):
+            return o6_grip_fraction(self.plant, self.side)
         prefix="idx72_" if self.side=="r" else "idx32_"
         m=next(n for n in self.plant.actuator_names if n.startswith(prefix))
         return self.plant.q(m)/float(self.model.actuator_ctrlrange[self.plant.names[m],0])
 
     def finger_distances(self,target,data):
+        if is_o6_model(self.plant.actuator_names):
+            distances=[]
+            for geom_name in o6_pad_geom_names(self.side):
+                pad=self.model.geom(geom_name).id
+                distances.append(min(mujoco.mj_geomDistance(self.model,data,pad,int(g),0.2,None)
+                                     for g in self.plant.object_geoms[target]))
+            return distances
         distances=[]
         for finger in (1,2):
             pad=self.model.geom(f"pad_gripper_{self.side}_support_link{finger}").id
