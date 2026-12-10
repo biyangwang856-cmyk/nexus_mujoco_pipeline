@@ -322,7 +322,9 @@ class AdvancedLabSkills(LabSkills):
 
     def _o6_pickup_tweezers(self):
         """Autonomously pick the official battery-lab tweezers in horizontal pen-grip from the tilted bench cradle."""
-        tw_R = self.plant.body("tweezers").xmat.reshape(3, 3)
+        tw_R = self.plant.body("tweezers").xmat.reshape(3, 3).copy()
+        self._o6_tw_home_R = tw_R.copy()
+        self._o6_tw_home_tip = self._o6_tw_tip_a().copy()
         R_tcp = np.column_stack((-tw_R[:, 1], -tw_R[:, 2], tw_R[:, 0]))
         collar_w = self.data.geom("tw_grip_collar").xpos.copy()
         tip_z0 = float(self._o6_tw_tip_mid()[2])
@@ -345,9 +347,12 @@ class AdvancedLabSkills(LabSkills):
             self.tick(self._o6_hpose(1.32, 0.32 + 0.30 * frac, 0.00, 0.00,
                                      1.14 + 0.42 * frac, 1.02 + 0.33 * frac), repeat=4)
         self.tick(self._o6_hpose(1.32, 0.62, 0.00, 0.00, 1.56, 1.35), repeat=20)
+        self._o6_tw_home_q_seat = self.curr_q().copy()
+        self._o6_tw_home_tcp_seat = self.tcp()
         pt, rt = self.tcp()
         self.along(pt + UP * 0.068, rt, allowed=("tweezers", "tw_arm_b", "world"), distance_step=0.008, max_joint_step=0.010)
         self.tick(repeat=12)
+        self._o6_tw_home_q_lift = self.curr_q().copy()
         if float(self._o6_tw_tip_mid()[2]) - tip_z0 < 0.045:
             raise StageFailure(f"O6 hand did not lift tweezers from cradle (tip_z={self._o6_tw_tip_mid()[2]:.4f}, start={tip_z0:.4f})")
         self._o6_holding_tweezers = True
@@ -519,20 +524,33 @@ class AdvancedLabSkills(LabSkills):
         """Autonomously seat the tweezers back horizontally onto the tilted bench cradle and release cleanly."""
         self._o6_tw_open_tips(0.00)
         self._o6_measure_tw_in_tcp()
-        R_ret = self._o6_tw_R_use
-        stand_seat = self.plant.site("tweezer_stand_seat").xpos.copy()
-        tip_seat = stand_seat + o6_tweezer_frame()[:, 0] * 0.0900 - o6_tweezer_frame()[:, 1] * 0.00150
         cur_t = self._o6_tw_tip_a()
-        self._o6_move_tw_tip_to(np.array([cur_t[0], cur_t[1], 1.020]), R_ret,
+        self._o6_move_tw_tip_to(np.array([cur_t[0], cur_t[1], 1.020]), self._o6_tw_R_use,
                                 allow=("press_insert", *self.placed), tol=0.004, max_move=0.050, jstep=0.007)
-        self._o6_move_tw_tip_to(np.array([0.445, -0.330, 1.020]), R_ret,
+        self._o6_move_tw_tip_to(np.array([0.445, -0.330, 1.020]), self._o6_tw_R_use,
                                 allow=("world",), tol=0.006, max_move=0.050, jstep=0.007)
-        self._o6_move_tw_tip_to(np.array([tip_seat[0], tip_seat[1], 1.020]), R_ret,
-                                allow=("world",), tol=0.004, max_move=0.050, jstep=0.007)
-        self._o6_measure_tw_in_tcp()
-        self._o6_move_tw_tip_to(tip_seat + UP * 0.024, R_ret, allow=("world",), tol=0.003, max_move=0.020, jstep=0.008)
-        self._o6_move_tw_tip_to(tip_seat + UP * 0.006, R_ret, allow=("world",), tol=0.003, max_move=0.010, jstep=0.007)
-        # Abduct thumb out and open fingers cleanly before lifting straight up!
+        # Return via the exact time-reversed pickup corridor, then align the LIVE front balance point (x=0.065 on tw_arm_a)
+        # directly over tweezer_stand_deck so the front-heavy balance weight seats squarely inside the cradle groove (zero seesaw!).
+        self.transfer_joints(self._o6_tw_home_q_lift, ("tweezers", "tw_arm_b", "world"))
+        p_seat, r_seat = self._o6_tw_home_tcp_seat
+        self.along(p_seat + UP * 0.020, r_seat, allowed=("tweezers", "tw_arm_b", "world"),
+                   distance_step=0.008, position_tolerance=0.006, max_joint_step=0.010)
+        # Measure live balance-point offset relative to the cradle deck and compensate for pickup in-hand slip!
+        deck = self.data.geom("tweezer_stand_deck").xpos.copy()
+        R_stand = o6_tweezer_frame()
+        pf_goal = deck + R_stand[:, 1] * 0.0048 + R_stand[:, 0] * 0.003
+        for dz_off in (0.014, 0.002):
+            tw_p = self.plant.body("tweezers").xpos.copy()
+            tw_R = self.plant.body("tweezers").xmat.reshape(3, 3)
+            pf_now = tw_p + tw_R[:, 0] * 0.065
+            dp = (pf_goal + UP * dz_off) - pf_now
+            pt_cur, rt_cur = self.tcp()
+            self.along(pt_cur + dp, rt_cur, allowed=("tweezers", "tw_arm_b", "world"),
+                       distance_step=0.005, position_tolerance=0.005, max_joint_step=0.008)
+        # Gently relax ring/pinky/thumb pitch first so the tweezers rest flush in the cradle groove before thumb abducts.
+        for frac in np.linspace(0.0, 1.0, 14)[1:]:
+            self.tick(self._o6_hpose(1.32, 0.62 - 0.42 * frac, 0.00, 0.00,
+                                     1.56 - 0.84 * frac, 1.35 - 0.65 * frac), repeat=4)
         open_cmd = self._o6_hpose(0.05, 0.15, 0.00, 0.00, 0.65, 0.65)
         for _ in range(220):
             self.tick(open_cmd)
@@ -541,7 +559,7 @@ class AdvancedLabSkills(LabSkills):
                 break
         pt, rt = self.tcp()
         self.along(pt + UP * 0.085, rt, allowed=("tweezers", "tw_arm_b", "world"), distance_step=0.008, position_tolerance=0.016)
-        self.tick(repeat=20)
+        self.tick(repeat=25)
         self._o6_holding_tweezers = False
         self.held.pop(self.side, None)
         self.park_right_arm()
