@@ -8,6 +8,7 @@ import pyarrow as pa
 from lerobot_layout import CHUNK_SIZE, DATASET_FORMAT, DATA_PATH, VIDEO_PATH
 from lerobot_v3 import DATA_SIZE_MB, VIDEO_SIZE_MB, V3Shards, probe_clip
 from mujoco_runner import cameras_for, dump
+from o6_hand import is_o6_robot
 
 FPS = 50
 INSTRUMENT_ACTUATORS = {"centrifuge_tube": ("z32_lid_hinge", "z32_rotor_hinge"), "assemble_crimp_cell": ("press_ram_slide",)}
@@ -47,7 +48,7 @@ def export_episode(output, episode, plant, instruction, acceptance, *, robot_id=
         state = raw["qpos"][:-1, addresses].astype(np.float32)
         action = raw["applied_ctrl"][1:, columns_robot].astype(np.float32)
     state_names, action_names = names.copy(),names.copy()
-    if "press_ram_slide" in instruments:
+    if "press_ram_slide" in instruments and not is_o6_robot(robot_id):
         with (episode / "physics.jsonl").open(encoding="utf-8") as record:
             rows = [json.loads(line) for line in record]
         sealed = np.asarray([row["suction_part"] is not None for row in rows[:-1]],dtype=np.float32)

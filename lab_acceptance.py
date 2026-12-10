@@ -138,11 +138,21 @@ def verify_advanced(rows, plan, trace):
             supported &= -.00014 < gap < .0006 and not touching(final,name,"press_nest_floor")
         placed.append(name)
     max_load = max(r["press_n"] for r in pump)
+    use_o6 = str(plan.get("robot_id") or "") in {"g2crsb_o6", "g2crsb_o6_v2"}
+    if use_o6:
+        pickup_ok = all(
+            any(any(r["grips"][step["object"]].values()) for r in phase)
+            and any(phase[-1]["grips"][step["object"]].values())
+            and phase[-1]["suction_part"] is None
+            for step, phase in records("grasp")
+        )
+    else:
+        pickup_ok = all(any(seal["part"] == step["object"] and seal["load_n"] > .00015
+            and phase[0]["t"] - .02 <= seal["time_s"] <= phase[-1]["t"] for seal in phase[-1]["suction_seals"])
+            and phase[-1]["suction_part"] == step["object"] for step,phase in records("grasp"))
     checks = {
         "work_order_physically_placed": recorded == order and supported,
-        "actual_pickup_contacts": all(any(seal["part"] == step["object"] and seal["load_n"] > .00015
-            and phase[0]["t"] - .02 <= seal["time_s"] <= phase[-1]["t"] for seal in phase[-1]["suction_seals"])
-            and phase[-1]["suction_part"] == step["object"] for step,phase in records("grasp")),
+        "actual_pickup_contacts": pickup_ok,
         "loaded_stack_transferred_under_die": transfer[-1]["shuttle_m"]>.127 and transfer[-1]["stack_on_fixture"]
             and transfer[-1]["shuttle_latched"]
             and any(r["shuttle_hand_n"]>.1 for r in transfer),

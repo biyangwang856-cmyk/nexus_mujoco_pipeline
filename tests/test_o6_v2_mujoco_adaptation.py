@@ -648,3 +648,195 @@ def test_centrifuge_fixture_o6_removes_paddles_and_exposes_tube_geoms(tmp_path, 
     geom_names_90d = {g.get("name") for g in root_90d.findall(".//geom")}
     assert {"z32_lid_paddle", "z32_start_paddle", "z32_lid_extension", "z32_start_extension"} <= geom_names_90d
 
+
+def test_crimper_fixture_o6_mounts_passive_tweezers_and_preserves_90d(tmp_path, monkeypatch):
+    import advanced_lab_scene
+
+    suction_calls = []
+    monkeypatch.setattr(advanced_lab_scene, "suction_tool", lambda root, _base: suction_calls.append(root))
+
+    tw_dir = tmp_path / "advanced" / "instruments"
+    tw_dir.mkdir(parents=True)
+    (tw_dir / "tweezers.xml").write_text(
+        """
+        <mujoco model="tweezers">
+          <default><default class="tw_geom"><geom contype="8" conaffinity="1" friction="0.6" /></default></default>
+          <worldbody>
+            <body name="tweezers" pos="0 0 0" childclass="tw_geom">
+              <freejoint />
+              <site name="tw_tip_a" pos="0.09 0 0" />
+              <body name="tw_arm_b" pos="0 0 0">
+                <joint name="tw_close" type="hinge" axis="0 0 1" range="-0.04 0" />
+                <site name="tw_tip_b" pos="0.09 0 0" />
+              </body>
+            </body>
+          </worldbody>
+        </mujoco>
+        """,
+        encoding="utf-8",
+    )
+
+    def make_crimp_root():
+        parts_xml = "\n".join(
+            f'<body name="{p}" pos="0 0 0"><freejoint />'
+            f'<geom name="{p}_col" type="cylinder" size="{r} {h}" mass="0.001" /></body>'
+            for p, (r, h) in advanced_lab_scene.PART_DIMENSIONS.items()
+        )
+        return ET.fromstring(
+            f"""
+            <mujoco model="crimp_fixture_test">
+              <option timestep="0.002" />
+              <asset />
+              <worldbody>
+                <geom name="tabletop" type="box" pos="0.5 0 0.87" size="0.3 0.5 0.02" />
+                <body name="press" pos="0 0 0">
+                  <body name="press_ram" pos="0 0 0.2">
+                    <joint name="press_ram_slide" type="slide" axis="0 0 -1" range="0 0.05" />
+                    <geom name="press_lower_face" type="cylinder" size="0.015 0.005" />
+                    <site name="press_tool_contact" pos="0 0 -0.005" />
+                  </body>
+                  <body name="press_handle" pos="0 0 0.15">
+                    <joint name="press_pump_hinge" type="hinge" axis="1 0 0" range="0 0.4" />
+                    <geom name="press_grip" type="capsule" size="0.01 0.04" />
+                  </body>
+                </body>
+                <body name="press_dummy" pos="0 0 0" />
+                {parts_xml}
+              </worldbody>
+            </mujoco>
+            """
+        )
+
+    # 1. O6 mode: no suction tool, no fake press_pump_paddle, cylindrical nest floor, passive elastic tweezers + stand.
+    root_o6 = make_crimp_root()
+    advanced_lab_scene.crimper_fixture(root_o6, tmp_path / "base.xml", use_o6=True, sources=tmp_path)
+    advanced_lab_scene.o6_tweezers_fixture(root_o6, tmp_path)
+    assert suction_calls == []
+    geoms_o6 = {g.get("name"): g for g in root_o6.findall(".//geom")}
+    assert "press_pump_paddle" not in geoms_o6
+    assert geoms_o6["press_nest_floor"].get("type") == "cylinder"
+    assert {"tweezer_stand_base", "o6_crimp_tray_mat", "tw_grip_collar", "tw_press_pad"} <= set(geoms_o6)
+    assert {"tw_tip_pad_a1", "tw_tip_pad_a2", "tw_tip_pad_b1", "tw_tip_pad_b2"} <= set(geoms_o6)
+    tw_joint = root_o6.find(".//joint[@name='tw_close']")
+    assert tw_joint is not None and float(tw_joint.get("stiffness")) > 0.0
+    # Zero fake actuator on tweezers hinge: closed physically by O6 ring+pinky only.
+    assert all(a.get("joint") != "tw_close" for a in root_o6.findall("./actuator/*"))
+
+    # 2. 90D legacy mode: keeps suction_tool, press_pump_paddle, box nest floor, and no tweezers.
+    root_90d = make_crimp_root()
+    advanced_lab_scene.crimper_fixture(root_90d, tmp_path / "base.xml", use_o6=False, sources=tmp_path)
+    assert len(suction_calls) == 1
+    geoms_90d = {g.get("name"): g for g in root_90d.findall(".//geom")}
+    assert "press_pump_paddle" in geoms_90d
+    assert geoms_90d["press_nest_floor"].get("type") == "box"
+    assert root_90d.find(".//body[@name='tweezers']") is None
+
+
+def test_crimp_acceptance_dual_mode_o6_bilateral_and_90d_suction():
+    from advanced_lab_scene import PART_DIMENSIONS
+
+    order = list(lab_contracts.DEFAULT_PARTS)
+    steps = []
+    for part in order:
+        steps.extend([
+            {"skill": "grasp", "arm": "right", "object": part},
+            {"skill": "lift", "arm": "right", "object": part},
+            {"skill": "place_held", "arm": "right", "object": part, "target": "assembly_nest"},
+            {"skill": "retreat", "arm": "right"},
+        ])
+    steps.extend([
+        {"skill": "transfer_cell", "arm": "right"},
+        {"skill": "pump_press", "arm": "right"},
+        {"skill": "retreat", "arm": "right"},
+    ])
+
+    nest_xyz = [0.488, -0.174, 0.9295]
+    # Exact stacked Z positions (zero gap between adjacent layers).
+    z_map = {}
+    surf = nest_xyz[2]
+    for p in order:
+        half = PART_DIMENSIONS[p][1]
+        z_map[p] = (surf + 0.0016) if p == "case_shell" else (surf + half)
+        surf = (z_map[p] - 0.0010) if p == "case_shell" else (z_map[p] + half)
+
+    def build_run(robot_id, *, cheat_suction=False, drop_grip=False):
+        plan = {"goal": "assemble_crimp_cell", "robot_id": robot_id, "parts_order": order, "steps": steps}
+        rows = []
+        trace = []
+        t = 0.0
+        placed_so_far = []
+        seals = []
+
+        def add_row(phase, *, grips_on=None, suction_part=None, contacts=(), shuttle_m=0.0, shuttle_latched=False,
+                    shuttle_hand_n=0.0, pump_rad=0.0, pump_n=0.0, ram_m=0.0, press_n=0.0, stack_ok=False):
+            nonlocal t
+            poses = {p: ([nest_xyz[0], nest_xyz[1], z_map[p]], np.eye(3).tolist()) for p in order}
+            grips = {p: {"l": False, "r": (p == grips_on)} for p in order}
+            rows.append({
+                "t": round(t, 4),
+                "phase": phase,
+                "nest_xyz": nest_xyz,
+                "poses": poses,
+                "grips": grips,
+                "suction_part": suction_part,
+                "suction_seals": list(seals),
+                "contact_pairs": list(contacts),
+                "shuttle_m": shuttle_m,
+                "shuttle_latched": shuttle_latched,
+                "shuttle_hand_n": shuttle_hand_n,
+                "pump_rad": pump_rad,
+                "pump_n": pump_n,
+                "ram_m": ram_m,
+                "press_n": press_n,
+                "stack_on_fixture": stack_ok,
+            })
+            t += 0.02
+
+        add_row("settle")
+        is_o6 = robot_id in {"g2crsb_o6", "g2crsb_o6_v2"}
+        for idx, step in enumerate(steps):
+            start = len(rows)
+            phase = f"{idx:02d}_{step['skill']}"
+            sk = step["skill"]
+            if sk == "grasp":
+                obj = step["object"]
+                if not is_o6:
+                    seals.append({"part": obj, "load_n": 0.002, "time_s": round(t + 0.02, 4)})
+                for k in range(4):
+                    g = None if (drop_grip and obj == "separator" and k == 3) else (obj if is_o6 else None)
+                    sp = obj if (not is_o6 or (cheat_suction and obj == "case_shell")) else None
+                    add_row(phase, grips_on=g, suction_part=sp)
+            elif sk == "place_held":
+                obj = step["object"]
+                sup = "press_nest_floor" if not placed_so_far else placed_so_far[-1]
+                for _ in range(12):
+                    add_row(phase, contacts=[([f"{obj}_body", f"{sup}_body"], [obj, sup])])
+                placed_so_far.append(obj)
+            elif sk == "transfer_cell":
+                for _ in range(5):
+                    add_row(phase, shuttle_m=0.1315, shuttle_latched=True, shuttle_hand_n=2.0, stack_ok=True)
+            elif sk == "pump_press":
+                for _ in range(20):
+                    add_row(phase, shuttle_m=0.1315, shuttle_latched=True, pump_rad=0.30, pump_n=3.5,
+                            ram_m=0.029, press_n=22.0, stack_ok=True)
+            else:
+                for _ in range(3):
+                    add_row(phase, shuttle_m=0.1315 if idx >= 20 else 0.0,
+                            shuttle_latched=idx >= 20, stack_ok=len(placed_so_far) == len(order))
+            trace.append({"step": step, "phase": phase, "start_tick": start, "end_tick": len(rows)})
+        for _ in range(25):
+            add_row("settled", shuttle_m=0.1315, shuttle_latched=True, stack_ok=True)
+        return lab_acceptance.verify_lab(rows, plan, trace)
+
+    checks_o6, _ = build_run("g2crsb_o6_v2")
+    assert all(checks_o6.values()), checks_o6
+
+    checks_cheat, _ = build_run("g2crsb_o6_v2", cheat_suction=True)
+    assert checks_cheat["actual_pickup_contacts"] is False
+
+    checks_drop, _ = build_run("g2crsb_o6_v2", drop_grip=True)
+    assert checks_drop["actual_pickup_contacts"] is False
+
+    checks_90d, _ = build_run("g2crsb90d")
+    assert all(checks_90d.values()), checks_90d
+

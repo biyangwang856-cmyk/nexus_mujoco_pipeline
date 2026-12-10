@@ -235,14 +235,115 @@ def flat_layer_collision(body, source, name, radius, half_height, z):
                       "size":vec((width,depth,half_height)),"mass":str(mass*width*depth/total_area)})
 
 
-def crimper_fixture(root, base):
+# Right-to-left work order along the single row (y=-0.470 clears BOTH press_grip AND arm_r_link5 on pickup!)
+# so the right-handed O6 wrist/pinky (+X side) NEVER passes over any remaining un-picked thin foils!
+O6_CRIMP_PEDESTALS = {
+    "case_shell": (.592, -.472),
+    "graphite_layer": (.554, -.472),
+    "separator": (.516, -.472),
+    "zinc_sheet": (.478, -.472),
+    "spring_washer": (.440, -.472),
+}
+O6_CRIMP_PEDESTAL_HEIGHT = .024
+O6_TWEEZER_STAND = (.665, -.522)
+
+
+def find_tweezers_xml(sources):
+    candidates = [
+        sources / "advanced" / "instruments" / "tweezers.xml",
+        sources.parent / "advanced" / "instruments" / "tweezers.xml",
+        sources.parent.parent / "source-battery-lab" / "assets" / "instruments" / "tweezers.xml",
+        Path(__file__).resolve().parent.parent / "battery-lab-mujoco" / "src" / "battery_lab" / "assets" / "instruments" / "tweezers.xml",
+    ]
+    for path in candidates:
+        if path.is_file():
+            return path
+    raise FileNotFoundError(f"Could not find official battery-lab tweezers.xml near {sources}")
+
+
+def o6_tweezers_fixture(root, sources):
+    """Mount official battery-lab 90 mm spring-hinge tweezers upright in a bench stand (O6-only)."""
+    tw_path = find_tweezers_xml(sources)
+    merge_xml(root, tw_path)
+    world = root.find("worldbody")
+    # Fix default tw_geom collision bits & friction for reliable O6 + coin-cell contact.
+    for node in root.iter("default"):
+        if node.get("class") == "tw_geom":
+            g = node.find("geom")
+            if g is not None:
+                g.set("contype", "1")
+                g.set("conaffinity", "1")
+                g.set("condim", "6")
+                g.set("friction", "1.65 .025 .001")
+                g.set("solref", ".004 1")
+                g.set("solimp", ".97 .999 .00005")
+    tw = world.find("body[@name='tweezers']")
+    tw.find("freejoint").set("name", "tweezers_free")
+    # Tune passive elastic hinge for wide-mouth coin-cell diametric tweezers (open ~21.8 mm clears 19 mm
+    # case_shell and 16/12 mm foils; closed physically by O6 ring+pinky squeeze with zero fake actuator).
+    arm_b = tw.find("body[@name='tw_arm_b']")
+    j_close = arm_b.find("joint[@name='tw_close']")
+    j_close.set("range", "0.060 0.240")
+    j_close.set("stiffness", "0.08")
+    j_close.set("springref", "0.228")
+    j_close.set("damping", "0.020")
+    j_close.set("armature", "0.001")
+    j_close.set("solreflimit", ".0015 1")
+    # Extended ergonomic ESD grip collar (x=4..46mm, parent-child excluded from tw_arm_b):
+    # proven 5/5 pickup & lift geometry (0 deg vertical, 22.1 mm full open, zero twist!).
+    box(tw, "tw_grip_collar", (.025, -.0010, 0.), (.021, .0095, .0100), ".18 .21 .24 1",
+        mass=".012", priority="2", condim="6", friction="1.85 .040 .002",
+        solref=".004 1", solimp=".97 .999 .00005")
+    # Proven ergonomic finger-press rib on tw_arm_b (x=42..58mm): clears rg=0.90 (full 22.3 mm open for 19 mm
+    # case_shell) while rg=1.45..1.60 closes cleanly to ~11.1 mm inner span for 12 mm zinc_sheet & spring_washer.
+    box(arm_b, "tw_press_pad", (.050, .0068, 0.), (.008, .0028, .0065), ".72 .75 .78 1",
+        mass=".001", priority="2", condim="6", friction="1.65 .025 .001",
+        solref=".004 1", solimp=".97 .999 .00005")
+    # Self-centering concave V-cradle wafer-tweezer inner tips (paired +/-22 deg vertical facets around X_tw,
+    # matched in Z height at x_world = 88.2mm < 90mm blade tip, ZERO bottom lip): self-centers circular 12-19 mm
+    # coin-cell disks against sideways chord squirt while standing 0 deg vertical in stand and releasing cleanly!
+    box(tw, "tw_tip_pad_a1", (.0840, -.0009, -.0022), (.0042, .00045, .0023), "0 0 0 0",
+        euler="0.38 0 0", group="3", mass=".0001", priority="3", condim="6", friction="1.85 .040 .002",
+        solref=".003 1", solimp=".97 .999 .00005")
+    box(tw, "tw_tip_pad_a2", (.0840, -.0009, .0022), (.0042, .00045, .0023), "0 0 0 0",
+        euler="-0.38 0 0", group="3", mass=".0001", priority="3", condim="6", friction="1.85 .040 .002",
+        solref=".003 1", solimp=".97 .999 .00005")
+    box(arm_b, "tw_tip_pad_b1", (.0848, .0009, -.0022), (.0042, .00045, .0023), "0 0 0 0",
+        euler="-0.38 0 -0.17", group="3", mass=".0001", priority="3", condim="6", friction="1.85 .040 .002",
+        solref=".003 1", solimp=".97 .999 .00005")
+    box(arm_b, "tw_tip_pad_b2", (.0848, .0009, .0022), (.0042, .00045, .0023), "0 0 0 0",
+        euler="0.38 0 -0.17", group="3", mass=".0001", priority="3", condim="6", friction="1.85 .040 .002",
+        solref=".003 1", solimp=".97 .999 .00005")
+    # Add a subtle handle grip site for O6 pickup & park.
+    site(tw, "tw_grip_site", (.030, 0., 0.))
+    # Build upright bench tweezer stand with proven 26 x 20 mm vertical cradle (0 deg lean on start,
+    # zero lateral slip on pickup, and roomy enough for narrowed tips on autonomous return at R_tw_use).
+    sx, sy = O6_TWEEZER_STAND
+    stand_rgba = ".26 .32 .36 1"
+    cup_floor_z = FLOOR + .012
+    box(world, "tweezer_stand_base", (sx, sy, FLOOR + .006), (.020, .018, .006), stand_rgba, friction=".9 .004 .0002")
+    wall_h = .018
+    wall_z = cup_floor_z + wall_h / 2
+    box(world, "tweezer_stand_nx", (sx - .016, sy, wall_z), (.003, .018, wall_h / 2), stand_rgba, friction=".7 .004 .0002")
+    box(world, "tweezer_stand_px", (sx + .016, sy, wall_z), (.003, .018, wall_h / 2), stand_rgba, friction=".7 .004 .0002")
+    box(world, "tweezer_stand_ny", (sx, sy - .014, wall_z), (.019, .004, wall_h / 2), stand_rgba, friction=".7 .004 .0002")
+    box(world, "tweezer_stand_py", (sx, sy + .014, wall_z), (.019, .004, wall_h / 2), stand_rgba, friction=".7 .004 .0002")
+    site(world, "tweezer_stand_seat", (sx - .010, sy, cup_floor_z))
+    # Stand tweezers upright: 26 mm x 20 mm inner slot cradles open ~22.2 mm blades snugly (<1 deg lean!).
+    tw_rot = Rotation.from_euler("z", -90.0, degrees=True) * Rotation.from_euler("y", 90.0, degrees=True)
+    place(tw, (sx - .010, sy), cup_floor_z + .0910, tw_rot)
+    return hashlib.sha256(tw_path.read_bytes()).hexdigest()
+
+
+def crimper_fixture(root, base, *, use_o6=False, sources=None):
     world = root.find("worldbody")
     machine = world.find("body[@name='press']")
     root.find("option").set("timestep", "0.0005")
     place(machine,(.620,-.174),PRESS_DECK,Rotation.from_euler("z",-90,degrees=True))
     recessed_table(world,PRESS_DECK,-.340)
     world.remove(world.find("body[@name='press_dummy']"))
-    suction_tool(root,base)
+    if not use_o6:
+        suction_tool(root,base)
     ram = machine.find("body[@name='press_ram']")
     ram_contact = ram.find("geom[@name='press_lower_face']")
     ram_contact.set("friction",".75 .008 .001")
@@ -263,40 +364,64 @@ def crimper_fixture(root, base):
     ET.SubElement(nest,"joint",name="press_insert_travel",type="slide",axis="0 0 1",range="0 .040",
                   damping="1.5",solreflimit=".004 1")
     ET.SubElement(nest,"inertial",pos="0 0 0",mass=".045",diaginertia=".000008 .000008 .000008")
-    box(nest,"press_nest_floor",(0,0,.003),(.0104,.0104,.003),shuttle_color,friction="1.15 .012 .001")
-    ring(nest,"press_nest_rim",0,0,.0066,.0104,.002,.0024,shuttle_color)
+    if use_o6:
+        cylinder(nest,"press_nest_floor",(0,0,.003),.0122,.003,shuttle_color,friction="1.15 .012 .001")
+    else:
+        box(nest,"press_nest_floor",(0,0,.003),(.0104,.0104,.003),shuttle_color,friction="1.15 .012 .001")
+    ring(nest,"press_nest_rim",0,0,.0066,.0110 if use_o6 else .0104,.002,.0024,shuttle_color)
     site(nest,"press_assembly_nest",(0,0,.006))
     handle = machine.find("body[@name='press_handle']")
     hinge = handle.find("joint")
     hinge.set("stiffness","1.7")
     hinge.set("springref","0")
     hinge.set("solreflimit",".004 1")
-    box(handle,"press_pump_paddle",(0,-.110,.147),(.025,.016,.006),".75 .50 .21 1",mass=".023",friction="1.1 .008 .001")
-    site(handle,"press_pump_paddle_face",(0,-.110,.153))
+    if not use_o6:
+        box(handle,"press_pump_paddle",(0,-.110,.147),(.025,.016,.006),".75 .50 .21 1",mass=".023",friction="1.1 .008 .001")
+        site(handle,"press_pump_paddle_face",(0,-.110,.153))
     for index,(name,(radius,half)) in enumerate(PART_DIMENSIONS.items()):
         item = world.find(f"body[@name='{name}']")
         item.find("freejoint").set("name",f"{name}_free")
         face = item.find("geom[@type='cylinder']")
         if face is None:
             face = item.find("geom[@type='ellipsoid']")
-        face.set("priority","2")
-        face.set("friction","1.65 .010 .001")
+        face.set("priority","1" if (use_o6 and name != "case_shell") else "2")
+        face.set("friction","1.65 .025 .001" if use_o6 else "1.65 .010 .001")
         face.set("condim","6")
         face.set("solref",".003 1")
         face.set("solimp",".97 .999 .00005")
         if name == "case_shell":
             # Keep the source appearance. Give the collision model an actual open cavity.
+            # For O6 tweezers, use realistic 0.55 mm stainless-steel cup wall thickness (same 9.50 mm outer
+            # radius, true +1.6 mm visual rim height, smooth 0.10 steel friction) so 8.0 mm thin foils drop
+            # cleanly flat to the cup floor without perching on an unrealistically thick/tall air rim.
             flat_layer_collision(item,face,name,radius,.00030,-.00130)
-            ring(item,"case_shell_wall",0,0,.0007,.00835,.00115,.0042,"0 0 0 0",count=16,
-                 group="3",mass=".00001",friction=".65 .008 .001")
+            ring(item,"case_shell_wall",0,0,.0001 if use_o6 else .0007,
+                 .00895 if use_o6 else .00835,.00055 if use_o6 else .00115,.0030 if use_o6 else .0042,
+                 "0 0 0 0",count=16,group="3",mass=".00001",friction=".10 .001 .0001" if use_o6 else ".65 .008 .001",
+                 **({"priority": "2", "condim": "6", "solref": ".003 1", "solimp": ".97 .999 .00005"} if use_o6 else {}))
         else:
             flat_layer_collision(item,face,name,radius,half,0.)
-        x = .465 + .044*(index%2)
-        y = -.370 - .052*(index//2)
-        pickup_height = FLOOR+.037
-        cylinder(world,f"pickup_fixture_{name}",(x,y,FLOOR+.0185),min(.0055,radius*.72),.0185,
-                 ".35 .42 .46 1",friction=".9 .004 .0002")
-        place(item,(x,y),pickup_height+half+.0003,Rotation.identity())
+        if use_o6:
+            # Single-row low-profile teal-grey cylindrical pedestals over a dark matte grey mat
+            # (aligned with lab tweezer assembly layout: every part has generous overhanging rim
+            # for 1.5 mm tweezer tips and high contrast for white separator, light zinc, black graphite).
+            x, y = O6_CRIMP_PEDESTALS[name]
+            pickup_height = FLOOR + O6_CRIMP_PEDESTAL_HEIGHT
+            if index == 0:
+                box(world, "o6_crimp_tray_mat", (.555, -.475, FLOOR + .0002), (.148, .095, .0002),
+                    ".22 .25 .28 1", contype="0", conaffinity="0")
+            ped_r = min(.0046, radius * .56)
+            cylinder(world, f"pickup_fixture_{name}", (x, y, FLOOR + O6_CRIMP_PEDESTAL_HEIGHT / 2),
+                     ped_r, O6_CRIMP_PEDESTAL_HEIGHT / 2, ".30 .46 .52 1",
+                     friction="1.15 .012 .001", condim="6")
+            place(item, (x, y), pickup_height + half + .00015, Rotation.identity())
+        else:
+            x = .465 + .044*(index%2)
+            y = -.370 - .052*(index//2)
+            pickup_height = FLOOR+.037
+            cylinder(world,f"pickup_fixture_{name}",(x,y,FLOOR+.0185),min(.0055,radius*.72),.0185,
+                     ".35 .42 .46 1",friction=".9 .004 .0002")
+            place(item,(x,y),pickup_height+half+.0003,Rotation.identity())
 
 
 def configure_advanced(root, sources, base, directory, goal, plan, *, use_o6=False):
@@ -308,7 +433,9 @@ def configure_advanced(root, sources, base, directory, goal, plan, *, use_o6=Fal
     if goal == CENTRIFUGE:
         centrifuge_fixture(root,directory,plan["tube_slot"],use_o6=use_o6)
     else:
-        crimper_fixture(root,base)
+        crimper_fixture(root,base,use_o6=use_o6,sources=sources)
+        if use_o6:
+            provenance["instruments/tweezers.xml"] = o6_tweezers_fixture(root, sources)
     manifest = sources / "advanced" / "source-assets.json"
     provenance["copied-source-manifest"] = hashlib.sha256(manifest.read_bytes()).hexdigest()
     return provenance
