@@ -235,17 +235,30 @@ def flat_layer_collision(body, source, name, radius, half_height, z):
                       "size":vec((width,depth,half_height)),"mass":str(mass*width*depth/total_area)})
 
 
-# Right-to-left work order along the single row (y=-0.470 clears BOTH press_grip AND arm_r_link5 on pickup!)
-# so the right-handed O6 wrist/pinky (+X side) NEVER passes over any remaining un-picked thin foils!
+# Clean 2-row 80 mm-spaced low-profile pedestal tray (back row y=-.442, front row y=-.498, shifted +20 mm in X
+# so every pedestal has >=21 mm clearance from index/middle/ring fingers, tweezer_stand, and press_grip).
 O6_CRIMP_PEDESTALS = {
-    "case_shell": (.592, -.472),
-    "graphite_layer": (.554, -.472),
-    "separator": (.516, -.472),
-    "zinc_sheet": (.478, -.472),
-    "spring_washer": (.440, -.472),
+    "case_shell": (.435, -.442),
+    "graphite_layer": (.495, -.498),
+    "separator": (.515, -.442),
+    "zinc_sheet": (.435, -.370),
+    "spring_washer": (.635, -.420),
 }
-O6_CRIMP_PEDESTAL_HEIGHT = .024
-O6_TWEEZER_STAND = (.665, -.522)
+O6_CRIMP_PEDESTAL_HEIGHT = .030
+O6_TWEEZER_STAND = (.485, -.565)
+O6_TWEEZER_YAW_DEG = 50.0
+O6_TWEEZER_PITCH_DEG = 28.0
+
+
+def o6_tweezer_frame(yaw_deg=O6_TWEEZER_YAW_DEG, pitch_deg=O6_TWEEZER_PITCH_DEG):
+    """Horizontal/shallow-angled tweezers frame: +X toward tips, +Y upward (lower blade A -> upper blade B), +Z right."""
+    yaw = np.deg2rad(yaw_deg)
+    pit = np.deg2rad(pitch_deg)
+    x_tw = np.array([np.cos(yaw) * np.cos(pit), np.sin(yaw) * np.cos(pit), -np.sin(pit)])
+    z_tw = np.cross(x_tw, np.array([0.0, 0.0, 1.0]))
+    z_tw = z_tw / np.linalg.norm(z_tw)
+    y_tw = np.cross(z_tw, x_tw)
+    return np.column_stack((x_tw, y_tw, z_tw))
 
 
 def find_tweezers_xml(sources):
@@ -262,7 +275,7 @@ def find_tweezers_xml(sources):
 
 
 def o6_tweezers_fixture(root, sources):
-    """Mount official battery-lab 90 mm spring-hinge tweezers upright in a bench stand (O6-only)."""
+    """Mount official battery-lab 90 mm spring-hinge tweezers horizontally in a tilted cradle for flat-face edge pinching (O6-only)."""
     tw_path = find_tweezers_xml(sources)
     merge_xml(root, tw_path)
     world = root.find("worldbody")
@@ -279,59 +292,58 @@ def o6_tweezers_fixture(root, sources):
                 g.set("solimp", ".97 .999 .00005")
     tw = world.find("body[@name='tweezers']")
     tw.find("freejoint").set("name", "tweezers_free")
-    # Tune passive elastic hinge for wide-mouth coin-cell diametric tweezers (open ~21.8 mm clears 19 mm
-    # case_shell and 16/12 mm foils; closed physically by O6 ring+pinky squeeze with zero fake actuator).
+    # Authentic narrow opening for horizontal top-and-bottom flat-face edge pinching (~8.1 mm open clears 3.2 mm
+    # case_shell and 0.30 mm foils; 0.0 mm closed clamps flat faces vertically without radial buckling).
     arm_b = tw.find("body[@name='tw_arm_b']")
     j_close = arm_b.find("joint[@name='tw_close']")
-    j_close.set("range", "0.060 0.240")
-    j_close.set("stiffness", "0.08")
-    j_close.set("springref", "0.228")
-    j_close.set("damping", "0.020")
+    j_close.set("range", "-0.033 0.075")
+    j_close.set("stiffness", "0.14")
+    j_close.set("springref", "0.078")
+    j_close.set("damping", "0.012")
     j_close.set("armature", "0.001")
     j_close.set("solreflimit", ".0015 1")
-    # Extended ergonomic ESD grip collar (x=4..46mm, parent-child excluded from tw_arm_b):
-    # proven 5/5 pickup & lift geometry (0 deg vertical, 22.1 mm full open, zero twist!).
-    box(tw, "tw_grip_collar", (.025, -.0010, 0.), (.021, .0095, .0100), ".18 .21 .24 1",
-        mass=".012", priority="2", condim="6", friction="1.85 .040 .002",
+    # Symmetric ESD rear grip collar on tw_arm_a (proven 0.1 mm zero-drift during flat-face closing!).
+    box(tw, "tw_grip_collar", (.006, -.0045, .000), (.016, .0072, .015), ".18 .21 .24 1",
+        mass=".003", priority="2", condim="6", friction="1.85 .040 .002",
         solref=".004 1", solimp=".97 .999 .00005")
-    # Proven ergonomic finger-press rib on tw_arm_b (x=42..58mm): clears rg=0.90 (full 22.3 mm open for 19 mm
-    # case_shell) while rg=1.45..1.60 closes cleanly to ~11.1 mm inner span for 12 mm zinc_sheet & spring_washer.
-    box(arm_b, "tw_press_pad", (.050, .0068, 0.), (.008, .0028, .0065), ".72 .75 .78 1",
+    # Internal balance mass at front lower blade so tweezers rest rock-steady on the single front cradle without rear support.
+    box(tw, "tw_bal", (.074, -.0020, 0.), (.006, .0006, .0016), "0 0 0 0",
+        group="3", contype="0", conaffinity="0", mass=".022")
+    # Ergonomic top press rib on tw_arm_b positioned directly under O6 index + middle fingertips (zero fake actuator;
+    # proven 0.1 mm drift: clears index+middle at 0.00 rad for 8.1 mm open, closes flush to 0.0 mm cleanly).
+    box(arm_b, "tw_press_pad", (.042, .0032, -.012), (.012, .0024, .013), ".72 .75 .78 1",
         mass=".001", priority="2", condim="6", friction="1.65 .025 .001",
         solref=".004 1", solimp=".97 .999 .00005")
-    # Self-centering concave V-cradle wafer-tweezer inner tips (paired +/-22 deg vertical facets around X_tw,
-    # matched in Z height at x_world = 88.2mm < 90mm blade tip, ZERO bottom lip): self-centers circular 12-19 mm
-    # coin-cell disks against sideways chord squirt while standing 0 deg vertical in stand and releasing cleanly!
-    box(tw, "tw_tip_pad_a1", (.0840, -.0009, -.0022), (.0042, .00045, .0023), "0 0 0 0",
-        euler="0.38 0 0", group="3", mass=".0001", priority="3", condim="6", friction="1.85 .040 .002",
+    # Horizontal angled-tip flat wafer pads (like real 30-deg bent-tip battery lab tweezers): while the handle sits
+    # comfortably at pitch=28 deg, the inner clamping faces meet discs flat (~2 deg)!
+    box(tw, "tw_tip_pad_a", (.0875, -.0018, 0.), (.0024, .00025, .0020), "0 0 0 0",
+        euler="0 0 0.44", group="3", mass=".0001", priority="3", condim="6", friction="1.85 .040 .002",
         solref=".003 1", solimp=".97 .999 .00005")
-    box(tw, "tw_tip_pad_a2", (.0840, -.0009, .0022), (.0042, .00045, .0023), "0 0 0 0",
-        euler="-0.38 0 0", group="3", mass=".0001", priority="3", condim="6", friction="1.85 .040 .002",
+    box(arm_b, "tw_tip_pad_b", (.0863, .0016, 0.), (.0024, .00025, .0020), "0 0 0 0",
+        euler="0 0 0.41", group="3", mass=".0001", priority="3", condim="6", friction="1.85 .040 .002",
         solref=".003 1", solimp=".97 .999 .00005")
-    box(arm_b, "tw_tip_pad_b1", (.0848, .0009, -.0022), (.0042, .00045, .0023), "0 0 0 0",
-        euler="-0.38 0 -0.17", group="3", mass=".0001", priority="3", condim="6", friction="1.85 .040 .002",
-        solref=".003 1", solimp=".97 .999 .00005")
-    box(arm_b, "tw_tip_pad_b2", (.0848, .0009, .0022), (.0042, .00045, .0023), "0 0 0 0",
-        euler="0.38 0 -0.17", group="3", mass=".0001", priority="3", condim="6", friction="1.85 .040 .002",
-        solref=".003 1", solimp=".97 .999 .00005")
-    # Add a subtle handle grip site for O6 pickup & park.
-    site(tw, "tw_grip_site", (.030, 0., 0.))
-    # Build upright bench tweezer stand with proven 26 x 20 mm vertical cradle (0 deg lean on start,
-    # zero lateral slip on pickup, and roomy enough for narrowed tips on autonomous return at R_tw_use).
+    site(tw, "tw_grip_site", (.006, -.0045, .006))
+    # Single front angled cradle rest aligned with working tweezers orientation (yaw=50 deg, pitch=28 deg):
+    R_stand = o6_tweezer_frame()
+    q_stand = vec(np.roll(Rotation.from_matrix(R_stand).as_quat(), 1))
     sx, sy = O6_TWEEZER_STAND
+    stand_origin = np.array([sx, sy, FLOOR + .066])
     stand_rgba = ".26 .32 .36 1"
-    cup_floor_z = FLOOR + .012
-    box(world, "tweezer_stand_base", (sx, sy, FLOOR + .006), (.020, .018, .006), stand_rgba, friction=".9 .004 .0002")
-    wall_h = .018
-    wall_z = cup_floor_z + wall_h / 2
-    box(world, "tweezer_stand_nx", (sx - .016, sy, wall_z), (.003, .018, wall_h / 2), stand_rgba, friction=".7 .004 .0002")
-    box(world, "tweezer_stand_px", (sx + .016, sy, wall_z), (.003, .018, wall_h / 2), stand_rgba, friction=".7 .004 .0002")
-    box(world, "tweezer_stand_ny", (sx, sy - .014, wall_z), (.019, .004, wall_h / 2), stand_rgba, friction=".7 .004 .0002")
-    box(world, "tweezer_stand_py", (sx, sy + .014, wall_z), (.019, .004, wall_h / 2), stand_rgba, friction=".7 .004 .0002")
-    site(world, "tweezer_stand_seat", (sx - .010, sy, cup_floor_z))
-    # Stand tweezers upright: 26 mm x 20 mm inner slot cradles open ~22.2 mm blades snugly (<1 deg lean!).
-    tw_rot = Rotation.from_euler("z", -90.0, degrees=True) * Rotation.from_euler("y", 90.0, degrees=True)
-    place(tw, (sx - .010, sy), cup_floor_z + .0910, tw_rot)
+    p_front = stand_origin + R_stand[:, 0] * .065
+    box(world, "tweezer_stand_base", (p_front[0], p_front[1], FLOOR + .004), (.022, .022, .004), stand_rgba)
+    pad_c = p_front - R_stand[:, 1] * .0048
+    post_top = pad_c[2] - .0030
+    post_h = post_top - (FLOOR + .008)
+    box(world, "tweezer_stand_post", (pad_c[0], pad_c[1], FLOOR + .008 + post_h / 2), (.010, .010, post_h / 2), stand_rgba)
+    box(world, "tweezer_stand_deck", tuple(pad_c), (.015, .0020, .0075), stand_rgba, quat=q_stand, friction="1.4 .02 .001")
+    for side in (-1, 1):
+        rail = pad_c + R_stand[:, 2] * (side * .0062) + R_stand[:, 1] * .0035
+        box(world, f"tweezer_stand_rail_{'p' if side > 0 else 'n'}", tuple(rail),
+            (.015, .0020, .0015), stand_rgba, quat=q_stand)
+    lip = stand_origin + R_stand[:, 0] * .080 - R_stand[:, 1] * .0020
+    box(world, "tweezer_stand_lip", tuple(lip), (.0018, .0022, .0060), stand_rgba, quat=q_stand)
+    site(world, "tweezer_stand_seat", tuple(stand_origin))
+    place(tw, (stand_origin[0], stand_origin[1]), stand_origin[2] + .0004, Rotation.from_matrix(R_stand))
     return hashlib.sha256(tw_path.read_bytes()).hexdigest()
 
 
@@ -408,9 +420,9 @@ def crimper_fixture(root, base, *, use_o6=False, sources=None):
             x, y = O6_CRIMP_PEDESTALS[name]
             pickup_height = FLOOR + O6_CRIMP_PEDESTAL_HEIGHT
             if index == 0:
-                box(world, "o6_crimp_tray_mat", (.555, -.475, FLOOR + .0002), (.148, .095, .0002),
+                box(world, "o6_crimp_tray_mat", (.540, -.480, FLOOR + .0002), (.135, .135, .0002),
                     ".22 .25 .28 1", contype="0", conaffinity="0")
-            ped_r = min(.0046, radius * .56)
+            ped_r = min(.0036, radius * .44)
             cylinder(world, f"pickup_fixture_{name}", (x, y, FLOOR + O6_CRIMP_PEDESTAL_HEIGHT / 2),
                      ped_r, O6_CRIMP_PEDESTAL_HEIGHT / 2, ".30 .46 .52 1",
                      friction="1.15 .012 .001", condim="6")

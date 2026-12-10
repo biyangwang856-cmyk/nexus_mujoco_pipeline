@@ -715,11 +715,13 @@ def test_crimper_fixture_o6_mounts_passive_tweezers_and_preserves_90d(tmp_path, 
     geoms_o6 = {g.get("name"): g for g in root_o6.findall(".//geom")}
     assert "press_pump_paddle" not in geoms_o6
     assert geoms_o6["press_nest_floor"].get("type") == "cylinder"
-    assert {"tweezer_stand_base", "o6_crimp_tray_mat", "tw_grip_collar", "tw_press_pad"} <= set(geoms_o6)
-    assert {"tw_tip_pad_a1", "tw_tip_pad_a2", "tw_tip_pad_b1", "tw_tip_pad_b2"} <= set(geoms_o6)
+    assert {"tweezer_stand_base", "tweezer_stand_deck", "o6_crimp_tray_mat", "tw_grip_collar", "tw_press_pad"} <= set(geoms_o6)
+    assert {"tw_tip_pad_a", "tw_tip_pad_b"} <= set(geoms_o6)
     tw_joint = root_o6.find(".//joint[@name='tw_close']")
     assert tw_joint is not None and float(tw_joint.get("stiffness")) > 0.0
-    # Zero fake actuator on tweezers hinge: closed physically by O6 ring+pinky only.
+    tw_range = [float(v) for v in tw_joint.get("range").split()]
+    assert tw_range[0] < 0.0 and tw_range[1] <= 0.09
+    # Zero fake actuator on tweezers hinge: closed physically by O6 index+middle only.
     assert all(a.get("joint") != "tw_close" for a in root_o6.findall("./actuator/*"))
 
     # 2. 90D legacy mode: keeps suction_tool, press_pump_paddle, box nest floor, and no tweezers.
