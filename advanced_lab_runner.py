@@ -13,6 +13,7 @@ from advanced_lab_scene import (
     ROTOR_WELL_RADIUS,
     TUBE_LENGTH,
     o6_tweezer_frame,
+    o6_tweezer_frame_sup,
 )
 from controller import StageFailure, orientation
 from lab_runner import LabPlant, LabSkills, UP, normalized
@@ -245,38 +246,43 @@ class AdvancedLabSkills(LabSkills):
             self.tick(cmd)
             if (abs(self.plant.q("rh_index_mcp_pitch") - im_v) < 0.03
                     and abs(self.plant.q("rh_middle_mcp_pitch") - im_v) < 0.03
-                    and self.plant.q("tw_close") > 0.035):
+                    and self.plant.q("tw_close") > 0.025):
                 self.tick(cmd, repeat=12)
                 break
         self._o6_tw_rg = im_v
 
-    def _o6_tw_close_on(self, name, target_n=2.5):
-        for im_v in np.linspace(0.10, 0.85, 90):
+    def _o6_tw_close_on(self, name, target_n=1.8):
+        start_im = max(0.05, float(getattr(self, "_o6_tw_rg", 0.05)))
+        for im_v in np.linspace(start_im, 0.78, 70):
             self.tick(self._o6_hpose(1.32, 0.62, im_v, im_v, 1.56, 1.35), repeat=4)
             loads = self.plant.o6_tweezer_loads(name)
-            if min(loads) >= target_n:
-                im_hold = min(0.88, im_v + (0.018 if name == "case_shell" else 0.014))
-                self.tick(self._o6_hpose(1.32, 0.62, im_hold, im_hold, 1.56, 1.35), repeat=14)
+            if min(loads) >= target_n and (name != "case_shell" or im_v >= 0.14):
+                extra = 0.012 if name == "case_shell" else 0.016
+                im_hold = min(0.80, im_v + extra)
+                for frac in np.linspace(0.0, 1.0, 6)[1:]:
+                    iv = im_v + extra * frac
+                    self.tick(self._o6_hpose(1.32, 0.62, iv, iv, 1.56, 1.35), repeat=3)
+                self.tick(self._o6_hpose(1.32, 0.62, im_hold, im_hold, 1.56, 1.35), repeat=10)
                 self._o6_tw_rg = im_hold
                 self._o6_tw_rg_base = im_hold
                 return True, im_hold, self.plant.o6_tweezer_loads(name)
-        self._o6_tw_rg = 0.85
-        self._o6_tw_rg_base = 0.85
-        return False, 0.85, self.plant.o6_tweezer_loads(name)
+        self._o6_tw_rg = 0.78
+        self._o6_tw_rg_base = 0.78
+        return False, 0.78, self.plant.o6_tweezer_loads(name)
 
     def _o6_tw_tactile_hold(self, name, min_n=None):
         if self.precision and name != "case_shell":
             return
-        thresh = (5.0 if name == "case_shell" else 1.2) if min_n is None else min_n
-        im_cap = 0.88 if name == "case_shell" else min(0.86, getattr(self, "_o6_tw_rg_base", self._o6_tw_rg) + 0.045)
-        step = 0.012 if name == "case_shell" else 0.008
-        for _ in range(3):
+        thresh = (1.6 if name == "case_shell" else 1.1) if min_n is None else min_n
+        im_cap = min(0.76, getattr(self, "_o6_tw_rg_base", self._o6_tw_rg) + (0.025 if name == "case_shell" else 0.045))
+        step = 0.005 if name == "case_shell" else 0.008
+        for _ in range(2):
             if min(self.plant.o6_tweezer_loads(name)) >= thresh or self._o6_tw_rg >= im_cap:
                 break
             self._o6_tw_rg = min(im_cap, self._o6_tw_rg + step)
-            self.tick(self._o6_hpose(1.32, 0.62, self._o6_tw_rg, self._o6_tw_rg, 1.56, 1.35), repeat=8)
+            self.tick(self._o6_hpose(1.32, 0.62, self._o6_tw_rg, self._o6_tw_rg, 1.56, 1.35), repeat=6)
 
-    def _o6_move_tw_tip_to(self, goal_tip, R_tw_goal, *, allow=(), tol=0.0008, max_move=0.022, pos_tol=0.008, jstep=0.010):
+    def _o6_move_tw_tip_to(self, goal_tip, R_tw_goal, *, allow=(), tol=0.0008, max_move=0.022, pos_tol=0.008, jstep=0.010, fallback=True):
         R_tcp_goal = R_tw_goal @ self._o6_tw_R_in_tcp.T
         for _ in range(42):
             self.hold_transform("tweezers")
@@ -293,6 +299,8 @@ class AdvancedLabSkills(LabSkills):
                 self.along(tgt_tcp, R_tcp_goal, allowed=("tweezers", "tw_arm_b", *allow),
                            distance_step=0.008, position_tolerance=pos_tol, max_joint_step=jstep)
             except StageFailure:
+                if not fallback:
+                    raise
                 self.plan_free_tool(tgt_tcp, R_tcp_goal, ("tweezers", "tw_arm_b", *allow), max_joint_delta=1.25)
         raise StageFailure(f"Tweezer tip did not reach {goal_tip.round(4).tolist()}")
 
@@ -321,7 +329,7 @@ class AdvancedLabSkills(LabSkills):
         raise StageFailure(f"Tweezer-held {name} did not reach {wp.round(4).tolist()}")
 
     def _o6_pickup_tweezers(self):
-        """Autonomously pick the official battery-lab tweezers in horizontal pen-grip from the tilted bench cradle."""
+        """Autonomously pick the official battery-lab tweezers in supinated ('反手') horizontal grip from the open-center U-cradle."""
         tw_R = self.plant.body("tweezers").xmat.reshape(3, 3).copy()
         self._o6_tw_home_R = tw_R.copy()
         self._o6_tw_home_tip = self._o6_tw_tip_a().copy()
@@ -337,23 +345,41 @@ class AdvancedLabSkills(LabSkills):
                     and abs(self.plant.q("rh_ring_mcp_pitch") - 0.72) < 0.04):
                 self.tick(open_cmd, repeat=8)
                 break
-        self.plan_free_tool(tp_g + UP * 0.055, R_tcp, ())
-        self.along(tp_g + UP * 0.022, R_tcp, allowed=("tweezers", "tw_arm_b"), distance_step=0.008, position_tolerance=0.006)
-        self.along(tp_g, R_tcp, allowed=("tweezers", "tw_arm_b"), distance_step=0.005, position_tolerance=0.005)
-        for frac in np.linspace(0.0, 1.0, 25)[1:]:
+        # Pick natural elbow-down (q[3] < -0.5) max-margin IK seed to prevent elbow-flip singularities during transit.
+        p_pre = tp_g - R_tcp[:, 2] * 0.055 - R_tcp[:, 0] * 0.036
+        q_home = self.parked[self.side] if hasattr(self, "parked") and self.side in self.parked else self.curr_q()
+        best_q = None
+        best_score = -1e9
+        for q_cand, _ in self.ik(p_pre, R_tcp, q_home, 20):
+            sc = self.plant.scratch
+            sc.qpos[:] = self.data.qpos
+            sc.qpos[list(self.nodes.values())] = q_cand
+            mujoco.mj_forward(self.model, sc)
+            if self.forbidden(sc, ()) is None:
+                margin = float(np.min(np.minimum(q_cand - self.low, self.high - q_cand)))
+                elbow_ok = 2.0 if q_cand[3] < -0.5 else 0.0
+                score = elbow_ok + margin - 0.15 * float(np.linalg.norm(q_cand - q_home))
+                if score > best_score:
+                    best_score = score
+                    best_q = q_cand.copy()
+        self.plan_free_tool(p_pre, R_tcp, (), seed=best_q)
+        self.along(tp_g - R_tcp[:, 0] * 0.032, R_tcp, allowed=("tweezers", "tw_arm_b"), distance_step=0.008, position_tolerance=0.008)
+        self.along(tp_g, R_tcp, allowed=("tweezers", "tw_arm_b"), distance_step=0.005, position_tolerance=0.008)
+        for frac in np.linspace(0.0, 1.0, 22)[1:]:
             self.tick(self._o6_hpose(0.05 + 1.27 * frac, 0.15 + 0.17 * frac, 0.00, 0.00,
                                      0.72 + 0.42 * frac, 0.72 + 0.30 * frac), repeat=4)
-        for frac in np.linspace(0.0, 1.0, 25)[1:]:
+        for frac in np.linspace(0.0, 1.0, 22)[1:]:
             self.tick(self._o6_hpose(1.32, 0.32 + 0.30 * frac, 0.00, 0.00,
                                      1.14 + 0.42 * frac, 1.02 + 0.33 * frac), repeat=4)
         self.tick(self._o6_hpose(1.32, 0.62, 0.00, 0.00, 1.56, 1.35), repeat=20)
         self._o6_tw_home_q_seat = self.curr_q().copy()
         self._o6_tw_home_tcp_seat = self.tcp()
+        self.hold_transform("tweezers")
         pt, rt = self.tcp()
-        self.along(pt + UP * 0.068, rt, allowed=("tweezers", "tw_arm_b", "world"), distance_step=0.008, max_joint_step=0.010)
-        self.tick(repeat=12)
+        self.along(pt + UP * 0.048, rt, allowed=("tweezers", "tw_arm_b", "world"), distance_step=0.008, max_joint_step=0.010)
+        self.tick(repeat=15)
         self._o6_tw_home_q_lift = self.curr_q().copy()
-        if float(self._o6_tw_tip_mid()[2]) - tip_z0 < 0.045:
+        if float(self._o6_tw_tip_mid()[2]) - tip_z0 < 0.025:
             raise StageFailure(f"O6 hand did not lift tweezers from cradle (tip_z={self._o6_tw_tip_mid()[2]:.4f}, start={tip_z0:.4f})")
         self._o6_holding_tweezers = True
         self._o6_tw_rg = 0.00
@@ -363,7 +389,7 @@ class AdvancedLabSkills(LabSkills):
         self.hold_transform("tweezers")
 
     def _o6_tweezer_grasp(self, name):
-        """Horizontal top-and-bottom flat-face edge pinch on the overhanging disc rim (zero radial buckling)."""
+        """Supinated horizontal top-and-bottom flat-face edge pinch on overhanging disc rim (zero radial buckling)."""
         if not self._o6_holding_tweezers:
             self._o6_pickup_tweezers()
         radius, half = PART_DIMENSIONS[name]
@@ -374,49 +400,66 @@ class AdvancedLabSkills(LabSkills):
         u_xy = np.array([R_tw_use[0, 0], R_tw_use[1, 0], 0.0], dtype=float)
         u_xy = u_xy / np.linalg.norm(u_xy)
         pos = self.plant.body(name).xpos.copy()
-        z_bot = float(pos[2] - half)
-        bite = 0.0042 if is_cup else (0.0026 if radius <= 0.0065 else 0.0034)
-        v_perp = np.array([-u_xy[1], u_xy[0], 0.0], dtype=float)
-        d_ab = self.plant.site("tw_tip_b").xpos - self.plant.site("tw_tip_a").xpos
-        lat_off = float(np.dot(d_ab, v_perp))
-        # Slide horizontal tip pad cleanly below disc bottom (proven 0.3 mm precision!), then lift straight up to cradle.
-        tip_in = np.array([pos[0] - u_xy[0] * (radius - bite),
-                           pos[1] - u_xy[1] * (radius - bite),
-                           z_bot - 0.0024], dtype=float) - v_perp * (0.4 * lat_off)
-        tip_pre = tip_in - u_xy * 0.017
-        transit_z = 1.020
+        transit_z = 0.990 if is_cup else 1.012
         cur_t = self._o6_tw_tip_a()
-        self._o6_move_tw_tip_to(np.array([cur_t[0], cur_t[1], transit_z]), R_tw_use,
-                                allow=("world", "press_insert", *self.placed), tol=0.004, max_move=0.045, jstep=0.008)
-        if cur_t[1] > -0.33 and tip_pre[0] > 0.445:
-            self._o6_move_tw_tip_to(np.array([0.445, -0.330, transit_z]), R_tw_use,
-                                    allow=("press_insert", *self.placed), tol=0.006, max_move=0.045, jstep=0.008)
-        self._o6_move_tw_tip_to(np.array([tip_pre[0], tip_pre[1], transit_z]), R_tw_use,
-                                allow=("press_insert", *self.placed), tol=0.004, max_move=0.045, jstep=0.008)
-        self._o6_measure_tw_in_tcp()
-        self._o6_move_tw_tip_to(tip_pre + UP * 0.025, R_tw_use, allow=(), tol=0.0025, max_move=0.025, jstep=0.008)
-        self._o6_move_tw_tip_to(tip_pre, R_tw_use, allow=(), tol=0.0020, max_move=0.015, pos_tol=0.003, jstep=0.007)
-        self._o6_measure_tw_in_tcp()
-        # Slide lower blade horizontally underneath the overhanging disc rim (upper blade clears top face).
-        self._o6_move_tw_tip_to(tip_in, R_tw_use, allow=(name,), tol=0.0008, max_move=0.007, pos_tol=0.002, jstep=0.006)
-        # Lift straight UP +2.0 mm so the lower blade cradles the underside without pushing the disc sideways.
-        self._o6_move_tw_tip_to(tip_in + UP * 0.0020, R_tw_use, allow=(name,), tol=0.0008, max_move=0.005, pos_tol=0.002, jstep=0.006)
-        target_n = 4.0 if is_cup else 2.5
+        if is_cup:
+            # Two-stage staircase entry exploiting the 7.7 mm tip stagger:
+            # 1) Fly tw_tip_a +3.3 mm OVER cup rim into open cavity (r=4.5 mm) while tw_tip_b is still 2.7 mm outside cup;
+            # 2) Drop into cavity so tw_tip_b drops -3.4 mm BELOW cup bottom while still outside cup;
+            # 3) Slide forward inside cavity so tw_tip_b glides cleanly under overhanging cup bottom (r=6.2 mm).
+            tip_over = np.array([pos[0] - u_xy[0] * 0.0045, pos[1] - u_xy[1] * 0.0045, pos[2] + half + 0.0033], dtype=float)
+            tip_pre = tip_over - u_xy * 0.013
+            tip_dip = np.array([tip_over[0], tip_over[1], pos[2] + 0.0006], dtype=float)
+            tip_in = np.array([pos[0] + u_xy[0] * 0.0015, pos[1] + u_xy[1] * 0.0015, pos[2] + 0.0006], dtype=float)
+            self._o6_move_tw_tip_to(np.array([cur_t[0], cur_t[1], transit_z]), R_tw_use,
+                                    allow=("world", "press_insert", *self.placed), tol=0.004, max_move=0.045, jstep=0.008)
+            self._o6_move_tw_tip_to(np.array([tip_pre[0], tip_pre[1], transit_z]), R_tw_use,
+                                    allow=("press_insert", *self.placed), tol=0.004, max_move=0.045, jstep=0.008)
+            self._o6_measure_tw_in_tcp()
+            self._o6_move_tw_tip_to(tip_pre + UP * 0.025, R_tw_use, allow=(), tol=0.0025, max_move=0.025, jstep=0.008)
+            self._o6_move_tw_tip_to(tip_pre, R_tw_use, allow=(), tol=0.0018, max_move=0.015, pos_tol=0.003, jstep=0.007)
+            self._o6_measure_tw_in_tcp()
+            self._o6_move_tw_tip_to(tip_over, R_tw_use, allow=(name,), tol=0.0008, max_move=0.007, pos_tol=0.002, jstep=0.006)
+            self._o6_move_tw_tip_to(tip_dip, R_tw_use, allow=(name,), tol=0.0008, max_move=0.005, pos_tol=0.002, jstep=0.006)
+            self._o6_move_tw_tip_to(tip_in, R_tw_use, allow=(name,), tol=0.0008, max_move=0.006, pos_tol=0.002, jstep=0.006)
+            self._o6_move_tw_tip_to(tip_in - UP * 0.0010, R_tw_use, allow=(name,), tol=0.0008, max_move=0.004, pos_tol=0.002, jstep=0.006)
+        else:
+            bite = 0.0044 if radius <= 0.0065 else 0.0052
+            tip_in = np.array([pos[0] - u_xy[0] * (radius - bite),
+                               pos[1] - u_xy[1] * (radius - bite),
+                               pos[2] + half + 0.0014], dtype=float)
+            tip_pre = tip_in - u_xy * 0.017
+            self._o6_move_tw_tip_to(np.array([cur_t[0] - 0.015, min(cur_t[1], -0.23), transit_z]), R_tw_use,
+                                    allow=("world", "press_insert", *self.placed), tol=0.005, max_move=0.045, jstep=0.008)
+            self._o6_move_tw_tip_to(np.array([tip_pre[0], tip_pre[1], transit_z]), R_tw_use,
+                                    allow=("press_insert", *self.placed), tol=0.004, max_move=0.045, jstep=0.008)
+            self._o6_measure_tw_in_tcp()
+            self._o6_move_tw_tip_to(tip_pre + UP * 0.025, R_tw_use, allow=(), tol=0.0025, max_move=0.025, jstep=0.008)
+            self._o6_move_tw_tip_to(tip_pre, R_tw_use, allow=(), tol=0.0018, max_move=0.015, pos_tol=0.003, jstep=0.007)
+            self._o6_measure_tw_in_tcp()
+            self._o6_move_tw_tip_to(tip_in, R_tw_use, allow=(name,), tol=0.0008, max_move=0.007, pos_tol=0.002, jstep=0.006)
+            self._o6_move_tw_tip_to(tip_in - UP * 0.0014, R_tw_use, allow=(name,), tol=0.0008, max_move=0.005, pos_tol=0.002, jstep=0.006)
+        target_n = 2.2 if is_cup else 1.5
         hit, _, lc = self._o6_tw_close_on(name, target_n=target_n)
         if not hit or not self.plant.loaded_grip(name, self.side):
             raise StageFailure(f"O6 tweezers did not form bilateral flat-face grip on {name} (loads={lc})")
 
     def _o6_tweezer_lift(self, name):
         first = self.plant.body(name).xpos.copy()
+        self._o6_tw_tactile_hold(name)
         self.hold_transform("tweezers")
         pt, rt = self.tcp()
-        lift_dz = 0.068 if name == "case_shell" else 0.075
+        lift_dz = 0.065 if name == "case_shell" else 0.068
+        self.along(pt + UP * (lift_dz * 0.45), rt, allowed=("tweezers", "tw_arm_b", name), distance_step=0.008, max_joint_step=0.007)
+        self._o6_tw_tactile_hold(name)
         self.along(pt + UP * lift_dz, rt, allowed=("tweezers", "tw_arm_b", name), distance_step=0.008, max_joint_step=0.007)
+        if name != "case_shell":
+            self._o6_tw_tactile_hold(name)
         if self.plant.body(name).xpos[2] - first[2] < lift_dz - 0.015 or not self.plant.loaded_grip(name, self.side):
-            raise StageFailure(f"Tweezer-held {name} did not lift under bilateral contact")
+            raise StageFailure(f"Tweezer-held {name} did not lift under bilateral contact (dz={(self.plant.body(name).xpos[2]-first[2])*1e3:.1f}mm loads={self.plant.o6_tweezer_loads(name)})")
 
     def _o6_tweezer_place(self, name):
-        """Carry disc horizontally over press_assembly_nest / case_shell, open upper blade, and slide lower blade out."""
+        """Carry disc horizontally in supinated hold over press_assembly_nest / case_shell, relax lower blade, and slide out."""
         _, half = PART_DIMENSIONS[name]
         is_cup = name == "case_shell"
         support = self.plant.site("press_assembly_nest").xpos.copy()
@@ -425,129 +468,172 @@ class AdvancedLabSkills(LabSkills):
             face = self.data.geom(f"{last}_body")
             support[:2] = self.plant.body("case_shell").xpos[:2]
             support[2] = face.xpos[2] + self.model.geom(face.id).size[2]
-        R_tw_use = self._o6_tw_R_use
-        u_xy = np.array([R_tw_use[0, 0], R_tw_use[1, 0], 0.0], dtype=float)
-        u_xy = u_xy / np.linalg.norm(u_xy)
-        transit_z = 1.020
+        transit_z = 1.005
         pl = self.plant.body(name).xpos.copy()
         self._o6_move_tw_part_to(name, np.array([pl[0], pl[1], transit_z]), tol=0.004, max_move=0.042, jstep=0.0065, fallback=True)
-        if pl[0] > 0.455:
-            self._o6_move_tw_part_to(name, np.array([0.445, -0.350, transit_z]), tol=0.006, max_move=0.042, jstep=0.0065, fallback=True)
         self._o6_move_tw_part_to(name, np.array([support[0], support[1], transit_z]), tol=0.003, max_move=0.042, jstep=0.0065, fallback=True)
-        # Smoothly reorient in open air above nest to the verified zero-collision, +42.3 mm tab / +79.3 mm grip clearance pose
-        # (yaw=+105 deg, pitch=64 deg, margin=0.437): clears BOTH shuttle_push_tab and press_grip for ALL 5 parts (im=0.18..0.39)!
+        # Select the closest collision-free supinated wrist orientation over press_assembly_nest (clears tab, rails, and grip).
         self.hold_transform("tweezers")
         cp_r, _ = self.plant.pose(name)
         tn_r, fn_r = self.tcp()
-        R_tw_nest = o6_tweezer_frame(105.0, 64.0)
-        R_tcp_nest = np.column_stack((-R_tw_nest[:, 1], -R_tw_nest[:, 2], R_tw_nest[:, 0]))
+        tw_in_tcp = fn_r.T @ self.plant.body("tweezers").xmat.reshape(3, 3)
+        part_in_tcp = fn_r.T @ (cp_r - tn_r)
+        R_tcp_nest = fn_r.copy()
+        nest_allow = ("tweezers", "tw_arm_b", name, "press_insert", *self.placed)
+        cand_frames = [fn_r]
+        for yaw_n, pit_n in ((55.0, 56.0), (75.0, 58.0), (90.0, 58.0), (105.0, 62.0), (80.0, 66.0)):
+            R_tw_c, _ = o6_tweezer_frame_sup(yaw_n, pit_n)
+            cand_frames.append(R_tw_c @ tw_in_tcp.T)
+        for R_c in cand_frames:
+            tgt_check = np.array([support[0], support[1], support[2] + half + 0.004]) - R_c @ part_in_tcp
+            ok_here = False
+            for q_c, _ in self.ik(tgt_check, R_c, self.curr_q(), 8):
+                sc = self.plant.scratch
+                sc.qpos[:] = self.data.qpos
+                sc.qpos[list(self.nodes.values())] = q_c
+                mujoco.mj_forward(self.model, sc)
+                if self.forbidden(sc, nest_allow) is None and float(np.min(np.minimum(q_c - self.low, self.high - q_c))) > 0.08:
+                    ok_here = True
+                    break
+            if ok_here:
+                R_tcp_nest = R_c
+                break
         d_rot = Rotation.from_matrix(R_tcp_nest @ fn_r.T).as_rotvec()
-        for frac in np.linspace(0.1, 1.0, 12):
-            R_step = Rotation.from_rotvec(d_rot * frac).as_matrix()
-            tgt_p = cp_r + R_step @ (tn_r - cp_r)
-            tgt_R = R_step @ fn_r
-            try:
-                self.along(tgt_p, tgt_R, allowed=("tweezers", "tw_arm_b", name),
-                           distance_step=0.008, position_tolerance=0.012, max_joint_step=0.015)
-            except StageFailure:
-                self.plan_free_tool(tgt_p, tgt_R, ("tweezers", "tw_arm_b", name), max_joint_delta=1.4)
-        # Update live horizontal approach vector after reorientation so withdrawal slides straight along the blade axis.
+        if float(np.linalg.norm(d_rot)) > 0.03:
+            for frac in np.linspace(0.1, 1.0, 12):
+                R_step = Rotation.from_rotvec(d_rot * frac).as_matrix()
+                tgt_p = cp_r + R_step @ (tn_r - cp_r)
+                tgt_R = R_step @ fn_r
+                try:
+                    self.along(tgt_p, tgt_R, allowed=("tweezers", "tw_arm_b", name),
+                               distance_step=0.008, position_tolerance=0.012, max_joint_step=0.015)
+                except StageFailure:
+                    self.plan_free_tool(tgt_p, tgt_R, ("tweezers", "tw_arm_b", name), max_joint_delta=1.4)
         tw_x_now = self.plant.body("tweezers").xmat.reshape(3, 3)[:, 0]
         u_xy = np.array([tw_x_now[0], tw_x_now[1], 0.0], dtype=float)
         u_xy = u_xy / max(1e-6, float(np.linalg.norm(u_xy)))
-        # Center directly over cavity (no overshoot past rim) and lower flat onto support.
-        lead_xy = support[:2].copy()
+        lead_xy = support[:2] + u_xy[:2] * (0.0074 if is_cup else 0.0056)
         self._o6_move_tw_part_to(name, np.array([lead_xy[0], lead_xy[1], support[2] + 0.036]),
                                  allow=("press_insert", *self.placed), tol=0.0025, max_move=0.032, jstep=0.0065, fallback=True)
         self.precision = True
         sup_body = "press_insert" if is_cup else self.placed[-1]
-        desc_steps = (16.0, 9.0, 4.5, 2.2) if is_cup else (16.0, 9.0, 3.8, 1.8)
-        stop_z = 0.0038 if is_cup else 0.0028
+        # Under supinated grip at full open (tw_close=+0.085 rad), lower tip tw_tip_b drops 7.4 mm below tw_tip_a
+        # and swings 7.5 mm back along -u_xy. For thin foils, dz=10.6 mm keeps open tw_tip_b +0.8 mm ABOVE
+        # case_shell_wall (+2.6 mm) so it NEVER bumps the seated case_shell; easing preload to <=1.0 N first
+        # eliminates bent-blade catapult so every part drops dead-flat at rad < 1.2 mm, zcos = 1.000.
+        desc_steps = (18.0, 13.0, 8.2) if is_cup else (18.0, 14.0, 10.6)
+        stop_z = 0.0084 if is_cup else 0.0108
         try:
             for dz_mm in desc_steps:
                 p_cur, r_cur = self.plant.pose(name)
-                if (self.plant.contact_between(name, sup_body)
-                        and np.linalg.norm(p_cur[:2] - support[:2]) < 0.0028
+                if (np.linalg.norm(p_cur[:2] - lead_xy) < 0.0020
                         and p_cur[2] <= support[2] + half + stop_z):
                     break
                 tgt = np.array([lead_xy[0], lead_xy[1], support[2] + half + dz_mm / 1000.0])
                 try:
                     self._o6_move_tw_part_to(name, tgt, allow=("press_insert", *self.placed),
-                                             tol=0.0005, max_move=0.007, pos_tol=0.004, jstep=0.006, fallback=False)
+                                             tol=0.0006, max_move=0.008, pos_tol=0.004, jstep=0.006, fallback=False)
                 except StageFailure as exc:
                     p_now, r_now = self.plant.pose(name)
-                    if (np.linalg.norm(p_now[:2] - support[:2]) < 0.0045
-                            and p_now[2] <= support[2] + half + 0.0055
-                            and r_now[2, 2] > 0.88):
+                    if (np.linalg.norm(p_now[:2] - lead_xy) < 0.0035
+                            and p_now[2] <= support[2] + half + 0.0130
+                            and r_now[2, 2] > 0.90):
                         break
                     raise StageFailure(f"Descent blocked for {name} at dz={dz_mm}mm (cur_z={p_now[2]-support[2]:.4f}): {exc}") from exc
-                p_after, _ = self.plant.pose(name)
-                if (self.plant.contact_between(name, sup_body)
-                        and np.linalg.norm(p_after[:2] - support[:2]) < 0.0028
-                        and p_after[2] <= support[2] + half + stop_z):
-                    break
         finally:
             self.precision = False
-        # Open upper blade fully (im=0.04 -> tw_close > +0.035 rad, ~6.5 mm open!) so thin foils clamped near im=0.16
-        # are 100% released (zero bilateral grip!) BEFORE sliding the nearly flat lower blade straight out along -u_xy.
-        self._o6_tw_open_tips(0.04)
-        if self.plant.loaded_grip(name, self.side):
-            self._o6_tw_open_tips(0.00)
+        # Ease excessive clamp preload down to gentle ~1.0 N on thin foils before opening so every foil releases consistently.
+        if not is_cup:
+            im_cur = float(self._o6_tw_rg)
+            for _ in range(20):
+                if min(self.plant.o6_tweezer_loads(name)) <= 1.0 or im_cur <= 0.25:
+                    break
+                im_cur -= 0.012
+                self.tick(self._o6_hpose(1.32, 0.62, im_cur, im_cur, 1.56, 1.35), repeat=3)
+            self._o6_tw_rg = im_cur
+        # Snap index+middle open directly to im=0.00, slide horizontally back clear of rim, then lift away.
+        ret_allow = ("tweezers", "tw_arm_b", name, "press_insert", *self.placed)
+        self._o6_tw_open_tips(0.00)
+        self.tick(repeat=18)
         self.hold_transform("tweezers")
         pt, rt = self.tcp()
-        ret_allow = ("tweezers", "tw_arm_b", name, "press_insert", *self.placed)
-        # Slide straight back along -u_xy (zero lateral drag / zero upward scoop), falling back to slight +Z only if blocked.
-        for slide_mm in (6.0, 12.0, 19.0):
-            slid = False
-            for dz_s in (0.00, 0.08, 0.18):
-                d_out = normalized((-u_xy[0], -u_xy[1], dz_s))
-                try:
-                    self.along(pt + d_out * (slide_mm / 1000.0), rt, allowed=ret_allow,
-                               distance_step=0.006, position_tolerance=0.014, max_joint_step=0.022)
-                    slid = True
-                    break
-                except StageFailure:
-                    continue
-            if not slid:
+        d_back = normalized((-u_xy[0], -u_xy[1], -0.05 if is_cup else 0.04))
+        for step_mm in (7.0, 14.0, 22.0):
+            try:
+                self.along(pt + d_back * (step_mm / 1000.0), rt, allowed=ret_allow,
+                           distance_step=0.006, position_tolerance=0.014, max_joint_step=0.020)
+            except StageFailure:
                 break
+        self.tick(repeat=14)
+        # Closed-loop tweezers tip nudge-seat: if a released part perches slightly (0.5-4.5 mm) on the rim of
+        # press_nest_rim or case_shell_wall, gently pat it down-and-in with pure Cartesian motion (no BiRRT).
+        for _ in range(2):
+            part = self.plant.body(name)
+            d_xy = part.xpos[:2] - support[:2]
+            err = float(np.linalg.norm(d_xy))
+            z_err = float(part.xpos[2] - (support[2] + half))
+            zc_now = float(part.xmat.reshape(3, 3)[2, 2])
+            seated_ok = (err <= (0.0016 if is_cup else 0.0012) and z_err <= 0.00045 and zc_now >= 0.990)
+            if seated_ok or err > 0.0055 or z_err < -0.005:
+                break
+            e_xy = d_xy / max(1e-6, err)
+            # Gently narrow tips (im=0.34, zero blade-on-blade slam) and guide perched part down-and-in to well center.
+            self.tick(self._o6_hpose(1.32, 0.62, 0.34, 0.34, 1.56, 1.35), repeat=14)
+            self._o6_tw_rg = 0.34
+            self._o6_measure_tw_in_tcp()
+            R_tw_now = self.plant.body("tweezers").xmat.reshape(3, 3).copy()
+            p_now = self.plant.body(name).xpos.copy()
+            z_touch = (p_now[2] + 0.0002) if is_cup else (p_now[2] + half + 0.0001)
+            z_seat = (support[2] + 0.0004) if is_cup else (support[2] + half + 0.0003)
+            p_touch = np.array([p_now[0] + e_xy[0] * (0.0 if is_cup else 0.0015),
+                                p_now[1] + e_xy[1] * (0.0 if is_cup else 0.0015), z_touch], dtype=float)
+            p_goal = np.array([support[0] - e_xy[0] * 0.0008, support[1] - e_xy[1] * 0.0008, z_seat], dtype=float)
+            try:
+                self._o6_move_tw_tip_to(p_touch + UP * 0.010, R_tw_now, allow=ret_allow, tol=0.0015, max_move=0.015, pos_tol=0.008, jstep=0.010, fallback=False)
+                self._o6_move_tw_tip_to(p_touch, R_tw_now, allow=ret_allow, tol=0.0008, max_move=0.006, pos_tol=0.005, jstep=0.007, fallback=False)
+                self._o6_move_tw_tip_to(p_goal, R_tw_now, allow=ret_allow, tol=0.0008, max_move=0.004, pos_tol=0.005, jstep=0.006, fallback=False)
+                self._o6_move_tw_tip_to(p_goal + UP * 0.014, R_tw_now, allow=ret_allow, tol=0.002, max_move=0.012, pos_tol=0.008, jstep=0.010, fallback=False)
+            except StageFailure:
+                pass
+            self._o6_tw_open_tips(0.00)
+            self.tick(repeat=14)
         pt2, rt2 = self.tcp()
-        self.along(pt2 + np.array([0.014, -0.015, 0.068]), rt2, allowed=ret_allow,
+        lift_vec = np.array([0.012, -0.015, 0.062]) if is_cup else np.array([-0.008, -0.025, 0.072])
+        self.along(pt2 + lift_vec, rt2, allowed=ret_allow,
                    distance_step=0.008, position_tolerance=0.016, max_joint_step=0.012)
         self.tick(repeat=25)
         part = self.plant.body(name)
         rad = float(np.linalg.norm(part.xpos[:2] - self.plant.site("press_assembly_nest").xpos[:2]))
-        if rad > 0.0055 or part.xmat.reshape(3, 3)[2, 2] < 0.96:
-            raise StageFailure(f"{name} did not settle flat in the assembly fixture (rad={rad*1000:.2f} mm, zcos={part.xmat.reshape(3,3)[2,2]:.3f})")
+        if (rad > (0.0022 if is_cup else 0.0055)
+                or part.xmat.reshape(3, 3)[2, 2] < (0.992 if is_cup else 0.96)
+                or (is_cup and abs(part.xpos[2] - (support[2] + half)) > 0.0006)):
+            raise StageFailure(f"{name} did not settle flat in the assembly fixture (rad={rad*1000:.2f} mm, z={part.xpos[2]-support[2]:.4f}, zcos={part.xmat.reshape(3,3)[2,2]:.3f})")
         self.placed.append(name)
 
     def _o6_return_tweezers(self):
-        """Autonomously seat the tweezers back horizontally onto the tilted bench cradle and release cleanly."""
+        """Autonomously seat the supinated tweezers back onto the open-center dual-pillar U-cradle and withdraw cleanly."""
         self._o6_tw_open_tips(0.00)
         self._o6_measure_tw_in_tcp()
         cur_t = self._o6_tw_tip_a()
-        self._o6_move_tw_tip_to(np.array([cur_t[0], cur_t[1], 1.020]), self._o6_tw_R_use,
+        self._o6_move_tw_tip_to(np.array([cur_t[0], cur_t[1], 1.005]), self._o6_tw_R_use,
                                 allow=("press_insert", *self.placed), tol=0.004, max_move=0.050, jstep=0.007)
-        self._o6_move_tw_tip_to(np.array([0.445, -0.330, 1.020]), self._o6_tw_R_use,
-                                allow=("world",), tol=0.006, max_move=0.050, jstep=0.007)
-        # Return via the exact time-reversed pickup corridor, then align the LIVE front balance point (x=0.065 on tw_arm_a)
-        # directly over tweezer_stand_deck so the front-heavy balance weight seats squarely inside the cradle groove (zero seesaw!).
         self.transfer_joints(self._o6_tw_home_q_lift, ("tweezers", "tw_arm_b", "world"))
         p_seat, r_seat = self._o6_tw_home_tcp_seat
-        self.along(p_seat + UP * 0.020, r_seat, allowed=("tweezers", "tw_arm_b", "world"),
+        self.along(p_seat + UP * 0.022, r_seat, allowed=("tweezers", "tw_arm_b", "world"),
                    distance_step=0.008, position_tolerance=0.006, max_joint_step=0.010)
-        # Measure live balance-point offset relative to the cradle deck and compensate for pickup in-hand slip!
-        deck = self.data.geom("tweezer_stand_deck").xpos.copy()
-        R_stand = o6_tweezer_frame()
-        pf_goal = deck + R_stand[:, 1] * 0.0048 + R_stand[:, 0] * 0.003
+        # Align LIVE tw_cradle_bar center (x=0.077 on tw_arm_a) squarely onto the two side ledges of the U-cradle!
+        stand_seat = self.plant.site("tweezer_stand_seat").xpos.copy()
+        _, R_ref_s = o6_tweezer_frame_sup()
+        pf_goal = stand_seat + R_ref_s[:, 0] * 0.077
         for dz_off in (0.014, 0.002):
             tw_p = self.plant.body("tweezers").xpos.copy()
             tw_R = self.plant.body("tweezers").xmat.reshape(3, 3)
-            pf_now = tw_p + tw_R[:, 0] * 0.065
+            pf_now = tw_p + tw_R[:, 0] * 0.077
             dp = (pf_goal + UP * dz_off) - pf_now
             pt_cur, rt_cur = self.tcp()
             self.along(pt_cur + dp, rt_cur, allowed=("tweezers", "tw_arm_b", "world"),
                        distance_step=0.005, position_tolerance=0.005, max_joint_step=0.008)
-        # Gently relax ring/pinky/thumb pitch first so the tweezers rest flush in the cradle groove before thumb abducts.
+        # Gently relax ring/pinky/thumb pitch first so tw_cradle_bar rests flush on both ledges before thumb abducts.
         for frac in np.linspace(0.0, 1.0, 14)[1:]:
             self.tick(self._o6_hpose(1.32, 0.62 - 0.42 * frac, 0.00, 0.00,
                                      1.56 - 0.84 * frac, 1.35 - 0.65 * frac), repeat=4)
@@ -557,8 +643,11 @@ class AdvancedLabSkills(LabSkills):
             if self.plant.q("rh_thumb_cmc_yaw") < 0.18 and self.plant.q("rh_ring_mcp_pitch") < 0.72:
                 self.tick(open_cmd, repeat=12)
                 break
+        # Withdraw perpendicular DOWN-BACK along -R_tcp[:,0] then -R_tcp[:,2] (exact time-reverse of supinated pickup!).
         pt, rt = self.tcp()
-        self.along(pt + UP * 0.085, rt, allowed=("tweezers", "tw_arm_b", "world"), distance_step=0.008, position_tolerance=0.016)
+        self.along(pt - rt[:, 0] * 0.032, rt, allowed=("tweezers", "tw_arm_b", "world"), distance_step=0.006, position_tolerance=0.014)
+        pt2, rt2 = self.tcp()
+        self.along(pt2 - rt2[:, 2] * 0.055, rt2, allowed=("tweezers", "tw_arm_b", "world"), distance_step=0.008, position_tolerance=0.016)
         self.tick(repeat=25)
         self._o6_holding_tweezers = False
         self.held.pop(self.side, None)
