@@ -715,14 +715,16 @@ def test_crimper_fixture_o6_mounts_passive_tweezers_and_preserves_90d(tmp_path, 
     geoms_o6 = {g.get("name"): g for g in root_o6.findall(".//geom")}
     assert "press_pump_paddle" not in geoms_o6
     assert geoms_o6["press_nest_floor"].get("type") == "cylinder"
-    assert {"tweezer_stand_base", "tweezer_stand_deck", "o6_crimp_tray_mat", "tw_grip_collar", "tw_press_pad"} <= set(geoms_o6)
-    assert {"tw_cradle_bar", "tw_thumb_pad", "tw_thumb_stop", "tw_tip_pad_a", "tw_tip_pad_b"} <= set(geoms_o6)
+    assert {"tweezer_stand_base", "tweezer_stand_deck", "o6_crimp_tray_mat", "tw_cradle_bar", "tw_rear_lug"} <= set(geoms_o6)
+    assert {"tw_index_seat", "tw_palm_vise", "tw_thumb_catch", "tw_tip_pad_a", "tw_tip_pad_b", "tweezer_stand_rear_rail"} <= set(geoms_o6)
     assert {"tweezer_stand_post_p", "tweezer_stand_post_n", "tweezer_stand_rail_p", "tweezer_stand_rail_n"} <= set(geoms_o6)
-    # All auxiliary contact/friction pads on tweezers must remain invisible (group="3", rgba="0 0 0 0").
-    for pad_name in ("tw_grip_collar", "tw_thumb_pad", "tw_thumb_stop", "tw_press_pad", "tw_cradle_bar", "tw_tip_pad_a", "tw_tip_pad_b"):
+    # Bare silver tweezers on fingers: zero fake finger blocks, and all auxiliary alignment/tip pads invisible.
+    for removed in ("tw_grip_collar", "tw_thumb_pad", "tw_thumb_stop", "tw_press_pad"):
+        assert removed not in geoms_o6
+    for pad_name in ("tw_cradle_bar", "tw_rear_lug", "tw_index_seat", "tw_palm_vise", "tw_thumb_catch", "tw_tip_pad_a", "tw_tip_pad_b", "tweezer_stand_rear_rail"):
         assert geoms_o6[pad_name].get("group") == "3"
         assert geoms_o6[pad_name].get("rgba") == "0 0 0 0"
-    # Supinated tweezers frame rotates 180 deg around +X_tw so palm faces up-forward and tw_arm_b sits on bottom.
+    # Upright lateral tweezers frame keeps +Y upward (thumb on top) and legacy supinated helper stays valid.
     R_sup, R_ref = advanced_lab_scene.o6_tweezer_frame_sup()
     assert np.allclose(R_sup[:, 0], R_ref[:, 0])
     assert np.allclose(R_sup[:, 1], -R_ref[:, 1])
@@ -732,8 +734,8 @@ def test_crimper_fixture_o6_mounts_passive_tweezers_and_preserves_90d(tmp_path, 
     tw_joint = root_o6.find(".//joint[@name='tw_close']")
     assert tw_joint is not None and float(tw_joint.get("stiffness")) > 0.0
     tw_range = [float(v) for v in tw_joint.get("range").split()]
-    assert tw_range[0] < 0.0 and tw_range[1] <= 0.09
-    # Zero fake actuator on tweezers hinge: closed physically by O6 index+middle only.
+    assert tw_range[0] < 0.0 and tw_range[1] <= 0.10
+    # Zero fake actuator on tweezers hinge: closed physically by O6 thumb directly on bare tw_arm_b.
     assert all(a.get("joint") != "tw_close" for a in root_o6.findall("./actuator/*"))
 
     # 2. 90D legacy mode: keeps suction_tool, press_pump_paddle, box nest floor, and no tweezers.

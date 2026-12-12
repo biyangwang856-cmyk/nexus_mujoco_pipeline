@@ -245,11 +245,11 @@ O6_CRIMP_PEDESTALS = {
     "zinc_sheet": (.445, -.365),
     "spring_washer": (.420, -.345),
 }
-O6_CRIMP_PEDESTAL_HEIGHT = .045
+O6_CRIMP_PEDESTAL_HEIGHT = .060
 O6_TWEEZER_STAND = (.575, -.470)
-O6_TWEEZER_YAW_DEG = 70.0
-O6_TWEEZER_PITCH_DEG = 30.0
-O6_TWEEZER_ALPHA_DEG = 34.0
+O6_TWEEZER_YAW_DEG = 82.0
+O6_TWEEZER_PITCH_DEG = 24.0
+O6_TWEEZER_ALPHA_DEG = 14.0
 
 
 def o6_tweezer_frame(yaw_deg=O6_TWEEZER_YAW_DEG, pitch_deg=O6_TWEEZER_PITCH_DEG):
@@ -264,16 +264,16 @@ def o6_tweezer_frame(yaw_deg=O6_TWEEZER_YAW_DEG, pitch_deg=O6_TWEEZER_PITCH_DEG)
 
 
 def o6_tweezer_in_tcp(alpha_deg=O6_TWEEZER_ALPHA_DEG):
-    """Tweezers frame expressed in right O6 tcp_r frame for inner thumb-vs-(index+middle) pinch."""
+    """Natural human lateral tweezers frame in right O6 tcp_r: thumb on top (+Y), index underneath (-Y), tips forward."""
     a = np.deg2rad(alpha_deg)
-    xv = np.array([np.sin(a), 0.0, np.cos(a)])
-    yv = np.array([-np.cos(a), 0.0, np.sin(a)])
+    xv = np.array([np.cos(a), 0.0, np.sin(a)])
+    yv = np.array([0.0, 1.0, 0.0])
     zv = np.cross(xv, yv)
     return np.column_stack((xv, yv, zv))
 
 
 def o6_tweezer_frame_sup(yaw_deg=O6_TWEEZER_YAW_DEG, pitch_deg=O6_TWEEZER_PITCH_DEG):
-    """Supinated ('反手') tweezers frame: +X toward tips, +Y down-back (tw_arm_b on bottom pinched up by index+middle), +Z left."""
+    """Legacy supinated helper retained for backward compatibility; upright pinch uses o6_tweezer_frame directly."""
     R_ref = o6_tweezer_frame(yaw_deg, pitch_deg)
     R_tw = np.column_stack((R_ref[:, 0], -R_ref[:, 1], -R_ref[:, 2]))
     return R_tw, R_ref
@@ -310,78 +310,84 @@ def o6_tweezers_fixture(root, sources):
                 g.set("solimp", ".97 .999 .00005")
     tw = world.find("body[@name='tweezers']")
     tw.find("freejoint").set("name", "tweezers_free")
-    # Authentic narrow opening for horizontal top-and-bottom flat-face edge pinching (~8.1 mm open clears 3.2 mm
-    # case_shell and 0.30 mm foils; 0.0 mm closed clamps flat faces vertically without radial buckling).
+    # Authentic upright narrow opening for thumb-on-top / index-underneath flat-face pinching:
+    # tw_arm_a (fixed) sits on BOTTOM supported by bare index fingertip; tw_arm_b (hinged) sits on TOP
+    # pressed directly downward by bare thumb distal pad (zero fake pads on fingers -> 0 mm visual air gap!).
     arm_b = tw.find("body[@name='tw_arm_b']")
     j_close = arm_b.find("joint[@name='tw_close']")
-    j_close.set("range", "-0.033 0.085")
+    j_close.set("range", "-0.033 0.078")
     j_close.set("stiffness", "0.28")
-    j_close.set("springref", "0.088")
-    j_close.set("damping", "0.012")
+    j_close.set("springref", "0.082")
+    j_close.set("damping", "0.018")
     j_close.set("armature", "0.001")
     j_close.set("solreflimit", ".0015 1")
-    # All contact/friction pads are invisible (group="3", rgba="0 0 0 0") -> visually 100% pure sleek bare silver tweezers!
-    # 1) Rear inner grip collar on top blade tw_arm_a: clamped rigidly inside palm-thumb web.
-    # 1) Invisible grip collar on upper blade tw_arm_a: clamped by thumb + palm (0% visual impact, rock-solid hold).
-    box(tw, "tw_grip_collar", (.016, -.0045, -.002), (.017, .0102, .012), "0 0 0 0",
-        group="3", mass=".003", priority="2", condim="6", friction="3.50 .120 .008",
-        solref=".004 1", solimp=".97 .999 .00005")
-    # Invisible ring+pinky vise wing on tw_arm_a (Y_tcp in [-23, +5] mm, Z_tcp in [-42, -19] mm):
-    # clamped rock-solid by ring+pinky against palm -> ZERO drift over all 5 parts, 100% decoupled from tw_press_pad!
-    box(tw, "tw_thumb_stop", (.038, -.0040, .024), (.014, .0090, .014), "0 0 0 0",
-        group="3", mass=".0008", priority="2", condim="6", friction="3.50 .120 .008",
-        solref=".004 1", solimp=".97 .999 .00005")
-    # 2) Mid thumb-opposition pad on tw_arm_a directly above tw_press_pad (shifted -z_tw = +Y_tcp toward thumb/index, clear of ring).
-    box(tw, "tw_thumb_pad", (.044, -.0055, -.003), (.012, .0038, .006), "0 0 0 0",
-        group="3", mass=".001", priority="2", condim="6", friction="2.20 .060 .004",
-        solref=".004 1", solimp=".97 .999 .00005")
-    # 3) Invisible crossbar on tw_arm_a resting flat across the dual-pillar open-center U-cradle rails.
-    # Uses dedicated bit-1 mask (contype="2" conaffinity="2") so it supports tweezers physically on the U-cradle rails
-    # (contype="3" conaffinity="3") without phantom jamming against coin-cell walls!
-    box(tw, "tw_cradle_bar", (.073, -.0025, .000), (.0110, .0014, .011), "0 0 0 0",
+    # All auxiliary alignment/tip pads are invisible (group="3", rgba="0 0 0 0") -> 100% pure bare silver tweezers!
+    # Dedicated bit-1 mask (contype="2" conaffinity="2") front crossbar & rear lug rest cleanly on the U-cradle rails
+    # without colliding with the O6 hand or coin-cell walls!
+    box(tw, "tw_cradle_bar", (.073, -.0025, .000), (.0100, .0014, .011), "0 0 0 0",
         group="3", contype="2", conaffinity="2", mass=".001", priority="2", condim="6", friction="1.6 .02 .001",
         solref=".004 1", solimp=".97 .999 .00005")
-    # Internal balance mass squarely inside the front cradle support polygon so tweezers rest dead-flat at 26 deg.
-    box(tw, "tw_bal", (.080, -.0020, 0.), (.004, .0006, .0016), "0 0 0 0",
-        group="3", contype="0", conaffinity="0", mass=".038")
-    # 4) Invisible press pad on lower blade tw_arm_b (x in [52.0, 62.5] mm -> +6.5 mm clear of rh_thumb_distal
-    # even when wide open; z in [-14.5, +1.5] mm -> full rh_index_distal coverage & clear of middle (z>=+1.8)).
-    box(arm_b, "tw_press_pad", (.05725, .0045, -.0065), (.00525, .0022, .0080), "0 0 0 0",
-        group="3", mass=".001", priority="2", condim="6", friction="1.65 .025 .001",
+    box(tw, "tw_rear_lug", (.001, -.0025, .000), (.0040, .0014, .008), "0 0 0 0",
+        group="3", contype="2", conaffinity="2", mass=".0005", priority="2", condim="6", friction="1.6 .02 .001",
         solref=".004 1", solimp=".97 .999 .00005")
-    # 5) Horizontal angled-tip flat wafer pads matched to 30 deg supinated shaft pitch -> proud of slanted tw_blade_a
-    # convex hull so 100% of clamping force goes through dead-parallel flat pads (zero 30-deg wedge pop-out!).
+    # Flush anti-roll seating strip strictly inside tw_blade_a vertical thickness (y in [-2.4, -0.8] mm -> 0.0 mm visual gap!)
+    # widens contact footprint on rounded index finger so bare tweezers never rolls axially while thumb presses bare tw_arm_b.
+    box(tw, "tw_index_seat", (.042, -.0016, .000), (.018, .0008, .0060), "0 0 0 0",
+        group="3", mass=".0004", priority="2", condim="6", friction="2.80 .080 .005",
+        solref=".004 1", solimp=".97 .999 .00005")
+    # Invisible palm-to-(ring+pinky) stabilizer fin strictly inside the curled lower-finger fist cavity
+    # (Y_tw in [-60, -38] mm -> >35 mm clear of bare thumb & bare index): prevents forward slip when thumb opens!
+    box(tw, "tw_palm_vise", (.0170, -.0490, -.0130), (.0072, .0100, .0090), "0 0 0 0",
+        group="3", mass=".0008", priority="2", condim="6", friction="3.50 .120 .008",
+        solref=".004 1", solimp=".97 .999 .00005")
+    # Flush lateral thumb catch strictly inside tw_blade_b vertical thickness (y in [+0.9, +2.1] mm -> 0.0 mm visual gap!)
+    # guarantees bare thumb pad (Z_tw in [-53, +1] mm) NEVER slips sideways past the 4.4 mm narrow upper blade!
+    box(arm_b, "tw_thumb_catch", (.044, .0015, -.0060), (.014, .0006, .0080), "0 0 0 0",
+        group="3", mass=".0003", priority="2", condim="6", friction="2.20 .060 .004",
+        solref=".004 1", solimp=".97 .999 .00005")
+    # Internal balance mass squarely over the index-finger support (x=32 mm) so bare tweezers stays level in hand.
+    box(tw, "tw_bal", (.032, -.0015, 0.), (.004, .0006, .0016), "0 0 0 0",
+        group="3", contype="0", conaffinity="0", mass=".010")
+    # Compact horizontal angled-tip flat wafer pads (2.8 mm length, directly opposed at tip):
+    # lower pad uses 0.80 friction (still >8 N pinch hold under 10 N thumb force, but 2x lower than the 1.65 stack/nest
+    # friction so pure horizontal slide-out after thumb release leaves every disc dead-centered with ~0 mm drag!).
     pit_rad = np.deg2rad(O6_TWEEZER_PITCH_DEG)
-    box(tw, "tw_tip_pad_a", (.0880, -.0002, 0.), (.0024, .00025, .0020), "0 0 0 0",
-        euler=f"0 0 {-pit_rad:.3f}", group="3", mass=".0001", priority="3", condim="6", friction="1.85 .040 .002",
+    box(tw, "tw_tip_pad_a", (.0890, -.0006, 0.), (.0014, .00025, .0020), "0 0 0 0",
+        euler=f"0 0 {pit_rad:.3f}", group="3", mass=".0001", priority="3", condim="6", friction="0.65 .008 .001",
         solref=".003 1", solimp=".97 .999 .00005")
-    box(arm_b, "tw_tip_pad_b", (.0868, .0022, 0.), (.0024, .00025, .0020), "0 0 0 0",
-        euler=f"0 0 {-(pit_rad - 0.03):.3f}", group="3", mass=".0001", priority="3", condim="6", friction="1.85 .040 .002",
+    box(arm_b, "tw_tip_pad_b", (.0888, .0006, 0.), (.0014, .00025, .0020), "0 0 0 0",
+        euler=f"0 0 {pit_rad - 0.015:.3f}", group="3", mass=".0001", priority="3", condim="6", friction="1.65 .030 .002",
         solref=".003 1", solimp=".97 .999 .00005")
-    site(tw, "tw_grip_site", (.016, -.0040, .000))
-    # Open-center dual-pillar U-cradle aligned with low 26 deg supinated working tweezers orientation:
-    # zero crossbar underneath tw_arm_b so supinated O6 fingers glide cleanly underneath and tw_arm_b hangs wide open (~10.5 mm).
-    R_tw_s, R_ref_s = o6_tweezer_frame_sup()
-    q_stand = vec(np.roll(Rotation.from_matrix(R_ref_s).as_quat(), 1))
+    site(tw, "tw_grip_site", (.044, .0000, .000))
+    # Open-center dual-pillar U-cradle aligned with upright working tweezers orientation:
+    # front twin rails (x=73 mm) + tiny rear-end support rail (x=1 mm, bit-1 only so hand never collides) keep
+    # the entire center span x in [6, 62] mm 100% open for index/middle/ring/pinky to slide right underneath!
+    R_tw_u = o6_tweezer_frame()
+    q_stand = vec(np.roll(Rotation.from_matrix(R_tw_u).as_quat(), 1))
     sx, sy = O6_TWEEZER_STAND
-    stand_origin = np.array([sx, sy, FLOOR + .118])
+    stand_origin = np.array([sx, sy, FLOOR + .126])
     stand_rgba = ".26 .32 .36 1"
-    p_front = stand_origin + R_ref_s[:, 0] * .073
+    p_front = stand_origin + R_tw_u[:, 0] * .073
+    p_rear = stand_origin + R_tw_u[:, 0] * .001
     box(world, "tweezer_stand_base", (p_front[0], p_front[1], FLOOR + .004), (.018, .018, .004), stand_rgba)
     box(world, "tweezer_stand_deck", (p_front[0], p_front[1], FLOOR + .010), (.012, .012, .002), stand_rgba, friction="1.5 .02 .001")
     for side in (-1, 1):
-        ledge = p_front - R_ref_s[:, 1] * .0025 + R_ref_s[:, 2] * (side * .0095)
+        ledge = p_front - R_tw_u[:, 1] * .0058 + R_tw_u[:, 2] * (side * .0095)
         col_top = ledge[2] - .0025
         col_h = max(0.004, col_top - (FLOOR + .012))
-        col_xy = ledge[:2] + R_ref_s[:2, 0] * .006
+        col_xy = ledge[:2] + R_tw_u[:2, 0] * .006
         box(world, f"tweezer_stand_post_{'p' if side > 0 else 'n'}",
             (col_xy[0], col_xy[1], FLOOR + .012 + col_h / 2), (.0028, .0028, col_h / 2), stand_rgba)
         box(world, f"tweezer_stand_rail_{'p' if side > 0 else 'n'}", tuple(ledge),
-            (.0095, .0035, .0026), stand_rgba, quat=q_stand, contype="2", conaffinity="2", friction="1.6 .02 .001")
-    lip = stand_origin + R_ref_s[:, 0] * .0965 + R_ref_s[:, 1] * .0020
+            (.0095, .0022, .0026), stand_rgba, quat=q_stand, contype="2", conaffinity="2", friction="1.6 .02 .001")
+    # Invisible bit-1 rear seat at x=1 mm (supports tw_rear_lug on cradle without blocking O6 palm/fingers!)
+    rear_ledge = p_rear - R_tw_u[:, 1] * .0058
+    box(world, "tweezer_stand_rear_rail", tuple(rear_ledge),
+        (.0055, .0022, .0095), "0 0 0 0", group="3", quat=q_stand, contype="2", conaffinity="2", friction="1.6 .02 .001")
+    lip = stand_origin + R_tw_u[:, 0] * .0965 - R_tw_u[:, 1] * .0015
     box(world, "tweezer_stand_lip", tuple(lip), (.0014, .0024, .0110), stand_rgba, quat=q_stand)
     site(world, "tweezer_stand_seat", tuple(stand_origin))
-    place(tw, (stand_origin[0], stand_origin[1]), stand_origin[2] + .0004, Rotation.from_matrix(R_tw_s))
+    place(tw, (stand_origin[0], stand_origin[1]), stand_origin[2] + .0004, Rotation.from_matrix(R_tw_u))
     return hashlib.sha256(tw_path.read_bytes()).hexdigest()
 
 
