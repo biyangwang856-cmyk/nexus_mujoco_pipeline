@@ -716,10 +716,10 @@ def test_crimper_fixture_o6_mounts_passive_tweezers_and_preserves_90d(tmp_path, 
     assert "press_pump_paddle" not in geoms_o6
     assert geoms_o6["press_nest_floor"].get("type") == "cylinder"
     assert {"tweezer_stand_base", "tweezer_stand_deck", "o6_crimp_tray_mat", "tw_grip_collar", "tw_press_pad"} <= set(geoms_o6)
-    assert {"tw_cradle_bar", "tw_tip_pad_a", "tw_tip_pad_b"} <= set(geoms_o6)
+    assert {"tw_cradle_bar", "tw_thumb_pad", "tw_thumb_stop", "tw_tip_pad_a", "tw_tip_pad_b"} <= set(geoms_o6)
     assert {"tweezer_stand_post_p", "tweezer_stand_post_n", "tweezer_stand_rail_p", "tweezer_stand_rail_n"} <= set(geoms_o6)
     # All auxiliary contact/friction pads on tweezers must remain invisible (group="3", rgba="0 0 0 0").
-    for pad_name in ("tw_grip_collar", "tw_press_pad", "tw_cradle_bar", "tw_tip_pad_a", "tw_tip_pad_b"):
+    for pad_name in ("tw_grip_collar", "tw_thumb_pad", "tw_thumb_stop", "tw_press_pad", "tw_cradle_bar", "tw_tip_pad_a", "tw_tip_pad_b"):
         assert geoms_o6[pad_name].get("group") == "3"
         assert geoms_o6[pad_name].get("rgba") == "0 0 0 0"
     # Supinated tweezers frame rotates 180 deg around +X_tw so palm faces up-forward and tw_arm_b sits on bottom.
@@ -728,6 +728,7 @@ def test_crimper_fixture_o6_mounts_passive_tweezers_and_preserves_90d(tmp_path, 
     assert np.allclose(R_sup[:, 1], -R_ref[:, 1])
     assert np.allclose(R_sup[:, 2], -R_ref[:, 2])
     assert np.isclose(np.linalg.det(R_sup), 1.0)
+    assert np.isclose(np.linalg.det(advanced_lab_scene.o6_tweezer_in_tcp()), 1.0)
     tw_joint = root_o6.find(".//joint[@name='tw_close']")
     assert tw_joint is not None and float(tw_joint.get("stiffness")) > 0.0
     tw_range = [float(v) for v in tw_joint.get("range").split()]
