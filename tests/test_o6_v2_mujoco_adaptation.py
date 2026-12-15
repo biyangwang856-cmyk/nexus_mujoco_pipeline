@@ -724,8 +724,10 @@ def test_crimper_fixture_o6_mounts_passive_tweezers_and_preserves_90d(tmp_path, 
     for pad_name in ("tw_cradle_bar", "tw_rear_lug", "tw_index_seat", "tw_palm_vise", "tw_thumb_catch", "tw_tip_pad_a", "tw_tip_pad_b", "tweezer_stand_rear_rail"):
         assert geoms_o6[pad_name].get("group") == "3"
         assert geoms_o6[pad_name].get("rgba") == "0 0 0 0"
-    # Upright lateral tweezers frame keeps +Y upward (thumb on top) and legacy supinated helper stays valid.
+    # Horizontal lateral tweezers frame keeps shaft parallel to thin sheets (pitch=0, +Y upward) and legacy helper stays valid.
+    assert advanced_lab_scene.O6_TWEEZER_PITCH_DEG == 0.0
     R_sup, R_ref = advanced_lab_scene.o6_tweezer_frame_sup()
+    assert abs(float(R_ref[2, 0])) < 1e-9
     assert np.allclose(R_sup[:, 0], R_ref[:, 0])
     assert np.allclose(R_sup[:, 1], -R_ref[:, 1])
     assert np.allclose(R_sup[:, 2], -R_ref[:, 2])

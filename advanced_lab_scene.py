@@ -245,10 +245,10 @@ O6_CRIMP_PEDESTALS = {
     "zinc_sheet": (.445, -.365),
     "spring_washer": (.420, -.345),
 }
-O6_CRIMP_PEDESTAL_HEIGHT = .060
+O6_CRIMP_PEDESTAL_HEIGHT = .094
 O6_TWEEZER_STAND = (.575, -.470)
-O6_TWEEZER_YAW_DEG = 82.0
-O6_TWEEZER_PITCH_DEG = 24.0
+O6_TWEEZER_YAW_DEG = 90.0
+O6_TWEEZER_PITCH_DEG = 0.0
 O6_TWEEZER_ALPHA_DEG = 14.0
 
 
@@ -337,7 +337,7 @@ def o6_tweezers_fixture(root, sources):
         solref=".004 1", solimp=".97 .999 .00005")
     # Invisible palm-to-(ring+pinky) stabilizer fin strictly inside the curled lower-finger fist cavity
     # (Y_tw in [-60, -38] mm -> >35 mm clear of bare thumb & bare index): prevents forward slip when thumb opens!
-    box(tw, "tw_palm_vise", (.0170, -.0490, -.0130), (.0072, .0100, .0090), "0 0 0 0",
+    box(tw, "tw_palm_vise", (.0170, -.0490, -.0130), (.0100, .0100, .0095), "0 0 0 0",
         group="3", mass=".0008", priority="2", condim="6", friction="3.50 .120 .008",
         solref=".004 1", solimp=".97 .999 .00005")
     # Flush lateral thumb catch strictly inside tw_blade_b vertical thickness (y in [+0.9, +2.1] mm -> 0.0 mm visual gap!)
@@ -345,9 +345,10 @@ def o6_tweezers_fixture(root, sources):
     box(arm_b, "tw_thumb_catch", (.044, .0015, -.0060), (.014, .0006, .0080), "0 0 0 0",
         group="3", mass=".0003", priority="2", condim="6", friction="2.20 .060 .004",
         solref=".004 1", solimp=".97 .999 .00005")
-    # Internal balance mass squarely over the index-finger support (x=32 mm) so bare tweezers stays level in hand.
-    box(tw, "tw_bal", (.032, -.0015, 0.), (.004, .0006, .0016), "0 0 0 0",
-        group="3", contype="0", conaffinity="0", mass=".010")
+    # Internal rear-handle balance mass (x=14 mm, behind the index fulcrum like a real welded-tail tweezers)
+    # so the tweezers rests naturally into the thumb-index web and NEVER tips nose-down when the thumb opens!
+    box(tw, "tw_bal", (.018, -.0015, 0.), (.005, .0006, .0016), "0 0 0 0",
+        group="3", contype="0", conaffinity="0", mass=".014")
     # Compact horizontal angled-tip flat wafer pads (2.8 mm length, directly opposed at tip):
     # lower pad uses 0.80 friction (still >8 N pinch hold under 10 N thumb force, but 2x lower than the 1.65 stack/nest
     # friction so pure horizontal slide-out after thumb release leaves every disc dead-centered with ~0 mm drag!).
@@ -365,7 +366,7 @@ def o6_tweezers_fixture(root, sources):
     R_tw_u = o6_tweezer_frame()
     q_stand = vec(np.roll(Rotation.from_matrix(R_tw_u).as_quat(), 1))
     sx, sy = O6_TWEEZER_STAND
-    stand_origin = np.array([sx, sy, FLOOR + .126])
+    stand_origin = np.array([sx, sy, FLOOR + .120])
     stand_rgba = ".26 .32 .36 1"
     p_front = stand_origin + R_tw_u[:, 0] * .073
     p_rear = stand_origin + R_tw_u[:, 0] * .001
@@ -379,11 +380,11 @@ def o6_tweezers_fixture(root, sources):
         box(world, f"tweezer_stand_post_{'p' if side > 0 else 'n'}",
             (col_xy[0], col_xy[1], FLOOR + .012 + col_h / 2), (.0028, .0028, col_h / 2), stand_rgba)
         box(world, f"tweezer_stand_rail_{'p' if side > 0 else 'n'}", tuple(ledge),
-            (.0095, .0022, .0026), stand_rgba, quat=q_stand, contype="2", conaffinity="2", friction="1.6 .02 .001")
+            (.0135, .0022, .0032), stand_rgba, quat=q_stand, contype="2", conaffinity="2", friction="1.6 .02 .001")
     # Invisible bit-1 rear seat at x=1 mm (supports tw_rear_lug on cradle without blocking O6 palm/fingers!)
     rear_ledge = p_rear - R_tw_u[:, 1] * .0058
     box(world, "tweezer_stand_rear_rail", tuple(rear_ledge),
-        (.0055, .0022, .0095), "0 0 0 0", group="3", quat=q_stand, contype="2", conaffinity="2", friction="1.6 .02 .001")
+        (.0110, .0022, .0140), "0 0 0 0", group="3", quat=q_stand, contype="2", conaffinity="2", friction="1.6 .02 .001")
     lip = stand_origin + R_tw_u[:, 0] * .0965 - R_tw_u[:, 1] * .0015
     box(world, "tweezer_stand_lip", tuple(lip), (.0014, .0024, .0110), stand_rgba, quat=q_stand)
     site(world, "tweezer_stand_seat", tuple(stand_origin))
