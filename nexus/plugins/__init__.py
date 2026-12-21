@@ -5,7 +5,7 @@ from types import ModuleType
 from nexus.core.contracts import check_id
 
 
-BUILTINS = ("battery_lab",)
+BUILTINS = ("battery_lab", "cell_cycle")
 
 
 def load_plugin(name: str) -> ModuleType:

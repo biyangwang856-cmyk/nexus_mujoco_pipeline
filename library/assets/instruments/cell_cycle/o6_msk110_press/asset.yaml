@@ -1,0 +1,9 @@
+id: o6_msk110_press
+kind: instrument
+description: MSK-110 manual hydraulic coin-cell crimper with relief valve 扣式电池手动液压封口机
+mjcf: assets/cell-cycle/scene.xml
+metadata:
+  plugin: cell_cycle
+  manifest: cell_cycle/source.sha256
+  sha256: 54202bc2789d978966c457657e80093963dffef46445635a1e2d87be5920117d
+  role: msk110_press

@@ -186,6 +186,7 @@ placement:
 | `battery_centrifuge_tube` | `tube_slot` 为 1 或 2，`cycle_program` 为 `DEMO-01` |
 | `battery_assemble_crimp_cell` | `parts_order` 以 `case_shell` 开头，`graphite_layer`、`separator`、`zinc_sheet`、`spring_washer` 各一次 |
 | `battery_shared_bench` | 五站共用连续仿真时钟，按上表顺序执行。种子是各工位校准种子的偏移量 |
+| `g2_o6_cell_cycle` | G2 双臂 + 双 Linker O6 灵巧手 15 步扣式电池装配（`dose_ul: 100`，`mode: replay \| import_recording`，`review: true \| false`），同时注册了 `cell_cycle_recording` 数据导入器 |
 
 已导入的 `assets/battery-lab/` 包含五站仪器和零件。检查这些文件、解析工单和验证技能次序不需要完整的 G2 模型。
 

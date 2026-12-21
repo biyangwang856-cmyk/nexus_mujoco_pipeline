@@ -1,0 +1,37 @@
+id: g2_o6_cell_cycle
+description: 用 G2 双臂与双 Linker O6 灵巧手完成 15 步扣式电池装配、移液、手动压封与取件落桌
+robot: g2_o6
+objects:
+  - o6_tweezers
+  - o6_coin_case
+  - o6_separator
+  - o6_metal_spacer
+  - o6_cell_cap
+  - o6_four_slot_jig
+instruments:
+  - o6_msk110_press
+  - o6_pipette_r3
+placement:
+  mode: fixed
+goal: g2_o6_cell_cycle
+plugin: cell_cycle
+params:
+  dose_ul: 100
+  mode: replay
+  review: false
+steps:
+  - {skill: o6_pick_tweezers}
+  - {skill: o6_align_wrist_slot}
+  - {skill: o6_seat_case}
+  - {skill: o6_place_separator}
+  - {skill: o6_adjust_separator}
+  - {skill: o6_stack_spacer}
+  - {skill: o6_aspirate_electrolyte, dose_ul: 100}
+  - {skill: o6_dispense_electrolyte, dose_ul: 100}
+  - {skill: o6_place_cap}
+  - {skill: o6_level_cap}
+  - {skill: o6_load_cell_into_die}
+  - {skill: o6_park_tweezers}
+  - {skill: o6_manual_crimp}
+  - {skill: o6_release_valve}
+  - {skill: o6_retrieve_cell_to_table}

@@ -1,0 +1,18 @@
+id: g2_o6
+kind: robot
+description: G2 dual-arm robot with dual Linker O6 dexterous hands 双臂灵巧手扣式电池装配机器人
+mjcf: assets/cell-cycle/scene.xml
+capabilities:
+  - manipulation
+  - dual_arm
+  - dexterous_o6
+  - cell_cycle
+cameras:
+  - workcell
+  - left_wrist
+  - right_wrist
+metadata:
+  plugin: cell_cycle
+  manifest: cell_cycle/source.sha256
+  sha256: 54202bc2789d978966c457657e80093963dffef46445635a1e2d87be5920117d
+  timeline_sha256: 83cb3a1a7902c2335b7e146eae46de33f409837dfdde1c1d736670b258840a54
