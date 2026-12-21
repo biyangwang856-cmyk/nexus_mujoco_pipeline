@@ -1,0 +1,10 @@
+id: red_cube
+kind: object
+description: 4 cm red cube 红色方块
+geometry:
+  type: primitive
+  shape: box
+  size: [0.02, 0.02, 0.02]
+  mass: 0.045
+  rgba: [0.90, 0.06, 0.04, 1]
+  friction: [1.5, 0.005, 0.0001]

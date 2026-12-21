@@ -1,0 +1,6 @@
+id: franka_panda
+kind: robot
+description: Seven-axis Franka Emika Panda with a parallel gripper and primitive collision geometry
+mjcf: panda.xml
+capabilities: [manipulation]
+cameras: [workcell, wrist]

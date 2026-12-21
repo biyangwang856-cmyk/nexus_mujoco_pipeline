@@ -1,0 +1,13 @@
+id: battery_ultrasonic_clean
+plugin: battery_lab
+description: Wash the practice block in the SCIENTZ basket and return it to the handoff pad.
+robot: g2crsb90d
+objects:
+- cleaning_part
+instruments:
+- scientz_cleaner
+placement:
+  mode: fixed
+goal: ultrasonic_clean
+params:
+  timer_minutes: 1

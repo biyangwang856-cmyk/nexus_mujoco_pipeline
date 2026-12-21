@@ -1,0 +1,106 @@
+<mujoco model="franka_panda">
+  <compiler angle="radian" autolimits="true"/>
+  <option timestep=".002" integrator="implicitfast" gravity="0 0 -9.81" cone="elliptic" impratio="50"/>
+  <asset>
+    <material name="shell" rgba=".90 .93 .96 1" specular=".4" shininess=".45"/>
+    <material name="graphite" rgba=".13 .16 .2 1" specular=".25" shininess=".2"/>
+    <material name="rubber" rgba=".065 .07 .08 1" specular=".05" shininess=".1"/>
+  </asset>
+  <default>
+    <default class="panda">
+      <joint axis="0 0 1" damping="1" armature=".06"/>
+      <!-- Simplified link shells collide with the environment, not one another. -->
+      <geom type="capsule" material="shell" contype="2" conaffinity="1"/>
+      <default class="finger">
+        <joint type="slide" range="0 .04" ref=".04" armature=".01" damping="1"/>
+        <geom type="box" material="graphite"/>
+        <default class="pad">
+          <geom material="rubber" priority="1" condim="4" friction="2 .008 .0001"
+                solref=".005 1" solimp=".96 .995 .001"/>
+        </default>
+      </default>
+    </default>
+    <default class="shoulder_servo">
+      <position kp="3500" kv="115" forcerange="-87 87"/>
+    </default>
+    <default class="wrist_servo">
+      <position kp="1300" kv="26" forcerange="-12 12"/>
+    </default>
+    <default class="finger_servo">
+      <position kp="650" kv="7" ctrlrange="0 .04" forcerange="-18 18"/>
+    </default>
+  </default>
+  <worldbody>
+    <camera name="workcell" pos="1.18 -1.01 .85" xyaxes=".76 .65 0 -.25 .29 .925" fovy="43"/>
+    <body name="panda_link0" childclass="panda">
+      <geom type="cylinder" size=".095 .024" pos="0 0 .024" material="graphite"/>
+      <geom fromto="0 0 .066 0 0 .155" size=".065"/>
+      <!-- Panda kinematic offsets in metres. Rest orientations include the joint refs
+           so a fresh MjData starts in a nonsingular, downward-facing home pose. -->
+      <body name="panda_link1" pos="0 0 .333" gravcomp="1">
+        <joint name="panda_joint1" range="-2.8973 2.8973"/>
+        <geom fromto="0 0 -.193 0 0 -.135" material="graphite" size=".063" mass="1.1"/>
+        <geom fromto="0 0 -.123 0 0 0" size=".065" mass="3.87"/>
+        <body name="panda_link2" quat=".653281482 -.653281482 -.27059805 -.27059805" gravcomp="1">
+          <joint name="panda_joint2" ref="-.7853981634" range="-1.7628 1.7628"/>
+          <geom fromto="0 0 -.055 0 0 .055" size=".049" mass=".45" material="graphite"/>
+          <geom fromto="0 -.045 0 0 -.176 0" size=".055" mass=".2"/>
+          <body name="panda_link3" pos="0 -.316 0" quat="1 1 0 0" gravcomp="1">
+            <joint name="panda_joint3" range="-2.8973 2.8973"/>
+            <geom fromto="0 0 -.143 0 0 -.102" material="graphite" size=".052" mass=".5"/>
+            <geom fromto="0 0 -.091 0 0 -.025" size=".055" mass="1.6"/>
+            <geom fromto="0 0 -.025 .0825 0 0" size=".055" mass="1.13"/>
+            <body name="panda_link4" pos=".0825 0 0" quat=".27059805 .27059805 .653281482 -.653281482" gravcomp="1">
+              <joint name="panda_joint4" ref="-2.35619449" range="-3.0718 -.0698"/>
+              <geom fromto="0 0 -.05 0 0 .05" size=".043" material="graphite" mass=".9"/>
+              <geom fromto="-.02 .027 0 -.0825 .133 0" size=".052" mass="1.5"/>
+              <geom fromto="-.0825 .133 0 -.0825 .245 0" size=".048" mass="1.2"/>
+              <body name="panda_link5" pos="-.0825 .384 0" quat="1 -1 0 0" gravcomp="1">
+                <joint name="panda_joint5" range="-2.8973 2.8973"/>
+                <geom fromto="0 0 -.138 0 0 -.103" size=".048" material="graphite" mass=".3"/>
+                <geom fromto="0 0 -.09 0 0 0" size=".05" mass=".93"/>
+                <body name="panda_link6" quat=".5 .5 -.5 .5" gravcomp="1">
+                  <joint name="panda_joint6" ref="1.570796327" range="-.0175 3.7525"/>
+                  <geom fromto="0 0 -.04 0 0 .04" size=".042" material="graphite" mass=".5"/>
+                  <geom fromto="0 0 0 .088 0 0" size=".046" mass="1.17"/>
+                  <body name="panda_link7" pos=".088 0 0" quat=".653281482 .653281482 -.27059805 .27059805" gravcomp="1">
+                    <joint name="panda_joint7" ref=".7853981634" range="-2.8973 2.8973"/>
+                    <geom type="cylinder" pos="0 0 .061" size=".047 .04" mass=".54"/>
+                    <geom type="cylinder" pos="0 0 .102" size=".042 .005" material="graphite" mass=".19"/>
+                    <body name="panda_hand" pos="0 0 .107" quat=".923879533 0 0 -.382683432" gravcomp="1">
+                      <geom fromto="0 -.059 .025 0 .059 .025" size=".028" mass=".58"/>
+                      <geom type="box" pos="0 0 .052" size=".021 .065 .006" material="graphite" mass=".15"/>
+                      <camera name="wrist" pos="-.065 0 .033" xyaxes="0 -1 0 -.82 0 .574" fovy="77"/>
+                      <site name="panda_tcp" pos="0 0 .103" size=".002" rgba="0 0 0 0"/>
+                      <body name="panda_leftfinger" pos="0 .04 .058" childclass="finger" gravcomp="1">
+                        <joint name="panda_finger_joint1" axis="0 1 0"/>
+                        <geom pos="0 .006 .015" size=".011 .006 .015" mass=".025"/>
+                        <geom name="panda_leftpad" class="pad" pos="0 .006 .045" size=".012 .006 .015" mass=".015"/>
+                      </body>
+                      <body name="panda_rightfinger" pos="0 -.04 .058" childclass="finger" gravcomp="1">
+                        <joint name="panda_finger_joint2" axis="0 -1 0"/>
+                        <geom pos="0 -.006 .015" size=".011 .006 .015" mass=".025"/>
+                        <geom name="panda_rightpad" class="pad" pos="0 -.006 .045" size=".012 .006 .015" mass=".015"/>
+                      </body>
+                    </body>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+  <actuator>
+    <position name="panda_actuator1" class="shoulder_servo" joint="panda_joint1"/>
+    <position name="panda_actuator2" class="shoulder_servo" joint="panda_joint2"/>
+    <position name="panda_actuator3" class="shoulder_servo" joint="panda_joint3"/>
+    <position name="panda_actuator4" class="shoulder_servo" joint="panda_joint4"/>
+    <position name="panda_actuator5" class="wrist_servo" joint="panda_joint5"/>
+    <position name="panda_actuator6" class="wrist_servo" joint="panda_joint6"/>
+    <position name="panda_actuator7" class="wrist_servo" joint="panda_joint7"/>
+    <position name="panda_finger_actuator1" class="finger_servo" joint="panda_finger_joint1"/>
+    <position name="panda_finger_actuator2" class="finger_servo" joint="panda_finger_joint2"/>
+  </actuator>
+</mujoco>

@@ -1,0 +1,34 @@
+id: battery_shared_bench
+plugin: battery_lab
+description: Run all five stations on one table with a single G2 and a continuous physics clock.
+robot: g2crsb90d
+objects:
+- cleaning_part
+- weighing_part
+- pipette_tip
+- sample_tube
+- case_shell
+- graphite_layer
+- separator
+- zinc_sheet
+- spring_washer
+instruments:
+- scientz_cleaner
+- xs205_balance
+- crystalgen_pipette
+- hermle_z32hk
+- msk110_crimper
+placement:
+  mode: fixed
+goal: shared_bench
+params:
+  timer_minutes: 1
+  volume_ul: 50
+  tube_slot: 1
+  cycle_program: DEMO-01
+  parts_order:
+  - case_shell
+  - graphite_layer
+  - separator
+  - zinc_sheet
+  - spring_washer

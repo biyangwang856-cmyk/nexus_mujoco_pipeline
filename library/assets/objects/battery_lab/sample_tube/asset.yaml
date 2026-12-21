@@ -1,0 +1,8 @@
+id: sample_tube
+kind: object
+description: capped 50 ml Falcon inert test tube 离心管
+mjcf: assets/battery-lab/advanced/contrainer/opentrons_50ml_tube.xml
+metadata:
+  plugin: battery_lab
+  body: ot_50ml_tube
+  sha256: 387149efd82b1e98ec4c81df8ece07d495f4bc9b9e7128ee36fa303bf0e6d74c

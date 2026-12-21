@@ -1,0 +1,10 @@
+id: blue_cube
+kind: object
+description: 4 cm blue cube 蓝色方块
+geometry:
+  type: primitive
+  shape: box
+  size: [0.02, 0.02, 0.02]
+  mass: 0.045
+  rgba: [0.04, 0.22, 0.92, 1]
+  friction: [1.5, 0.005, 0.0001]

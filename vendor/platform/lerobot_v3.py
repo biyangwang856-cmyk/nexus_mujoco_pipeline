@@ -49,7 +49,7 @@ def probe_clip(path, length, fps):
         codec = context.name
         if stream.average_rate != fps or codec not in {"h264", "hevc"}:
             raise ValueError(f"Unexpected native video codec or frame rate in {path}")
-        signature = (codec, stream.width, stream.height, stream.pix_fmt, stream.time_base,
+        signature = (codec, context.width, context.height, context.pix_fmt, stream.time_base,
                      context.extradata)
         for packet in container.demux(stream):
             if packet.size:
@@ -70,9 +70,9 @@ def probe_clip(path, length, fps):
                 frames += 1
         if frames != length:
             raise ValueError(f"Expected {length} frames, decoded {frames} in {path}")
-        height, width = stream.height, stream.width
+        height, width = context.height, context.width
         info = {"video.height": height, "video.width": width, "video.codec": codec,
-                "video.pix_fmt": stream.pix_fmt, "video.is_depth_map": False,
+                "video.pix_fmt": context.pix_fmt, "video.is_depth_map": False,
                 "video.fps": fps, "video.channels": 3, "has_audio": False}
     mean = counts / (length * 64 * 64)
     std = np.sqrt(np.maximum(squares / (length * 64 * 64) - mean**2, 0))

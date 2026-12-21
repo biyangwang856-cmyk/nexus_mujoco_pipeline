@@ -1,0 +1,8 @@
+id: crystalgen_pipette
+kind: instrument
+description: Crystalgen R3 10–100 microliter manual pipette 移液枪
+mjcf: assets/battery-lab/pipette.xml
+metadata:
+  plugin: battery_lab
+  body: pipette
+  sha256: 784783953b86796f478f3c11855607a8eab448ae6c723e5283eacb00a4c7d25d

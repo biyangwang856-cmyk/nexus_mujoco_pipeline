@@ -1,0 +1,8 @@
+id: scientz_cleaner
+kind: instrument
+description: SCIENTZ SB-5200DTD ultrasonic bath with physical dial and basket 超声清洗仪
+mjcf: assets/battery-lab/ultrasonic_cleaner.xml
+metadata:
+  plugin: battery_lab
+  body: uc_station
+  sha256: 62497f3e4c2480a3d6b4727f6346f0543a52e574df1c3eb2def942330d0fb2be

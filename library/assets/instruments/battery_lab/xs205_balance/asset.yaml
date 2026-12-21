@@ -1,0 +1,8 @@
+id: xs205_balance
+kind: instrument
+description: XS205 analytical balance with sliding right glass door 分析天平
+mjcf: assets/battery-lab/balance.xml
+metadata:
+  plugin: battery_lab
+  body: balance
+  sha256: 90f5a479bc3720601c26b171ac483edccb6a7437d4d115a8bc30c563c9a5a1d2

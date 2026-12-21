@@ -1,0 +1,8 @@
+id: graphite_layer
+kind: object
+description: graphite-layer geometry 石墨片 石墨层
+mjcf: assets/battery-lab/advanced/cell/graphite_layer.xml
+metadata:
+  plugin: battery_lab
+  body: graphite_layer
+  sha256: 5b4e65c81b5e70820fa77fa8f4e923fddecee54466d604094526ad97d535fca3

@@ -1,0 +1,14 @@
+id: battery_centrifuge_tube
+plugin: battery_lab
+description: Run the indexed HERMLE demonstration cycle and return the tube to the rack.
+robot: g2crsb90d
+objects:
+- sample_tube
+instruments:
+- hermle_z32hk
+placement:
+  mode: fixed
+goal: centrifuge_tube
+params:
+  tube_slot: 1
+  cycle_program: DEMO-01

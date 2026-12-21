@@ -5,6 +5,9 @@
 /platform-state/
 /python-deps/
 /reader-env/
+/.venv/
+/.pytest_cache/
+/tmp_build/
 /upstream/
 /source-battery-lab/
 /shared-workflow/
@@ -22,3 +25,4 @@ qwen.json
 *.parquet
 *.log
 __pycache__/
+MUJOCO_LOG.TXT

@@ -1,0 +1,8 @@
+id: pipette_tip
+kind: object
+description: detached matching press-fit pipette tip 吸头 枪头
+mjcf: assets/battery-lab/pipette.xml
+metadata:
+  plugin: battery_lab
+  body: pipette_tip
+  sha256: 784783953b86796f478f3c11855607a8eab448ae6c723e5283eacb00a4c7d25d

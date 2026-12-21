@@ -1,0 +1,8 @@
+id: separator
+kind: object
+description: separator geometry 隔膜
+mjcf: assets/battery-lab/advanced/cell/separator.xml
+metadata:
+  plugin: battery_lab
+  body: separator
+  sha256: c1062049b3edf52b25066564a89aacce35ed6e21712a555766b9d7920ff78289

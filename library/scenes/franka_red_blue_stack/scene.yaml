@@ -1,0 +1,14 @@
+id: franka_red_blue_stack
+description: 使用 Franka Panda 将红色方块叠在蓝色方块上
+robot: franka_panda
+objects: [red_cube, blue_cube]
+placement:
+  mode: random_tabletop
+  region_xy: [[0.38, 0.54], [-0.17, 0.17]]
+  min_clearance_m: 0.08
+goal: stack
+steps:
+  - {skill: grasp, object: red_cube}
+  - {skill: lift, object: red_cube}
+  - {skill: place_on, object: red_cube, target: blue_cube}
+  - {skill: retreat}

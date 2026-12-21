@@ -1,0 +1,12 @@
+id: battery_xs205_weigh
+plugin: battery_lab
+description: Open the right XS205 door, load the pan, close the door and read the balance.
+robot: g2crsb90d
+objects:
+- weighing_part
+instruments:
+- xs205_balance
+placement:
+  mode: fixed
+goal: xs205_weigh
+params: {}
