@@ -12,6 +12,12 @@ if [[ "$MUJOCO_GL" == egl ]]; then
         export __EGL_VENDOR_LIBRARY_FILENAMES="$mesa_egl"
     fi
 fi
+if [[ "${1:-}" == cell-cycle ]]; then
+    shift
+    # Keep the capture's native solver separate from the 3.3.7 lab tasks.
+    export PYTHONPATH="$PWD:$PWD/vendor/platform"
+    exec "${CELL_CYCLE_PYTHON:-$PWD/cell-env/bin/python}" -B -m cell_cycle "$@"
+fi
 export PYTHONPATH="$PWD:$PWD/vendor/platform:$PWD/vendor/antigravity:$PWD/python-deps:$PWD/vendor/deepmind"
 if [[ "${1:-}" == platform ]]; then
     shift

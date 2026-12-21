@@ -25,6 +25,7 @@ bash run.sh --help
 | 运行范围 | 场景目录 |
 | --- | --- |
 | 实验室五项任务 | `assets/scene-v2/` 和 `assets/battery-lab/`。共用实验台另外读取上游原桌和试剂瓶资产 |
+| G2/O6 扣式电池连续装配 | `assets/cell-cycle/`，含原生控制和测量记录 |
 | XPR204E 倒样称重 | `assets/scene-v2/` |
 | 手机装盒、拿起归位以及跨场景示例 | `assets/finemanip-phone_in_box-v2/` |
 | 双臂盖笔帽 | `assets/finemanip-cap_pen-v1/` |
@@ -114,6 +115,17 @@ bash run.sh shared-bench --reuse-plan examples/shared-bench --output shared-work
 输出目录的 `plan/`、`scene/` 和 `source/` 保存计划、场景与源码快照。`episode/raw/` 保存 50 Hz 状态、控制指令和接触证据，`episode/workflow-acceptance.json` 记录各阶段及全程验收。成功后输出全景、俯视、左腕和右腕四路 25 fps 视频，逐帧解码核对时间戳。可设置 `GENIE_EGL_GPU` 指定 NVIDIA EGL 设备编号。
 
 已验收的样本长 622.22 秒，保存 31,111 个物理采样点，各机位 15,556 帧。连续回合的数据交付为原始轨迹。LeRobot v3.0 导出和官方读回已在单工位链路验证。清洗用设备状态和定时模型，移液用接触约束的体积模型，离心用演示程序，封口记录压头接触力。[四路视频与原始轨迹下载](https://github.com/biyangwang856-cmyk/nexus_mujoco_pipeline/releases/tag/shared-bench-20261206) · [完整回合数据与解码核验](examples/shared-bench/delivery-audit.json)
+
+## G2/O6 扣式电池连续装配
+
+[离线回合与数据契约](docs/cell-cycle.md)覆盖四槽取件、叠装、双手移液、合壳、手动压封、卸压和取件落桌共 15 步。按文档准备独立的 MuJoCo 3.12.0 环境和授权输入后运行以下命令。
+
+```bash
+bash run.sh cell-cycle check
+bash run.sh cell-cycle import-recording --output artifacts/cell-review
+```
+
+当前回合动作完整，部分接触和姿态未通过严格验收。导入只生成供复核的 LeRobot v3.0 数据，包含三路 50 Hz 图像及对应的 250 Hz 控制序列。使用 `bash run.sh cell-cycle run --output artifacts/cell-strict` 检查精确积分与正式准入。
 
 ## 产物位置
 

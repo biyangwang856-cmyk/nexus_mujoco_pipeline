@@ -1,0 +1,85 @@
+{
+  "qpos": {
+    "tweezers_freejoint": [
+      0.5199881664870588,
+      0.06670450077545338,
+      1.0398019340199254,
+      0.500811646863707,
+      0.4987812679807405,
+      0.49813963109415577,
+      -0.5022567560626379
+    ],
+    "tw_close": [
+      -0.00911253140364609
+    ],
+    "idx61_arm_r_joint1": [
+      -0.749225603416828
+    ],
+    "idx62_arm_r_joint2": [
+      -1.0866468154961602
+    ],
+    "idx63_arm_r_joint3": [
+      -0.07472991442776489
+    ],
+    "idx64_arm_r_joint4": [
+      -1.728294488596438
+    ],
+    "idx65_arm_r_joint5": [
+      -0.6999327231811168
+    ],
+    "idx66_arm_r_joint6": [
+      0.4729380066030862
+    ],
+    "idx67_arm_r_joint7": [
+      -0.20732027657457866
+    ],
+    "rh_thumb_cmc_yaw": [
+      1.012771038564291
+    ],
+    "rh_thumb_cmc_pitch": [
+      0.31419493325327996
+    ],
+    "rh_thumb_ip": [
+      0.5844024758499019
+    ],
+    "rh_index_mcp_pitch": [
+      0.9326006614935409
+    ],
+    "rh_index_dip": [
+      0.8300147352609376
+    ],
+    "rh_middle_mcp_pitch": [
+      1.2151208938219047
+    ],
+    "rh_middle_dip": [
+      1.0814575876443704
+    ],
+    "rh_ring_mcp_pitch": [
+      1.4899990419862317
+    ],
+    "rh_ring_dip": [
+      1.3260991406437517
+    ],
+    "rh_pinky_mcp_pitch": [
+      1.5499988323358824
+    ],
+    "rh_pinky_dip": [
+      1.3794989547831984
+    ]
+  },
+  "ctrl": {
+    "idx61_arm_r_joint1_target": -0.7411969596564397,
+    "idx62_arm_r_joint2_target": -1.0861367784646716,
+    "idx63_arm_r_joint3_target": -0.07146816687436609,
+    "idx64_arm_r_joint4_target": -1.7309806975646658,
+    "idx65_arm_r_joint5_target": -0.7001068473340352,
+    "idx66_arm_r_joint6_target": 0.4729688610981778,
+    "idx67_arm_r_joint7_target": -0.20772274597806323,
+    "rh_thumb_cmc_yaw_act": 1.0127242543069384,
+    "rh_thumb_cmc_pitch_act": 0.31426899575375,
+    "rh_index_mcp_pitch_act": 0.932618512340464,
+    "rh_middle_mcp_pitch_act": 1.2151213868773094,
+    "rh_ring_mcp_pitch_act": 1.49,
+    "rh_pinky_mcp_pitch_act": 1.55
+  }
+}
