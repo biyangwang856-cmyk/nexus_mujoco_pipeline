@@ -4,7 +4,7 @@ V3 将工作台和任务分开管理。两个堆叠任务共用同一份场景�
 
 ## 1. 先跑通内置示例
 
-使用已准备好的 Python 3.12 虚拟环境。命令入口是 `.venv/bin/python -m nexus.cli`，在仓库根目录可直接运行。可编辑安装后也可使用 `.venv/bin/nexus`。若本地已有构建依赖和运行依赖，可用 `uv pip install --python .venv/bin/python --offline --no-build-isolation --no-deps -e .` 安装。
+先按 [README 的安装步骤](../README.md#2-安装) 建好虚拟环境。命令入口是 `.venv/bin/nexus`，等价于 `.venv/bin/python -m nexus.cli`。除 Panda 叠方块外，其余任务需要先准备 `assets/` 下的外部资产包，见 [README 第 3 节](../README.md#3-准备外部资产包)。
 
 ```bash
 .venv/bin/python -m nexus.cli asset list
@@ -290,10 +290,10 @@ G2/O6 的 15 阶段采集通过下方的 Route B 导入。电池实验室五站�
 
 [转换器](../cell_cycle/route_b.py) 核验 167 个文件，生成 `dataset/` 和 `ingested/replay_report.json`。数据集保留原始观测与全景视频，使用 39 个状态通道、29 个机器人动作通道和 50 Hz 采样。子帧文件保留 250 Hz 命令和浮点精度差值，包括末尾 4 毫秒。复跑仍需访问原始目录中的场景与证据。
 
-`acceptance_scope=physics_replay` 表示本机复跑验收。`replay_fidelity` 逐条比较转换后的控制与原始控制在两套本机模型上的积分结果。`source_qpos_exact` 标明是否与采集平台保存的位置完全一致，`source_physical_acceptance` 保留原有物理审计结论。该记录未通过严格装配验收，仅写入 `validation` 分区。专用工位的完整录制用于复跑，不参与通用物体布局增强。详见 [工位说明](cell-cycle.md)。
+`acceptance_scope=physics_replay` 表示本机复跑验收。`replay_fidelity` 逐条比较转换后的控制与原始控制在两套本机模型上的积分结果。`source_qpos_exact` 标明是否与采集平台保存的位置完全一致，`source_physical_acceptance` 保留原有物理审计结论。该记录未通过严格装配验收，仅写入 `validation` 分区。专用工位的完整录制用于复跑，不参与通用物体布局增强。
 
 ## 8. 写实渲染扩展
 
 使用 [PhotorealRenderer](../nexus/rendering/photoreal.py) 和 `@register_renderer("my_renderer")` 注册实现，导入模块后通过 `get_renderer` 取回实现类。完整示例见 [接口测试](../tests/test_data_interfaces.py)。
 
-用 `check_segmentation_consistency(before, after, min_iou=0.85, ignore_ids=(-1,))` 比较处理前后的同形状 geom ID 掩码。跨帧统计每个标签的交并比，任一非忽略标签低于阈值即失败。可运行的示例见 [README 第 6 节](../README.md)。
+用 `check_segmentation_consistency(before, after, min_iou=0.85, ignore_ids=(-1,))` 比较处理前后的同形状 geom ID 掩码。跨帧统计每个标签的交并比，任一非忽略标签低于阈值即失败。可运行的示例见 [语义与写实渲染测试](../tests/test_semantics_and_photoreal.py)。

@@ -4,16 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "nexus-mujoco-pipeline"
-version = "2.0.0"
+version = "3.1.1"
 description = "Registry-driven MuJoCo manipulation and LeRobot data collection"
 requires-python = ">=3.12"
 dependencies = ["mujoco>=4.2", "numpy", "scipy", "PyYAML", "pyarrow", "av", "pillow"]
 
 [project.scripts]
 nexus = "nexus.cli:main"
-
-[tool.setuptools]
-py-modules = ["o6_hand", "lab_scene"]
 
 [tool.setuptools.packages.find]
 include = ["nexus", "nexus.*", "cell_cycle"]
