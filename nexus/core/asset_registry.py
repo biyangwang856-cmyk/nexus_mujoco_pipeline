@@ -43,6 +43,15 @@ def primitive_xml(asset: AssetSpec) -> str:
 
 
 def load_model_spec(asset: AssetSpec) -> mj.MjSpec:
+    if asset.id in ("g2crsb_o6_v2", "g2_o6") and asset.metadata.get("plugin"):
+        from nexus.scene_builder.g2 import g2_spec
+        return g2_spec(asset)
+    if asset.geometry.get("type") == "lab_part":
+        from nexus.scene_builder.lab_parts import lab_part
+        return lab_part(asset)
+    if asset.geometry.get("type") == "o6_carrier":
+        from nexus.scene_builder.o6_carrier import carrier_spec
+        return carrier_spec()
     if asset.geometry.get("type") == "primitive":
         return mj.MjSpec.from_string(primitive_xml(asset))
     if not asset.mjcf or not asset.source_dir:

@@ -1,0 +1,162 @@
+"""Offline instructions must lead to physical, reproducible, publishable O6 episodes."""
+from dataclasses import replace
+import json
+from pathlib import Path
+import subprocess
+import sys
+
+import av
+import mujoco as mj
+import numpy as np
+import pyarrow.parquet as pq
+import pytest
+import yaml
+
+from nexus.core.scene_registry import SceneRegistry
+from nexus.data.lerobot_exporter import verify_dataset
+from nexus.planning.nl_compiler import NLCompiler
+from nexus.runtime.runner import EpisodeRunner
+
+
+def test_adapter_lookup_and_duplicate_registration():
+    from nexus.robots.franka_panda import FrankaPandaAdapter
+    from nexus.robots.registry import get_robot_adapter, register_robot_adapter
+
+    assert get_robot_adapter("franka_panda") is FrankaPandaAdapter
+
+    class OtherPanda(FrankaPandaAdapter):
+        pass
+
+    with pytest.raises(ValueError):
+        register_robot_adapter(("other_panda", "franka_panda"))(OtherPanda)
+    # A collision on the second name must leave the first available.
+    register_robot_adapter(("other_panda",))(FrankaPandaAdapter)
+    assert get_robot_adapter("other_panda") is FrankaPandaAdapter
+    assert get_robot_adapter("franka_panda") is FrankaPandaAdapter
+
+
+def test_o6_robot_aliases_resolve_without_a_scene_plugin():
+    from nexus.robots.registry import get_robot_adapter
+
+    carrier = get_robot_adapter("linkerhand_o6_arm")
+    assert get_robot_adapter("g2_o6") is get_robot_adapter("g2crsb_o6_v2") is carrier
+    assert "dexterous_o6" in carrier.capabilities
+    with pytest.raises(ValueError, match="unknown_robot"):
+        get_robot_adapter("unknown_robot")
+
+
+def _replay_controls(output, frames):
+    """Start at the XML defaults. Do not restore recorded qpos, velocities or forces."""
+    model = mj.MjModel.from_xml_path(str(output / "scene.xml"))
+    data = mj.MjData(model)
+    controls = np.load(output / "controls.npy", allow_pickle=False)
+    stride = round(.02 / model.opt.timestep)
+    assert controls.shape[1] == model.nu and len(controls) // stride == len(frames)
+    np.testing.assert_allclose([f["time"] for f in frames], np.arange(1, len(frames) + 1) / 50)
+    data.ctrl[:] = controls[0]
+    mj.mj_forward(model, data)
+    for tick, control in enumerate(controls, 1):
+        data.ctrl[:] = control
+        mj.mj_step(model, data)
+        if tick % stride == 0:
+            frame = frames[tick // stride - 1]
+            np.testing.assert_array_equal(control, frame["ctrl"])
+            np.testing.assert_allclose(data.qpos, frame["qpos"], rtol=0, atol=1e-9)
+    return model
+
+
+def test_panda_records_every_command_and_joint_observations(tmp_path):
+    scene = replace(SceneRegistry().get("franka_red_blue_stack"), cameras=["wrist"])
+    episode = EpisodeRunner().run(scene, NLCompiler().compile(scene), tmp_path, seed=2)
+    assert episode.acceptance.accepted
+    assert episode.cameras == ("wrist",)
+    model = _replay_controls(tmp_path, episode.frames)
+    for frame in episode.frames:
+        assert frame["action"] == frame["ctrl"]
+        assert frame["state"] == [frame["joints"][name] for name in episode.state_names]
+        assert frame["joint_types"]["panda_finger_joint1"] == "slide"
+        assert frame["joint_types"]["panda_joint1"] == "hinge"
+        assert frame["joint_bodies"]["panda_finger_joint1"] in frame["finger_bodies"]
+        assert frame["tcp"] == frame["sites"]["panda_tcp"]
+        assert len(frame["orientations"]["red_cube"]) == 4
+        assert not frame["thumb_bodies"] and not frame["opposing_bodies"]
+        np.testing.assert_allclose(np.linalg.norm(frame["joint_axes"]["panda_joint1"]), 1.)
+        np.testing.assert_allclose(frame["joint_ranges"]["panda_joint1"], model.joint("panda_joint1").range)
+
+
+def _load(frame, obj, bodies):
+    return sum(force for a, b, force in frame["contacts"]
+               if (a == obj and b in bodies) or (b == obj and a in bodies))
+
+
+def _check_physics(model, frames, obj, target):
+    assert mj.mjtEq.mjEQ_WELD not in model.eq_type
+    assert model.body(obj).jntnum[0] == 1
+    assert model.jnt_type[model.body(obj).jntadr[0]] == mj.mjtJoint.mjJNT_FREE
+    assert not model.body_gravcomp[model.body(obj).id]
+    assert model.nu == 12  # Six independent wrist axes and six active O6 finger joints.
+    ratios = model.eq_data[model.eq_type == mj.mjtEq.mjEQ_JOINT, 1]
+    assert np.count_nonzero(np.isclose(ratios, .89)) >= 4 and np.any(np.isclose(ratios, 1.86))
+    for finger in ("thumb", "index"):
+        assert any(f"{finger}_distal_vis" in model.mesh(i).name for i in range(model.nmesh))
+
+    # Check contact under load in mid-air, not just while the object rests on the table.
+    start = frames[0]["positions"][obj]
+    assert any(f["positions"][obj][2] > start[2] + .01
+               and _load(f, obj, f["thumb_bodies"]) > .05
+               and _load(f, obj, f["opposing_bodies"]) > .05 for f in frames)
+    tail = frames[-15:]
+    assert all(_load(f, obj, [target]) > 0 and _load(f, obj, f["finger_bodies"]) == 0 for f in tail)
+    assert np.max(np.ptp([f["positions"][obj] for f in tail], axis=0)) < .001
+    if target == "uc_basket":
+        turns = [f["joints"]["uc_turn_right"] for f in frames]
+        assert np.ptp(turns) > .05
+        assert any(_load(f, "uc_cap_right", f["finger_bodies"]) > 0 for f in frames)
+
+
+def _check_export(output, frames):
+    dataset = output / "dataset"
+    info = verify_dataset(dataset)
+    assert info["codebase_version"] == "v3.0" and info["robot_type"] == "linkerhand_o6_arm"
+    assert info["total_frames"] == len(frames) and info["fps"] == 50
+    table = pq.read_table(dataset / "data/chunk-000/file-000.parquet")
+    np.testing.assert_allclose(table["timestamp"].to_numpy(), np.arange(len(frames)) / 50, atol=1e-6)
+    for column, key in (("observation.state", "state"), ("action", "ctrl")):
+        np.testing.assert_array_equal(table[column].to_pylist(), np.float32([f[key] for f in frames]))
+    for camera in ("workcell", "wrist"):
+        for path in (output / "render" / f"{camera}.mp4",
+                     dataset / f"videos/observation.images.{camera}/chunk-000/file-000.mp4"):
+            with av.open(str(path)) as clip:
+                assert clip.streams.video[0].average_rate == 50
+                assert sum(1 for _ in clip.decode(video=0)) == len(frames)
+
+
+@pytest.mark.parametrize(("scene_id", "instruction", "obj", "target"), [
+    ("o6_coin_cell_stage", "请调用 o6_coin_cell_stage 场景，用灵巧手 O6 把第一片隔膜夹起来放进电池外壳里面",
+     "separator", "case_shell"),
+    ("o6_cleaner_stage", "请调用 o6_cleaner_stage 场景，用灵巧手 O6 把清洗练习件放进超声清洗仪网篮并拧动定时旋钮",
+     "cleaning_part", "uc_basket"),
+], ids=["cell", "cleaner"])
+def test_instruction_only_o6_replay_and_export(tmp_path, scene_id, instruction, obj, target):
+    manifest = Path("library/scenes") / scene_id / "scene.yaml"
+    assert manifest.is_file()
+    stage = yaml.safe_load(manifest.read_text())
+    assert not {"plugin", "steps", "goal"}.intersection(stage)
+    expected = [dict(skill="o6_precision_pinch_place", object=obj, target=target, hand="right")]
+    if target == "uc_basket":
+        expected.append(dict(skill="o6_finger_twist_and_press", target="uc_cap_right",
+                             hand="right", action="twist_ccw", value=1))
+
+    process = subprocess.run([sys.executable, "-m", "nexus.cli", "run", "--instruction", instruction,
+                              "--output", tmp_path, "--width", "96", "--height", "72"],
+                             capture_output=True, text=True)
+    assert process.returncode == 0, process.stderr
+    result = json.loads(process.stdout)
+    assert result["scene"] == scene_id and result["accepted"]
+    assert json.loads((tmp_path / "plan.json").read_text())["steps"] == expected
+    report = json.loads((tmp_path / "acceptance.json").read_text())
+    assert report["accepted"] and all(report["checks"].values())
+    frames = [json.loads(line) for line in (tmp_path / "physics.jsonl").read_text().splitlines()]
+    model = _replay_controls(tmp_path, frames)
+    _check_physics(model, frames, obj, target)
+    _check_export(tmp_path, frames)

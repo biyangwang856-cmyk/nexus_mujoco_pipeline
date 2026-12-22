@@ -1,6 +1,6 @@
 # Nexus V2 使用指南
 
-V2 将资产、技能和场景分别管理。先用资产 ID 描述工作台，再用技能名编写操作步骤，最后把布局和步骤保存成场景。以下命令在仓库根目录执行，默认使用本地文件和离线规划器。
+V2 将资产、技能和场景分别管理。用资产 ID 描述工作台，再通过自然语言或预存步骤指定任务。以下命令在仓库根目录执行，默认使用本地文件和离线规划器。
 
 ## 1. 先跑通内置示例
 
@@ -15,9 +15,29 @@ V2 将资产、技能和场景分别管理。先用资产 ID 描述工作台，�
   --seed 42 --output results/panda-42
 ```
 
-成功时终端返回 `"accepted": true`、帧数、相机名和数据集位置。每个回合请用独立的输出目录，避免覆盖已有数据集。仅检查指令和计划时加入 `--plan-only`。省略指令时直接执行场景保存的步骤。
+成功时终端返回 `"accepted": true`、帧数、相机名和数据集位置。每个回合请用独立的输出目录，避免覆盖已有数据集。仅检查指令和计划时加入 `--plan-only`。已有配方的场景可省略指令，直接执行保存的步骤。
 
 Panda 采用七个转动关节、两个平移指关节和简化的连杆碰撞几何。机械臂与环境发生碰撞，简化的连杆之间关闭自碰撞。仿真以 500 Hz 运行，按 50 Hz 采样。夹爪通过两侧指垫的摩擦夹起红块。验收会检查双侧受力、抬升、松手、两块接触、蓝块由桌面支撑，以及末段连续 15 帧的稳定性。测试还会从原始 XML 重新仿真，只输入控制命令，逐帧对比完整关节和物体位姿。
+
+### 只描述工作台，按指令组合技能
+
+[扣式电池台](../library/scenes/o6_coin_cell_stage/scene.yaml)和[清洗台](../library/scenes/o6_cleaner_stage/scene.yaml)只声明机器人、物体、仪器和布局。可用 `cameras` 选取机器人相机。省略 `plugin` 和 `steps` 时无需填写 `goal`，运行时请给出指令。可直接在指令里写场景 ID，离线规划器会按资产、机器人能力和动词顺序选择技能。保留 `steps` 的场景仍可执行原配方，带 `plugin` 的场景沿用原执行器。
+
+```bash
+.venv/bin/python -m nexus.cli run \
+  --instruction "请调用 o6_coin_cell_stage 场景，用灵巧手 O6 把第一片隔膜夹起来放进电池外壳里面" \
+  --width 480 --height 360 --output results/o6-decoupled-cell
+
+.venv/bin/python -m nexus.cli run \
+  --instruction "请调用 o6_cleaner_stage 场景，用灵巧手 O6 把清洗练习件放进超声清洗仪网篮并拧动定时旋钮" \
+  --width 480 --height 360 --output results/o6-decoupled-cleaner
+```
+
+两条指令都调用 `o6_precision_pinch_place`。第二条还调用 `o6_finger_twist_and_press`，从面板正面看逆时针转一圈。也可单独要求按下旋钮。离线语法支持一次放置和同一控件的连续操作，遇到否定指令、缺少的资产或不支持的操作会报错。
+
+内置载台有六个位置伺服轴，右手使用官方 O6 网格、六个主动关节和五个联动关节。0.3 mm 隔膜放在窄支座上，便于指尖接近边缘。源底壳为闭合圆柱，编译时保留外径、高度和质量，将底面与环壁分开建模。验收检查搬运中拇指和对指各自的法向力超过 0.05 N、释放后目标支撑与稳定性，以及手指接触时的旋钮关节位移。
+
+在输出目录查看 `render/workcell.mp4` 和 `render/wrist.mp4`。通过验收后导出并校验 `dataset/` 下的 LeRobot v3.0 数据。通用运行器将 50 Hz 观测写入 `physics.jsonl`，将每个物理步的执行器命令写入 `controls.npy`。用新建的 `MjData` 逐行设置 `ctrl` 并调用 `mj_step` 即可复现轨迹，见[回放测试](../tests/test_decoupled_o6_skills.py)。
 
 ## 2. 提交新资产
 
@@ -76,7 +96,7 @@ mjcf: block.xml
 
 物体的根 body 名称应与资产 ID 一致，保留一个自由关节，提供正质量和可碰撞几何。把原点设在希望夹取的位置，桌面、机械臂和灯光留给场景。提交的 XML 使用包内相对路径，场景构建器会将网格和纹理复制到输出目录。
 
-`kind` 还支持 `instrument` 和 `robot`。机器人清单要写明 `capabilities` 和 `cameras`，可参考 [Panda 清单](../library/assets/robots/franka_panda/asset.yaml)。注册模型负责发现和编译。要驱动新机器人，还需要实现 [RobotAdapter](../nexus/robots/base.py)，通过场景插件接入执行器。具有专属控制逻辑的工位可参考 [电池实验室插件](../nexus/plugins/battery_lab/)。
+`kind` 还支持 `instrument` 和 `robot`。机器人清单要写明 `capabilities` 和 `cameras`，可参考 [Panda 清单](../library/assets/robots/franka_panda/asset.yaml)。注册模型负责发现和编译。要驱动新机器人，还需要实现 [RobotAdapter](../nexus/robots/base.py)，用 [`@register_robot_adapter(("robot_id",))`](../nexus/robots/registry.py) 注册控制器，运行时导入该模块。具有专属控制逻辑的工位可参考 [电池实验室插件](../nexus/plugins/battery_lab/)。
 
 ## 3. 注册新技能
 

@@ -27,6 +27,7 @@ class ExecutionContext:
 class EpisodeEvidence:
     frames: list[dict[str, Any]]
     meta: dict
+    settled: list[dict[str, Any]] = field(default_factory=list)
 
 
 class BaseSkill(ABC):
@@ -75,7 +76,7 @@ def _check_parameter(key: str, value: Any, schema: dict):
 
 class SkillRegistry:
     def __init__(self):
-        from nexus.skills import atomic  # noqa: F401 - register built-in classes
+        from nexus.skills import atomic, dexterous_o6  # noqa: F401 - register built-in classes
         for name in BUILTINS:
             load_plugin(name)
 
@@ -93,7 +94,8 @@ class SkillRegistry:
                 if robot_capabilities is None or set(s.capabilities).issubset(robot_capabilities)]
 
     def validate_plan(self, plan: SkillPlan, scene_spec: SceneSpec, robot_capabilities) -> bool:
-        if not plan.steps or not isinstance(plan.steps, list) or plan.goal != scene_spec.goal:
+        if (not plan.steps or not isinstance(plan.steps, list)
+                or (not scene_spec.is_pure and plan.goal != scene_spec.goal)):
             raise ValueError("Empty plan or goal inconsistent with scene")
         facts = {"empty"}
         plugin = scene_spec.plugin
@@ -114,6 +116,8 @@ class SkillRegistry:
                 _check_parameter(key, args[key], schema)
                 if not plugin and schema.get("role") == "object" and args[key] not in scene_spec.objects:
                     raise ValueError(f"Unknown scene object: {args[key]}")
+                if not plugin and schema.get("role") == "target" and args[key] not in scene_spec.targets:
+                    raise ValueError(f"Unknown scene target: {args[key]}")
             if "object" in args and args["object"] == args.get("target"):
                 raise ValueError("Object cannot target itself")
             required = {predicate.format(**args) for predicate in spec.preconditions}
@@ -127,6 +131,6 @@ class SkillRegistry:
                     facts.add(fact)
         if plugin:
             return load_plugin(plugin).validate_plan(plan, scene_spec)
-        if missing := scene_spec.goal_facts() - facts:
+        if missing := scene_spec.goal_facts(plan) - facts:
             raise ValueError(f"Plan does not establish the scene goal: {sorted(missing)}")
         return True

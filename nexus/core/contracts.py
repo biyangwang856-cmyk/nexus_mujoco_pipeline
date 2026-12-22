@@ -61,6 +61,7 @@ class SceneSpec:
     steps: list[dict] = field(default_factory=list)
     plugin: str = ""
     description: str = ""
+    cameras: list[str] = field(default_factory=list)
 
     def __post_init__(self):
         check_id(self.id)
@@ -76,9 +77,30 @@ class SceneSpec:
             raise ValueError("Unknown placement mode")
         if not isinstance(self.steps, list) or not all(isinstance(s, dict) for s in self.steps):
             raise ValueError("Scene steps must be a list of skill calls")
+        if (not isinstance(self.cameras, list)
+                or not all(isinstance(name, str) and name for name in self.cameras)
+                or len(set(self.cameras)) != len(self.cameras)):
+            raise ValueError("Scene cameras must be a list of distinct names")
+        if not isinstance(self.placement.get("targets", {}), dict):
+            raise ValueError("Scene placement.targets must be a mapping")
 
-    def stack_target(self) -> tuple[str, str]:
-        placements = [s for s in self.steps if s.get("skill") == "place_on"]
+    @property
+    def is_pure(self) -> bool:
+        return not self.plugin and not self.steps
+
+    @property
+    def targets(self) -> set[str]:
+        """Names that can be addressed on the physical stage, including instrument parts."""
+        names = {*self.objects, *self.instruments, "table", *self.placement.get("targets", {})}
+        if "scientz_cleaner" in self.instruments:
+            names.update(("uc_basket", "uc_cap_right"))
+        if "msk110_crimper" in self.instruments:
+            names.add("press_valve")
+        return names
+
+    def stack_target(self, steps: list[dict] | None = None) -> tuple[str, str]:
+        steps = self.steps if steps is None else steps
+        placements = [s for s in steps if s.get("skill") == "place_on"]
         if len(placements) != 1:
             raise ValueError("A stacking recipe needs one place_on target")
         top, base = placements[0].get("object"), placements[0].get("target")
@@ -86,9 +108,10 @@ class SceneSpec:
             raise ValueError("Expected two distinct registered scene objects for stacking")
         return top, base
 
-    def goal_facts(self) -> set[str]:
-        if self.goal == "stack":
-            top, base = self.stack_target()
+    def goal_facts(self, plan: "SkillPlan | None" = None) -> set[str]:
+        dynamic = self.is_pure and plan is not None
+        if (plan.goal if dynamic else self.goal) == "stack":
+            top, base = self.stack_target(plan.steps if dynamic else None)
             return {"empty", f"on:{top}:{base}"}
         return set()
 

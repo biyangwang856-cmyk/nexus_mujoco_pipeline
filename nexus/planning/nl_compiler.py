@@ -1,4 +1,4 @@
-"""Offline scene recipes with optional, explicitly enabled Qwen planning."""
+"""Offline stage planning and scene recipes, with optional Qwen planning."""
 from dataclasses import asdict
 import json
 import re
@@ -9,6 +9,7 @@ from nexus.core.asset_registry import AssetRegistry
 from nexus.core.contracts import SceneSpec, SkillPlan
 from nexus.core.scene_registry import SceneRegistry
 from nexus.core.skill_registry import SkillRegistry
+from .stage import identifier, plan_stage, stage_instruction
 
 
 class NLCompiler:
@@ -23,7 +24,7 @@ class NLCompiler:
         if not instruction or not instruction.strip():
             raise ValueError("Provide --scene or a non-empty --instruction referencing a scene")
         lower = instruction.lower()
-        matches = [scene for scene in self.scenes.list() if scene.id.lower() in lower]
+        matches = [scene for scene in self.scenes.list() if re.search(identifier(scene.id), lower, re.I)]
         if len(matches) == 1:
             return matches[0]
         if len(matches) > 1:
@@ -39,7 +40,7 @@ class NLCompiler:
     def prompt(self, scene: SceneSpec) -> str:
         catalog = {
             "scene": asdict(scene),
-            "default_plan": asdict(self._offline(scene, "", {})),
+            "default_plan": None if scene.is_pure else asdict(self._offline(scene, "", {})),
             "scenes": [s.id for s in self.scenes.list()],
             "assets": [{"id": a.id, "description": a.description, "kind": a.kind}
                        for a in self.assets.list()],
@@ -54,6 +55,8 @@ class NLCompiler:
         if scene.plugin:
             plugin = load_plugin(scene.plugin)
             return plugin.make_plan(scene, instruction, **params)
+        if scene.is_pure:
+            return plan_stage(scene, instruction, params, self.assets.get(scene.robot).capabilities, self.skills)
         if scene.goal == "stack" and instruction:
             # Ignore the scene identifier itself when extracting ordered object role mentions.
             cleaned = re.sub(re.escape(scene.id), " ", instruction, flags=re.I)
@@ -69,6 +72,8 @@ class NLCompiler:
         if isinstance(scene, str):
             scene = self.scenes.get(scene)
         if qwen or self.api is not None:
+            if scene.is_pure:
+                stage_instruction(scene, instruction)
             try:
                 api = self.api
                 if api is None:

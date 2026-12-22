@@ -1,0 +1,14 @@
+id: o6_cleaner_stage
+description: Linker Hand O6 超声清洗工作台，配有 SCIENTZ SB-5200DTD、网篮、定时旋钮和清洗练习件
+robot: linkerhand_o6_arm
+objects: [cleaning_part]
+instruments: [scientz_cleaner]
+placement:
+  table_rgba: [0.36, 0.46, 0.51, 1]
+  positions:
+    cleaning_part: [0.26, -0.10]
+    scientz_cleaner: [0.53, 0.08, 0]
+  camera:
+    eye: [0.16, -0.80, 0.67]
+    look: [0.432, 0.015, 0.175]
+    fovy: 36

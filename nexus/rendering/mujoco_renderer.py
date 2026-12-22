@@ -11,6 +11,31 @@ import numpy as np
 from nexus.core.contracts import EpisodeBundle, check_id
 
 
+def _panel_textures(model):
+    """Recover planar UVs from a broad triangle on each thin instrument panel."""
+    for g, mat in enumerate(model.geom_matid):
+        if mat < 0 or model.geom_type[g] != mujoco.mjtGeom.mjGEOM_MESH:
+            continue
+        tex = model.mat_texid[mat, mujoco.mjtTextureRole.mjTEXROLE_RGB]
+        mesh = model.geom_dataid[g]
+        if tex < 0 or model.mesh_texcoordadr[mesh] < 0 or model.tex_nchannel[tex] < 3:
+            continue
+        half = model.geom_aabb[g, 3:]
+        if min(half) > .04 * max(half):
+            continue
+        first = model.mesh_faceadr[mesh]
+        faces = slice(first, first + model.mesh_facenum[mesh])
+        triangles = model.mesh_vert[model.mesh_vertadr[mesh] + model.mesh_face[faces]]
+        edges = triangles[:, 1:] - triangles[:, :1]
+        face = np.argmax(np.linalg.norm(np.cross(edges[:, 0], edges[:, 1]), axis=1))
+        uv = model.mesh_texcoord[model.mesh_texcoordadr[mesh] + model.mesh_facetexcoord[first + face]]
+        transform = np.linalg.pinv(edges[face]) @ (uv[1:] - uv[0])
+        shape = (model.tex_height[tex], model.tex_width[tex], model.tex_nchannel[tex])
+        start = model.tex_adr[tex]
+        pixels = model.tex_data[start:start + np.prod(shape)].reshape(shape)
+        yield g, transform, uv[0] - triangles[face, 0] @ transform, pixels[:, :, :3]
+
+
 class _RayCamera:
     """Headless perspective renderer using MuJoCo surface hits and material colors."""
 
@@ -28,6 +53,8 @@ class _RayCamera:
         use_material = (model.geom_matid >= 0) & np.all(model.geom_rgba[:, :3] == .5, axis=1)
         self.colors[use_material] = model.mat_rgba[model.geom_matid[use_material], :3]
         self.far = model.stat.extent * model.vis.map.zfar
+        self.groups = mujoco.MjvOption().geomgroup.copy()
+        self.panels = list(_panel_textures(model))
 
     def render(self, data):
         n = len(self.rays)
@@ -35,7 +62,7 @@ class _RayCamera:
         ids = np.empty(n, dtype=np.int32)
         depth = np.empty(n)
         normals = np.zeros((n, 3))
-        mujoco.mj_multiRay(self.model, data, data.cam_xpos[self.camera], rays.ravel(), None,
+        mujoco.mj_multiRay(self.model, data, data.cam_xpos[self.camera], rays.ravel(), self.groups,
                            True, -1, ids, depth, normals.ravel(), n, self.far)
         background = (ids < 0) | (depth > self.far)
         ids[background] = -1
@@ -45,6 +72,15 @@ class _RayCamera:
         rgb = np.full((n, 3), [31, 39, 50], dtype=np.uint8)
         visible = ~background
         rgb[visible] = self.colors[ids[visible]] * (255 * light[visible, None])
+        for geom, transform, bias, pixels in self.panels:
+            hit = np.flatnonzero(ids == geom)
+            if not len(hit):
+                continue
+            points = data.cam_xpos[self.camera] + rays[hit] * depth[hit, None]
+            local = (points - data.geom_xpos[geom]) @ data.geom_xmat[geom].reshape(3, 3)
+            uv = np.clip(local @ transform + bias, 0, 1)
+            u, v = np.rint(uv * (np.array(pixels.shape[1::-1]) - 1)).astype(int).T
+            rgb[hit] = pixels[v, u] * (.3 + .7 * light[hit, None])
         return rgb.reshape(*self.shape, 3), depth.reshape(self.shape), ids.reshape(self.shape)
 
 

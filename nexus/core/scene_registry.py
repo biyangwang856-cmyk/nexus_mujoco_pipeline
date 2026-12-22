@@ -40,8 +40,12 @@ class SceneRegistry:
         if scene.id in self._scenes and not overwrite:
             raise FileExistsError(scene.id)
         path.parent.mkdir(parents=True, exist_ok=True)
+        doc = asdict(scene)
+        for key in ("plugin", "goal", "steps", "params", "cameras"):
+            if not doc[key]:
+                del doc[key]
         with path.open("w" if overwrite else "x", encoding="utf-8") as stream:
-            yaml.safe_dump(asdict(scene), stream, allow_unicode=True, sort_keys=False)
+            yaml.safe_dump(doc, stream, allow_unicode=True, sort_keys=False)
         self._scenes[scene.id] = scene
         if self.root.resolve() == (ROOT / "library/scenes").resolve():
             from .scene_catalog import update_scene_catalog

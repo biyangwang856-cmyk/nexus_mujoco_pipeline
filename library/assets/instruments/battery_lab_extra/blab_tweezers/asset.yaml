@@ -5,3 +5,7 @@ mjcf: assets/battery-lab-full/instruments/tweezers.xml
 metadata:
   source: SeolforFiver/battery-lab-mujoco
   upstream_path: instruments/tweezers.xml
+  body: tweezers
+  sha256: 816ff46c207b0b762ea673a8fbd157d73073bc2ce23def7894d3a615bdd16939
+geometry:
+  type: lab_part

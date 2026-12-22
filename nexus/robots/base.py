@@ -7,6 +7,13 @@ class RobotAdapter(ABC):
     camera_names: tuple[str, ...]
     capabilities: tuple[str, ...]
     tcp_position: Sequence[float]
+    finger_bodies: tuple[str, ...] = ()
+    thumb_bodies: tuple[str, ...] = ()
+    opposing_bodies: tuple[str, ...] = ()
+
+    def observe(self, sample) -> dict:
+        """Return extra measurements from the forwarded, time-aligned MjData copy."""
+        return {}
 
     @abstractmethod
     def ik(self, pos: Sequence[float], quat: Sequence[float] | None = None):

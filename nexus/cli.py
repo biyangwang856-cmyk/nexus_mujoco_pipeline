@@ -148,7 +148,7 @@ def dispatch(args):
         for name in names:
             if assets.get(name).kind != kind:
                 raise ValueError(f"Expected {kind} for {name}")
-    if scene.steps or scene.plugin or scene.goal:
+    if not scene.is_pure:
         planner.compile(scene)
     if args.op == "save":
         return asdict(scenes.save(scene, args.overwrite))

@@ -39,7 +39,9 @@ class SceneGates:
         for contact in data.contact:
             for geom, other in (contact.geom, contact.geom[::-1]):
                 root = model.body_rootid[model.geom_bodyid[geom]]
-                if model.geom(other).name == meta.get("support", "table") and contact.efc_address >= 0:
+                obj = meta.get("objects", {}).get(model.body(root).name, {})
+                support = obj.get("support", meta.get("support", "table"))
+                if model.geom(other).name == support and contact.efc_address >= 0:
                     supported.add(root)
         for i in free:
             name = model.body(i).name

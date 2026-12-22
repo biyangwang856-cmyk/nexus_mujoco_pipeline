@@ -3,12 +3,67 @@
 Distilled from the 15-stage G2/O6 coin-cell workflow and shared across G2/O6 laboratory
 workstations (including ultrasonic cleaning, balance operation, pipetting, and crimping).
 """
+import numpy as np
+
 from nexus.core.contracts import SkillSpec
 from nexus.core.skill_registry import BaseSkill, register_skill
+
+from .o6_tools import (
+    O6BimanualPipetteDose, O6PowerGraspLever, O6TweezerGraspPark, O6TweezerMicroManipulate,
+)
 
 _DEX = ("dexterous_o6",)
 _HAND = {"type": "string", "enum": ["left", "right"]}
 _OBJ = {"type": "string", "role": "object"}
+
+
+def _load(frame, name, bodies):
+    return sum(force for a, b, force in frame["contacts"]
+               if (name == a and b in bodies) or (name == b and a in bodies))
+
+
+def _digits(frame, hand, group="finger_bodies"):
+    return {n for n in frame[group] if n.startswith(hand[0] + "h_")}
+
+
+def _free_table_spot(ctx, name):
+    """Find a nearby drop point with enough clearance for the fingers."""
+    m, d = ctx.model, ctx.data
+    table = m.geom("table").id
+    center, size = d.geom_xpos[table], m.geom_size[table]
+    origin = d.body(name).xpos[:2]
+    margin = .05 + max(ctx.meta["objects"][name]["half_size"][:2])
+    ids = np.flatnonzero((m.geom_contype | m.geom_conaffinity) & (np.arange(m.ngeom) != table))
+    rotation = d.geom_xmat[ids].reshape(-1, 3, 3)
+    bounds = m.geom_aabb[ids]
+    xy = (d.geom_xpos[ids] + (rotation @ bounds[:, :3, None])[:, :, 0])[:, :2]
+    half = (abs(rotation) @ bounds[:, 3:, None])[:, :2, 0]
+    for distance in (.12, .2, .3):
+        for angle in np.arange(8)*np.pi/4:
+            point = origin + distance * np.array([np.cos(angle), np.sin(angle)])
+            if np.any(abs(point-center[:2]) + margin > size[:2]):
+                continue
+            if not np.any(np.all(abs(xy-point) < half + margin, axis=1)):
+                return np.r_[point, center[2]+size[2]], .08
+    raise ValueError("No clear tabletop placement within reach")
+
+
+def _surface(ctx, target):
+    """Center of the widest supporting face and clearance above its housing."""
+    m, d = ctx.model, ctx.data
+    body = m.body(target)
+    collision = m.geom_contype | m.geom_conaffinity
+    ids = np.flatnonzero((m.geom_bodyid == body.id) & collision)
+    if not len(ids):
+        raise ValueError(f"No supporting geometry on {target}")
+    half = np.abs(d.geom_xmat[ids].reshape(-1, 3, 3)) @ m.geom_aabb[ids, 3:, None]
+    g = np.argmax(half[:, 0, 0] * half[:, 1, 0])
+    point = d.geom_xpos[ids[g]] + [0, 0, half[g, 2, 0]]
+    parent = m.body_parentid[body.id]
+    housing = np.flatnonzero((m.geom_bodyid == parent) & collision) if parent else ids
+    rim = max((d.geom_xpos[i, 2] + abs(d.geom_xmat[i].reshape(3, 3)[2]) @ m.geom_aabb[i, 3:]
+               for i in housing), default=point[2])
+    return point, max(.08, rim - point[2] + .06)
 
 
 @register_skill
@@ -18,25 +73,81 @@ class O6PrecisionPinchPlace(BaseSkill):
     spec = SkillSpec(
         name="o6_precision_pinch_place",
         description="使用 Linker O6 拇指与食指指尖精密捏取目标物体并平稳放置到指定目标位（适用于扣式电池成品取放、超声清洗练习件入篮/取回）",
-        parameters={"object": _OBJ, "target": {"type": "string"}, "hand": _HAND},
+        parameters={"object": _OBJ, "target": {"type": "string", "role": "target"}, "hand": _HAND},
         preconditions=("empty",),
         effects=("at:{object}:{target}",),
         capabilities=_DEX,
     )
 
-    def execute(self, ctx, **params):
-        raise RuntimeError("o6_precision_pinch_place runs via a G2/O6 dexterous-hand plugin runtime")
+    def execute(self, ctx, *, object, target, hand):
+        robot = ctx.robot
+        obj = ctx.data.body(object)
+        half = ctx.meta["objects"][object]["half_size"]
+        robot.pinch_object(object, hand)
+        support, clearance = (_free_table_spot(ctx, object) if target == "table"
+                              else _surface(ctx, target))
+        safe_z = max(obj.xpos[2] + .08, support[2] + clearance)
+
+        def carry(point, duration):
+            # Correct the measured offset after lift and any small slip in transit.
+            tcp, quat = robot.palm_pose(hand)
+            robot.move_palm(tcp + point - obj.xpos, quat, hand, duration)
+
+        carry(np.r_[obj.xpos[:2], safe_z], .7)
+        carry(np.r_[support[:2], safe_z], .8)
+        if target != "table":
+            support, _ = _surface(ctx, target)
+        carry(support + [0, 0, half[2] + .008], .56)
+        robot.release_hand(hand)
+        tcp, quat = robot.palm_pose(hand)
+        robot.move_palm(np.r_[tcp[:2], safe_z], quat, hand, .52)
+        robot.wait(.16)
+
+    def verify(self, evidence, *, object, target, hand):
+        frames = evidence.frames
+        if len(frames) < 20:
+            return False
+        start = np.asarray(frames[0]["positions"][object])
+        held = [f["positions"][object] for f in frames
+                if f["positions"][object][2] > start[2] + .015
+                and all(_load(f, object, _digits(f, hand, group)) > .05
+                        for group in ("thumb_bodies", "opposing_bodies"))]
+        tail = frames[-15:] + evidence.settled
+        pos = np.array([f["positions"][object] for f in tail])
+        travel = np.linalg.norm(pos[-1, :2] - start[:2])
+        if (len(held) < 5 or np.linalg.norm(np.ptp(held, axis=0)[:2]) < travel*.75
+                or np.ptp(pos, axis=0).max() > .0005):
+            return False
+        if not all(_load(f, object, {target}) > 0 and not _load(f, object, f["finger_bodies"])
+                   for f in tail):
+            return False
+        if target == "table":
+            return True
+        objects = evidence.meta["objects"]
+        if target in objects:
+            delta = pos - np.array([f["positions"][target] for f in tail])
+            half = np.asarray(objects[target]["half_size"])
+            if "inner_radius" in objects[target]:
+                radius = objects[object]["half_size"][0]
+                return bool(np.all(np.linalg.norm(delta[:, :2], axis=1) + radius
+                                   <= objects[target]["inner_radius"]) and np.all(abs(delta[:, 2]) < half[2]))
+            return bool(np.all(abs(delta[:, :2]) <= half[:2]) and np.all(delta[:, 2] > 0))
+        zone = target + "_zone"
+        if zone in tail[0]["sites"]:
+            offset = pos - np.array([f["sites"][zone] for f in tail])
+            return bool(np.all(abs(offset) <= evidence.meta["zones"][zone]))
+        return True
 
 
 @register_skill
 class O6FingerTwistAndPress(BaseSkill):
-    """Thumb-index rotary twist and axial press (Stage 14 relief valve & SCIENTZ ultrasonic cleaner dial)."""
+    """Fingertip rotary twist and axial press (Stage 14 relief valve & SCIENTZ ultrasonic cleaner dial)."""
 
     spec = SkillSpec(
         name="o6_finger_twist_and_press",
-        description="使用 Linker O6 拇指与食指捏合旋转旋钮/阀门或轴向按压确认启动（适用于 MSK-110 卸压阀、SCIENTZ 超声清洗仪定时旋钮）",
+        description="使用 Linker O6 指尖摩擦旋转旋钮/阀门或轴向按压确认启动（适用于 MSK-110 卸压阀、SCIENTZ 超声清洗仪定时旋钮）",
         parameters={
-            "target": {"type": "string"},
+            "target": {"type": "string", "role": "target"},
             "hand": _HAND,
             "action": {"type": "string", "enum": ["twist_cw", "twist_ccw", "press_confirm", "press_start"]},
             "value": {"type": "number", "required": False},
@@ -46,81 +157,35 @@ class O6FingerTwistAndPress(BaseSkill):
         capabilities=_DEX,
     )
 
-    def execute(self, ctx, **params):
-        raise RuntimeError("o6_finger_twist_and_press runs via a G2/O6 dexterous-hand plugin runtime")
+    def execute(self, ctx, *, target, hand, action, value=1):
+        if action.startswith("twist_"):
+            ctx.robot.twist_target(target, action.removeprefix("twist_"), value, hand)
+        else:
+            ctx.robot.press_target(target, hand)
 
-
-@register_skill
-class O6TweezerGraspPark(BaseSkill):
-    """Five-finger wrap grasp and return of precision tweezers (Stages 1, 2, 12)."""
-
-    spec = SkillSpec(
-        name="o6_tweezer_grasp_park",
-        description="使用 Linker O6 五指包握精密镊子、旋腕对槽或归位至蓝/红盖支架",
-        parameters={"hand": _HAND, "mode": {"type": "string", "enum": ["pickup", "align_slot", "park"]}},
-        preconditions=(),
-        effects=("tweezer_state:{mode}",),
-        capabilities=_DEX,
-    )
-
-    def execute(self, ctx, **params):
-        raise RuntimeError("o6_tweezer_grasp_park runs via a G2/O6 dexterous-hand plugin runtime")
-
-
-@register_skill
-class O6TweezerMicroManipulate(BaseSkill):
-    """Thumb-index driven tweezer micro-pick, placement, and sub-mm leveling (Stages 3–6, 9–11)."""
-
-    spec = SkillSpec(
-        name="o6_tweezer_micro_manipulate",
-        description="通过 O6 拇指/食指捏合驱动镊尖闭合，完成薄片/底壳/隔膜/垫片/顶盖的夹取、微调对齐与入模",
-        parameters={
-            "object": _OBJ,
-            "target": {"type": "string"},
-            "hand": _HAND,
-            "operation": {"type": "string", "enum": ["seat", "place", "nudge_align", "level", "load_die"]},
-        },
-        preconditions=(),
-        effects=("micro_placed:{object}:{target}",),
-        capabilities=_DEX,
-    )
-
-    def execute(self, ctx, **params):
-        raise RuntimeError("o6_tweezer_micro_manipulate runs via a G2/O6 dexterous-hand plugin runtime")
-
-
-@register_skill
-class O6BimanualPipetteDose(BaseSkill):
-    """Left O6 tripod hold + right O6 pinky plunger actuation for 100 uL dosing (Stages 7–8)."""
-
-    spec = SkillSpec(
-        name="o6_bimanual_pipette_dose",
-        description="双灵巧手协同移液：左手拇/食/中三指稳持移液枪，右手小指精准按压与释放活塞完成吸液/滴加",
-        parameters={
-            "phase": {"type": "string", "enum": ["aspirate", "dispense"]},
-            "dose_ul": {"type": "number", "minimum": 10, "maximum": 100},
-        },
-        preconditions=(),
-        effects=("pipette_phase:{phase}",),
-        capabilities=_DEX,
-    )
-
-    def execute(self, ctx, **params):
-        raise RuntimeError("o6_bimanual_pipette_dose runs via a G2/O6 dexterous-hand plugin runtime")
-
-
-@register_skill
-class O6PowerGraspLever(BaseSkill):
-    """Full-palm five-finger power grasp for hydraulic press lever actuation (Stage 13)."""
-
-    spec = SkillSpec(
-        name="o6_power_grasp_lever",
-        description="使用 Linker O6 全掌五指力握（Power Grasp）驱动 MSK-110 手动液压压杆完成往复压封",
-        parameters={"target": {"type": "string"}, "hand": _HAND},
-        preconditions=(),
-        effects=("lever_cycled:{target}",),
-        capabilities=_DEX,
-    )
-
-    def execute(self, ctx, **params):
-        raise RuntimeError("o6_power_grasp_lever runs via a G2/O6 dexterous-hand plugin runtime")
+    def verify(self, evidence, *, target, hand, action, value=1):
+        frames = evidence.frames
+        if not frames:
+            return False
+        first = frames[0]
+        twist = action.startswith("twist_")
+        kind = "hinge" if twist else "slide"
+        joints = [j for j, b in first["joint_bodies"].items()
+                  if b == target and first["joint_types"][j] == kind]
+        if len(joints) != 1:
+            return False
+        joint = joints[0]
+        travel = [f["joints"][joint] - first["joints"][joint] for f in frames
+                  if _load(f, target, _digits(f, hand)) > .01]
+        if not travel:
+            return False
+        if not twist:
+            return bool(np.max(np.abs(travel)) > .0005)
+        sign = -1 if action == "twist_ccw" else 1
+        expected = 2*np.pi*value
+        if joint in first["joint_ranges"]:
+            bound = first["joint_ranges"][joint][int(sign > 0)]
+            expected = min(expected, abs(bound - first["joints"][joint]))
+        final = sign * (frames[-1]["joints"][joint] - first["joints"][joint])
+        return bool(expected > 0 and np.ptp(travel) > .4*expected
+                    and abs(final - expected) <= max(.08, .1*expected))

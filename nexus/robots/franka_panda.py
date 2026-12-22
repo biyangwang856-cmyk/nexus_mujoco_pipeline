@@ -7,6 +7,7 @@ import mujoco
 import numpy as np
 
 from nexus.robots.base import RobotAdapter
+from nexus.robots.registry import register_robot_adapter
 
 
 _ARM = tuple(f"panda_joint{i}" for i in range(1, 8))
@@ -23,6 +24,7 @@ def initialize(model: mujoco.MjModel, data: mujoco.MjData) -> None:
     mujoco.mj_forward(model, data)
 
 
+@register_robot_adapter(("franka_panda",))
 class FrankaPandaAdapter(RobotAdapter):
     camera_names = ("workcell", "wrist")
     capabilities = ("manipulation",)
@@ -44,6 +46,10 @@ class FrankaPandaAdapter(RobotAdapter):
     @property
     def tcp_position(self) -> np.ndarray:
         return self.data.site_xpos[self._tcp].copy()
+
+    def observe(self, sample: mujoco.MjData) -> dict:
+        return {"tcp": sample.site_xpos[self._tcp].tolist(),
+                "finger_opening": [float(sample.joint(name).qpos[0]) for name in _FINGERS]}
 
     def ik(self, pos: Sequence[float], quat: Sequence[float] | None = None) -> np.ndarray:
         """Return seven joint angles without perturbing the simulated state."""

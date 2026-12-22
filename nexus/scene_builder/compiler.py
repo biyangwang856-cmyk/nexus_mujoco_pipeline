@@ -12,6 +12,8 @@ from nexus.core.asset_registry import AssetRegistry, load_model_spec, object_bou
 from nexus.core.contracts import SceneSpec, SkillPlan
 from nexus.core.scene_registry import SceneRegistry
 from .gates import SceneGates
+from .lab_parts import lab_part
+from .o6_carrier import camera_axes, vec
 
 
 def _place(placement, objects, seed):
@@ -75,21 +77,39 @@ class SceneCompiler:
             return plugin.build_scene(scene, output, seed, plan or plugin.make_plan(scene))
         model = load_model_spec(robot)
         model.worldbody.add_geom(name="table", type=mj.mjtGeom.mjGEOM_BOX,
-                                 pos=[.4, 0, -.025], size=[.6, .5, .025], rgba=[.56, .57, .53, 1])
+                                 pos=[.4, 0, -.025], size=[.6, .5, .025],
+                                 rgba=scene.placement.get("table_rgba", [.56, .57, .53, 1]))
         model.worldbody.add_light(pos=[.4, -.4, 1.4], dir=[0, .25, -1])
         objects, parts = {}, {}
         for name in scene.objects + scene.instruments:
             asset = self.assets.get(name)
             if asset.kind != ("object" if name in scene.objects else "instrument"):
                 raise ValueError(f"Incorrect kind for {name}")
-            part = parts[name] = load_model_spec(asset)
+            part = parts[name] = (lab_part(asset) if asset.metadata.get("plugin") == "battery_lab"
+                                  else load_model_spec(asset))
             if asset.kind == "object":
                 low, high = object_bounds(part.compile(), name)
                 objects[name] = {"half_size": np.maximum(-low, high).tolist(), "rest_z": float(-low[2])}
+        if "case_shell" in objects and self.assets.get("case_shell").metadata.get("plugin") == "battery_lab":
+            objects["case_shell"]["inner_radius"] = .009
         _place(scene.placement, objects, seed)
+        for name, stand in scene.placement.get("supports", {}).items():
+            obj = objects[name]
+            height, radius = stand["height"], stand["radius"]
+            obj["pos"][2] += height
+            obj["support"] = name + "_stand"
+            model.worldbody.add_geom(name=obj["support"], type=mj.mjtGeom.mjGEOM_CYLINDER,
+                                     pos=[*obj["pos"][:2], height/2], size=[radius, height/2, 0],
+                                     rgba=[.2, .38, .47, 1])
         for name, part in parts.items():
             if name in objects:
                 part.body(name).pos = objects[name]["pos"]
+            elif name in scene.placement.get("positions", {}):
+                part.worldbody.first_body().pos = scene.placement["positions"][name]
+            asset = self.assets.get(name)
+            if asset.metadata.get("plugin") == "battery_lab" or asset.geometry.get("type") == "lab_part":
+                model.attach(part, prefix=f"lab__{name}__", frame=model.worldbody.add_frame())
+                continue
             model.attach(part, prefix=name + "_", frame=model.worldbody.add_frame())
             if name in objects:
                 model.body(f"{name}_{name}").name = name
@@ -97,13 +117,25 @@ class SceneCompiler:
                     model.geom(f"{name}_{name}_geom").name = f"{name}_geom"
                     model.joint(f"{name}_{name}_free").name = f"{name}_free"
         root = ET.fromstring(model.to_xml())
+        # Preserve the registered sub-body and joint names used in physical evidence.
+        for element in root.iter():
+            for key, value in element.attrib.items():
+                if key not in ("class", "childclass") and value.startswith("lab__"):
+                    element.set(key, value.split("__", 2)[-1])
         # MjSpec serializes at limited precision. Keep sampled coordinates exact for replay.
         for name, obj in objects.items():
             root.find(f".//body[@name='{name}']").set("pos", " ".join(map(str, obj["pos"])))
+        if camera := scene.placement.get("camera"):
+            direction = np.subtract(camera["look"], camera["eye"])
+            root.find(".//camera[@name='workcell']").attrib.pop("quat", None)
+            root.find(".//camera[@name='workcell']").attrib.update(
+                pos=vec(camera["eye"]), xyaxes=camera_axes(direction), fovy=str(camera["fovy"]))
         _bundle_files(root, output)
         xml = output / "scene.xml"
         ET.ElementTree(root).write(xml, encoding="utf-8")
-        meta = dict(id=scene.id, goal=scene.goal, seed=seed, robot=robot.id, cameras=list(robot.cameras),
+        meta = dict(id=scene.id, goal=scene.goal, seed=seed, robot=robot.id, cameras=list(scene.cameras or robot.cameras),
+                    zones={site.get("name"): list(map(float, site.get("size").split()))
+                           for site in root.iter("site") if site.get("name", "").endswith("_zone")},
                     support="table", objects=objects, instruments=scene.instruments)
         meta["gates"] = SceneGates.verify(xml, meta)
         (output / "scene_meta.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False) + "\n")

@@ -2,7 +2,7 @@
 
 > **维护约定**：本手册记录 `library/scenes/` 中全部已注册场景。每次通过 `nexus scene save` 或 `SceneRegistry.save()` 注册新场景时，系统会自动刷新本文件；也可随时运行 `.venv/bin/python -m nexus.cli scene catalog` 重新生成。
 
-当前已注册场景总数：**16**
+当前已注册场景总数：**18**
 
 | 场景全景图 | 场景代号 | 包含资产（机器人 / 仪器 / 物体） |
 | :---: | :--- | :--- |
@@ -19,6 +19,8 @@
 | ![g2_o6_ultrasonic_clean](scene_previews/g2_o6_ultrasonic_clean.png) | **`g2_o6_ultrasonic_clean`**<br>使用 G2 双臂与双 Linker Hand O6 灵巧手（非平行夹爪）完成 SCIENTZ SB-5200DTD 超声波清洗全流程：指尖捏取入篮、拧旋钮定时、按压确认与启动、等待结束并取回交接位 | **机器人**：`g2_o6`<br>**仪器**：`scientz_cleaner`<br>**物体**：`cleaning_part` |
 | ![g2_o6_v2_centrifuge](scene_previews/g2_o6_v2_centrifuge.png) | **`g2_o6_v2_centrifuge`**<br>G2_crsB_o6_v2 双灵巧手完成 HERMLE Z 32 HK 离心机取放管、DEMO-01 离心、取管回架并结尾闭盖 | **机器人**：`g2crsb_o6_v2`<br>**仪器**：`hermle_z32hk`<br>**物体**：`sample_tube` |
 | ![g2_o6_v2_crimp](scene_previews/g2_o6_v2_crimp.png) | **`g2_o6_v2_crimp`**<br>G2_crsB_o6_v2 灵巧手 23 步自主镊子叠片装配与裸手 MSK-110 压合封口（Task 5） | **机器人**：`g2crsb_o6_v2`<br>**仪器**：`msk110_crimper`<br>**物体**：`case_shell`、`graphite_layer`、`separator`、`zinc_sheet`、`spring_washer` |
+| ![o6_cleaner_stage](scene_previews/o6_cleaner_stage.png) | **`o6_cleaner_stage`**<br>Linker Hand O6 超声清洗工作台，配有 SCIENTZ SB-5200DTD、网篮、定时旋钮和清洗练习件 | **机器人**：`linkerhand_o6_arm`<br>**仪器**：`scientz_cleaner`<br>**物体**：`cleaning_part` |
+| ![o6_coin_cell_stage](scene_previews/o6_coin_cell_stage.png) | **`o6_coin_cell_stage`**<br>Linker Hand O6 扣式电池工作台，配有底壳、隔膜和 MSK-110 压封机 | **机器人**：`linkerhand_o6_arm`<br>**仪器**：`msk110_crimper`<br>**物体**：`case_shell`、`separator` |
 | *(待生成全景图：运行 `nexus scene catalog` 或补充授权资产包)* | **`phone_in_box`**<br>用 G2 右臂把手机放进开口手机盒中 | **机器人**：`g2crsb90d`<br>**物体**：`phone`、`phone_box` |
 | *(待生成全景图：运行 `nexus scene catalog` 或补充授权资产包)* | **`phone_on_table`**<br>用 G2 右臂拿起手机并放回桌面原位 | **机器人**：`g2crsb90d`<br>**物体**：`phone`、`phone_box` |
 | ![weigh_sample](scene_previews/weigh_sample.png) | **`weigh_sample`**<br>用 G2 右臂在 XPR204E 分析天平上完成 1.25 g 样品倒样称重 | **机器人**：`g2crsb90d`<br>**仪器**：`xpr204e_balance`<br>**物体**：`petri_dish`、`sample_vial_weigh` |

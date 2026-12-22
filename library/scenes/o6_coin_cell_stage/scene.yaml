@@ -1,0 +1,17 @@
+id: o6_coin_cell_stage
+description: Linker Hand O6 扣式电池工作台，配有底壳、隔膜和 MSK-110 压封机
+robot: linkerhand_o6_arm
+objects: [case_shell, separator]
+instruments: [msk110_crimper]
+placement:
+  table_rgba: [0.36, 0.46, 0.51, 1]
+  positions:
+    separator: [0.28, -0.1]
+    case_shell: [0.40, -0.1]
+    msk110_crimper: [0.46, 0.13, 0]
+  supports:
+    separator: {height: 0.018, radius: 0.0045}
+  camera:
+    eye: [0.39, -0.51, 0.28]
+    look: [0.345, -0.06, 0.078]
+    fovy: 32

@@ -430,3 +430,12 @@ def swap_g2_to_o6_v2(root, o6_assets_dir):
                 contact_section.append(ex)
 
     return root
+
+
+# Public names for adapters sharing the primitive/closure interface.
+O6_PROFILES = frozenset(O6_PRIMITIVES) | {"pinch_3finger", "tube_wrap", "well_pinch", "well_pinch_tucked"}
+
+
+def o6_thumb_and_opposing_contacts(plant, object_body, side="r", min_force=.05):
+    """Require both groups to be carrying normal load on the same body."""
+    return min(o6_finger_loads(plant, object_body, side)) > min_force

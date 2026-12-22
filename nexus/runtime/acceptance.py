@@ -38,7 +38,11 @@ def verify_episode(scene: SceneSpec, plan: SkillPlan, frames: list[dict], meta: 
         start, end = span
         skill = skills.get(step["skill"])()
         params = {k: v for k, v in step.items() if k != "skill"}
-        checks[f"{i + 1}_{step['skill']}"] = bool(skill.verify(EpisodeEvidence(frames[start:end], meta), **params))
-    if scene.goal == "stack":
-        checks.update(verify_stack(frames, *scene.stack_target()))
+        # A later call on the same object can supersede this placement.
+        superseded = "object" in params and any(other.get("object") == params["object"]
+                                                for other in plan.steps[i+1:])
+        evidence = EpisodeEvidence(frames[start:end], meta, [] if superseded else frames[-15:])
+        checks[f"{i + 1}_{step['skill']}"] = bool(skill.verify(evidence, **params))
+    if plan.goal == "stack":
+        checks.update(verify_stack(frames, *scene.stack_target(plan.steps if scene.is_pure else None)))
     return AcceptanceReport(all(checks.values()), checks, details)

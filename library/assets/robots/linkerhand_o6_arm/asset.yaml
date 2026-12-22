@@ -1,0 +1,9 @@
+id: linkerhand_o6_arm
+kind: robot
+description: Six-axis wrist carrier with official Linker Hand O6 right hand 灵巧手
+capabilities: [manipulation, dexterous_o6]
+cameras: [workcell, wrist]
+geometry:
+  type: o6_carrier
+metadata:
+  source: assets/linkerhand_o6/linkerhand_o6_right.xml

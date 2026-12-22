@@ -1,0 +1,84 @@
+import mujoco as mj
+import numpy as np
+from nexus.core.asset_registry import AssetRegistry, load_model_spec
+from nexus.scene_builder.compiler import SceneCompiler
+
+
+def test_carrier_uses_official_meshes_and_mimic():
+    model = load_model_spec(AssetRegistry().get("linkerhand_o6_arm")).compile()
+    assert model.nu == 12
+    assert model.nmesh == 24
+    assert np.all(model.eq_type == mj.mjtEq.mjEQ_JOINT)
+    np.testing.assert_allclose(model.eq_data[:, 1], [1.86, .89, .89, .89, .89])
+    for finger in ("thumb", "index"):
+        geom = model.geom(f"rh_{finger}_distal_col_geom")
+        assert geom.type[0] == mj.mjtGeom.mjGEOM_MESH and geom.contype[0]
+
+
+def test_wafer_has_edge_clearance_and_open_case(tmp_path):
+    xml, meta = SceneCompiler().compile("o6_coin_cell_stage", tmp_path)
+    model = mj.MjModel.from_xml_path(str(xml))
+    assert model.body("case_shell").geomnum[0] > 2
+    assert meta["objects"]["separator"]["pos"][2] > .01
+    assert model.body("press").id
+    assert model.body("separator").mass[0] == .000065
+
+
+def test_headless_panel_uses_asset_texture(tmp_path):
+    from nexus.rendering.mujoco_renderer import _RayCamera
+
+    xml, _ = SceneCompiler().compile("o6_cleaner_stage", tmp_path)
+    model = mj.MjModel.from_xml_path(str(xml))
+    data = mj.MjData(model)
+    mj.mj_forward(model, data)
+    rgb, _, ids = _RayCamera(model, model.camera("workcell").id, 320, 240).render(data)
+    assert np.ptp(rgb[ids == model.geom("uc_art").id], axis=0).max() > 100
+    assert not np.any(ids == model.geom("uc_chassis").id)
+
+
+def test_spoked_valve_and_axial_button_use_finger_contact(tmp_path):
+    from nexus.planning.nl_compiler import NLCompiler
+    from nexus.runtime.runner import EpisodeRunner
+    compiler = NLCompiler()
+    for stage, request, joint, threshold in [
+        ("o6_coin_cell_stage", "turn the release valve", "press_valve_hinge", 1.4),
+        ("o6_cleaner_stage", "press the dial", "uc_slide_right", .001),
+    ]:
+        scene = compiler.scenes.get(stage)
+        plan = compiler.compile(scene, request)
+        bundle = EpisodeRunner().run(scene, plan, tmp_path / stage)
+        assert bundle.acceptance.accepted
+        assert max(f["joints"][joint] for f in bundle.frames) > threshold
+
+
+def test_terminal_check_rejects_late_displacement(tmp_path):
+    from nexus.planning.nl_compiler import NLCompiler
+    from nexus.runtime.acceptance import verify_episode
+    from nexus.runtime.runner import EpisodeRunner
+    import json
+
+    compiler = NLCompiler()
+    scene = compiler.scenes.get("o6_coin_cell_stage")
+    plan = compiler.compile(scene, "place the separator inside the case")
+    runner = EpisodeRunner()
+    episode = runner.run(scene, plan, tmp_path)
+    assert episode.acceptance.accepted
+    meta = json.loads((tmp_path / "scene_meta.json").read_text())
+    spans = episode.acceptance.details["spans"]
+    episode.frames[-1]["contacts"] = []
+    report = verify_episode(scene, plan, episode.frames, meta, spans, runner.skills)
+    assert not report.accepted
+
+
+def test_table_destination_is_clear_of_instrument(tmp_path):
+    from nexus.planning.nl_compiler import NLCompiler
+    from nexus.runtime.runner import EpisodeRunner
+
+    compiler = NLCompiler()
+    scene = compiler.scenes.get("o6_cleaner_stage")
+    plan = compiler.compile(scene, "place the cleaning part on the table")
+    episode = EpisodeRunner().run(scene, plan, tmp_path)
+    assert episode.acceptance.accepted
+    x, y, z = episode.frames[-1]["positions"]["cleaning_part"]
+    assert abs(z - .01) < .001
+    assert np.linalg.norm([x-.26, y+.1]) > .05
