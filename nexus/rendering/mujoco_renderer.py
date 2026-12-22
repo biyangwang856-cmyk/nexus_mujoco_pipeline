@@ -67,11 +67,18 @@ class _RayCamera:
         background = (ids < 0) | (depth > self.far)
         ids[background] = -1
         depth[background] = self.far
-        # One diffuse light and an ambient term keep the fingers visible from the wrist.
-        light = .45 + .55 * np.clip(normals @ np.array([.3, -.4, .866]), 0, 1)
+        # Approximate each light by its forward direction in world coordinates.
+        active = self.model.light_active
+        if active.any():
+            cosine = np.clip(normals @ -data.light_xdir[active].T, 0, 1)
+            diffuse = cosine @ self.model.light_diffuse[active]
+            ambient = self.model.light_ambient[active].sum(axis=0)
+            light = np.clip(.3 + ambient + diffuse, 0, 1)
+        else:
+            light = .45 + .55 * np.clip(normals @ np.array([.3, -.4, .866]), 0, 1)[:, None]
         rgb = np.full((n, 3), [31, 39, 50], dtype=np.uint8)
         visible = ~background
-        rgb[visible] = self.colors[ids[visible]] * (255 * light[visible, None])
+        rgb[visible] = self.colors[ids[visible]] * (255 * light[visible])
         for geom, transform, bias, pixels in self.panels:
             hit = np.flatnonzero(ids == geom)
             if not len(hit):
@@ -80,7 +87,7 @@ class _RayCamera:
             local = (points - data.geom_xpos[geom]) @ data.geom_xmat[geom].reshape(3, 3)
             uv = np.clip(local @ transform + bias, 0, 1)
             u, v = np.rint(uv * (np.array(pixels.shape[1::-1]) - 1)).astype(int).T
-            rgb[hit] = pixels[v, u] * (.3 + .7 * light[hit, None])
+            rgb[hit] = pixels[v, u] * (.3 + .7 * light[hit])
         return rgb.reshape(*self.shape, 3), depth.reshape(self.shape), ids.reshape(self.shape)
 
 
@@ -109,7 +116,7 @@ def _open_renderer(model, width, height):
 
 
 def render_episode(bundle: EpisodeBundle, output: Path, width: int = 160,
-                   height: int = 120) -> dict[str, dict[str, Path]]:
+                   height: int = 120, *, rgb_only: bool = False) -> dict[str, dict[str, Path]]:
     """Write H.264, metric depth and int32 geom IDs (-1 background) per camera."""
     if not bundle.scene_xml or not bundle.frames or not bundle.cameras or bundle.fps <= 0:
         raise ValueError("Rendering requires a scene, frames, cameras and a positive fps")
@@ -130,11 +137,12 @@ def render_episode(bundle: EpisodeBundle, output: Path, width: int = 160,
     shape = (len(bundle.frames), height, width)
     try:
         for name, camera in cameras.items():
-            paths = {"rgb": output / f"{name}.mp4", "depth": output / f"{name}.depth.npy",
-                     "segmentation": output / f"{name}.segmentation.npy"}
+            paths = {"rgb": output / f"{name}.mp4"}
             cpu = _RayCamera(model, camera, width, height) if renderer is None else None
-            depth = np.lib.format.open_memmap(paths["depth"], "w+", np.float32, shape)
-            mask = np.lib.format.open_memmap(paths["segmentation"], "w+", np.int32, shape)
+            if not rgb_only:
+                paths.update(depth=output / f"{name}.depth.npy", segmentation=output / f"{name}.segmentation.npy")
+                depth = np.lib.format.open_memmap(paths["depth"], "w+", np.float32, shape)
+                mask = np.lib.format.open_memmap(paths["segmentation"], "w+", np.int32, shape)
             with av.open(str(paths["rgb"]), "w") as video:
                 stream = video.add_stream("libx264", rate=bundle.fps)
                 codec = stream.codec_context
@@ -146,14 +154,22 @@ def render_episode(bundle: EpisodeBundle, output: Path, width: int = 160,
                     data.qpos[:] = frame["qpos"]
                     data.ctrl[:] = frame["ctrl"]
                     mujoco.mj_forward(model, data)
-                    rgb, depth[i], mask[i] = (cpu.render(data) if cpu else
-                                               _gl_frame(renderer, data, camera))
+                    if rgb_only:
+                        if cpu:
+                            rgb = cpu.render(data)[0]
+                        else:
+                            renderer.update_scene(data, camera=camera)
+                            rgb = renderer.render()
+                    else:
+                        rgb, depth[i], mask[i] = (cpu.render(data) if cpu else
+                                                   _gl_frame(renderer, data, camera))
                     image = av.VideoFrame.from_ndarray(rgb, format="rgb24")
                     image.pts = i
                     video.mux(stream.encode(image))
                 video.mux(stream.encode())
-            depth.flush()
-            mask.flush()
+            if not rgb_only:
+                depth.flush()
+                mask.flush()
             result[name] = paths
     finally:
         if renderer is not None:

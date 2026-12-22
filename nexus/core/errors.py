@@ -23,5 +23,9 @@ class SceneGateError(NexusError):
     """A compiled scene failed physical admission."""
 
 
+class PhysicalFailure(NexusError):
+    """Motion or measured physical evidence failed for a particular scene seed."""
+
+
 class PlanningError(NexusError):
     """The task cannot be resolved to an executable plan."""

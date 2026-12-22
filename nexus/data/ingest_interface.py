@@ -31,7 +31,7 @@ class TrajectoryIngester(ABC):
         """Normalize time and units, align camera clips and supply independent acceptance."""
 
     def export(self, request: IngestRequest, output: Path) -> Path:
-        from nexus.data.lerobot_exporter import export_episode
+        from nexus.data.exporter import export_episode
 
         result = self.ingest(request)
         rendered = {key: {"rgb": path} for key, path in result.videos.items()}

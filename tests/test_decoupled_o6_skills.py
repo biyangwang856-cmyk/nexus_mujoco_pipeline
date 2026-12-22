@@ -17,7 +17,7 @@ from nexus.planning.llm import FakeLLM
 from nexus.planning.task_plan import task_plan
 from nexus.scenes.scene_registry import SceneRegistry
 from nexus.tasks.task_registry import TaskRegistry
-from nexus.data.lerobot_exporter import verify_dataset
+from nexus.data.reader import verify_dataset
 from nexus.runtime.runner import EpisodeRunner
 
 

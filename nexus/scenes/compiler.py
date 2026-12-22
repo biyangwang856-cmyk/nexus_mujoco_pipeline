@@ -9,6 +9,7 @@ import numpy as np
 
 from nexus.assets.asset_registry import AssetRegistry, load_model_spec
 from nexus.assets.assembly import attach, restore_native_names
+from nexus.batch.randomization import apply_randomization
 from nexus.core.contracts import SceneSpec
 from nexus.core.errors import SceneGateError, ValidationError
 from .gates import SceneGates
@@ -54,7 +55,8 @@ class SceneCompiler:
     def __init__(self, assets: AssetRegistry | None = None):
         self.assets = assets or AssetRegistry()
 
-    def compile(self, scene: SceneSpec | str, output: Path, seed: int = 0) -> tuple[Path, dict]:
+    def compile(self, scene: SceneSpec | str, output: Path, seed: int = 0,
+                *, randomization: dict | None = None) -> tuple[Path, dict]:
         if isinstance(scene, str):
             scene = SceneRegistry().get(scene)
         output = Path(output)
@@ -95,6 +97,7 @@ class SceneCompiler:
                     instrument_supports={i["body"]: i["support"] for i in instruments.values() if "support" in i})
         rng = np.random.default_rng(seed)
         xml = output / "scene.xml"
+        meta["randomization"] = apply_randomization(root, xml, objects, randomization or {}, seed)
         attempts = 50 if scene.layout.get("mode") == "random_region" else 1
         for attempt in range(1, attempts + 1):
             try:

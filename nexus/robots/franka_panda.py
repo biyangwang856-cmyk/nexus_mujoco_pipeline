@@ -7,7 +7,7 @@ import mujoco
 import numpy as np
 from scipy.spatial.transform import Rotation
 
-from nexus.core.errors import ValidationError
+from nexus.core.errors import PhysicalFailure, ValidationError
 from nexus.robots.base import RobotAdapter
 from nexus.core.registry import register_robot
 
@@ -80,7 +80,7 @@ class FrankaPandaAdapter(RobotAdapter):
             dq = arm.T @ np.linalg.solve(arm @ arm.T + .025**2 * np.eye(6), error)
             dq *= min(1., .18 / max(1e-12, np.max(np.abs(dq))))
             scratch.qpos[self._q] = np.clip(scratch.qpos[self._q] + dq, *self._limits)
-        raise ValidationError(f"Panda IK could not reach {target.tolist()} within joint limits")
+        raise PhysicalFailure(f"Panda IK could not reach {target.tolist()} within joint limits")
 
     def _step(self) -> None:
         mujoco.mj_step(self.model, self.data)
@@ -147,4 +147,4 @@ class FrankaPandaAdapter(RobotAdapter):
                     mujoco.mj_contactForce(self.model, self.data, i, wrench)
                     forces[pad] += wrench[0]
         if min(forces.values()) < .1:
-            raise RuntimeError(f"missing bilateral pad contact on {object_name}")
+            raise PhysicalFailure(f"missing bilateral pad contact on {object_name}")

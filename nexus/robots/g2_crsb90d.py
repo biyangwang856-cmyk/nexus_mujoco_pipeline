@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING
 import numpy as np
 from scipy.spatial.transform import Rotation
 
-from nexus.core.errors import ValidationError
+from nexus.core.errors import PhysicalFailure, ValidationError
 from nexus.core.registry import register_robot
 from nexus.robots.base import RobotAdapter
 
@@ -45,7 +45,7 @@ class G2CRSB90DAdapter(RobotAdapter):
         solutions = arm.ik(np.asarray(pos, dtype=float), self._rotation(quat), arm.curr_q(), 8)
         for joints, _ in solutions:
             return joints
-        raise ValidationError("G2 IK found no solution")
+        raise PhysicalFailure("G2 IK found no solution")
 
     def move_joints(self, joints, duration):
         arm = self.controller
@@ -56,7 +56,7 @@ class G2CRSB90DAdapter(RobotAdapter):
             raise ValidationError("Invalid G2 joint target or trajectory duration")
         allowed = tuple(item[0] for item in arm.held.values())
         if arm.passage_ok(start, target, allowed) is not None:
-            raise ValidationError("G2 joint path collides with the workcell")
+            raise PhysicalFailure("G2 joint path collides with the workcell")
         ticks = int(np.ceil(duration * 50))
         for i in range(1, ticks + 1):
             fraction = 0.5 * (1 - np.cos(np.pi * i / ticks))

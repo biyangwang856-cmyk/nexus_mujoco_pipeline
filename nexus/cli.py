@@ -1,6 +1,7 @@
 """Asset and scene tools, task planning and accepted-episode publication."""
 import argparse
 from dataclasses import asdict
+from itertools import chain
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -63,34 +64,52 @@ def _parser():
     route = run.add_mutually_exclusive_group(required=True)
     route.add_argument("--task", help="Offline task ID or path to task YAML")
     route.add_argument("--instruction", help="Plan using DashScope (requires DASHSCOPE_API_KEY)")
-    run.add_argument("--plan", type=Path, help="Override the task steps with a JSON plan")
     run.add_argument("--scene", help="Registered scene for an offline task")
     run.add_argument("--save-scene", action="store_true", help="Register a newly composed scene")
     run.add_argument("--plan-only", action="store_true")
-    run.add_argument("--width", type=int, default=160)
-    run.add_argument("--height", type=int, default=120)
+    batch = commands.add_parser("batch", help="Collect physically accepted episodes into one v3 dataset")
+    batch.add_argument("--task", required=True, help="Offline task ID or path to task YAML")
+    batch.set_defaults(scene=None, save_scene=False)
+    batch.add_argument("--episodes", type=int, required=True, help="Number of episode slots to attempt")
+    batch.add_argument("--workers", type=int, default=1)
+    batch.add_argument("--paraphrase", type=int, default=0, help="Number of instruction variants to generate")
+    for command in (run, batch):
+        command.add_argument("--plan", type=Path, help="Override the task steps with a JSON plan")
+        command.add_argument("--width", type=int, default=640)
+        command.add_argument("--height", type=int, default=480)
+        command.add_argument("--retries", type=int, default=0, help="Additional seeds per episode slot")
     build = scene.add_parser("build", help="Compile and verify the scene")
     build.add_argument("scene")
-    for command in (run, build):
+    for command in (run, batch, build):
         command.add_argument("--seed", type=int, default=0)
         command.add_argument("--output", type=Path, required=True)
     return parser
 
 
 def _run(args, scenes, skills, compiler):
+    from nexus.batch.orchestrator import admitted_scenes, simulate
+
     output = args.output
     if (output / "dataset").exists():
         raise FileExistsError(f"Dataset already exists in {output}. Choose a new --output directory.")
     assets = compiler.assets
-    compiled = None
     if args.task is not None:
         if args.save_scene:
             raise PlanningError("--save-scene requires --instruction")
         task = TaskRegistry(args.library / "tasks").resolve(args.task)
-        if not (task.scene or args.scene):
-            raise PlanningError(f"{task.id} needs a scene. Supply --scene or set scene in the task file.")
-        scene = scenes.get(args.scene or task.scene)
+        scene_id = args.scene or task.scene
+        if not scene_id:
+            raise PlanningError(f"{task.id} needs a scene. Set scene in the task file.")
+        scene = scenes.get(scene_id)
         plan = task_plan(task, args.plan)
+        if args.command == "batch":
+            from nexus.batch.orchestrator import run_batch
+
+            return run_batch(task, scene, plan, output, episodes=args.episodes, workers=args.workers,
+                             seed=args.seed, retries=args.retries, paraphrase=args.paraphrase,
+                             width=args.width, height=args.height, assets=assets, extensions=args.extensions,
+                             llm=QwenClient() if args.paraphrase > 0 else None)
+        attempts = admitted_scenes(compiler, task, scene, output, args.seed, args.retries)
         if args.plan_only:
             validate_plan(plan, scene, assets, skills, assets.get(scene.robot).capabilities, task)
     else:
@@ -100,7 +119,10 @@ def _run(args, scenes, skills, compiler):
         parsed = parse_task(args.instruction, assets, llm)
         task = resolve_task(parsed, assets)
         scene, reused = compose_scene(task, assets, scenes)
-        compiled = compiler.compile(scene, output, args.seed)
+        attempts = admitted_scenes(compiler, task, scene, output, args.seed, args.retries)
+        # Admit the initial scene before prompting. Retry only the physical work thereafter.
+        first = next(attempts)
+        attempts = chain([first], attempts)
         plan = plan_task(task, scene, assets, skills, llm)
         if args.save_scene and not reused:
             scenes.save(scene)
@@ -108,14 +130,13 @@ def _run(args, scenes, skills, compiler):
     if args.plan_only:
         (output / "plan.json").write_text(json.dumps(asdict(plan), ensure_ascii=False, indent=2) + "\n")
         return asdict(plan)
-    episode = EpisodeRunner(compiler, skills).run(scene, plan, output, args.seed, task=task, compiled=compiled)
-    if not episode.acceptance.accepted:
-        raise ValidationError(f"Physical acceptance failed. See {output / 'acceptance.json'}")
+    episode = simulate(EpisodeRunner(compiler, skills), task, scene, plan, output, attempts)
     from nexus.rendering.mujoco_renderer import render_episode
-    from nexus.data.lerobot_exporter import export_episode
+    from nexus.data.exporter import export_episode
     rendered = render_episode(episode, output / "render", args.width, args.height)
     dataset = export_episode(episode, rendered, output / "dataset")
-    return dict(accepted=True, task=plan.task_id, scene=scene.id, seed=args.seed, frames=len(episode.frames),
+    return dict(accepted=True, task=plan.task_id, scene=scene.id, seed=episode.lineage.seed,
+                retries_used=episode.lineage.seed - args.seed, frames=len(episode.frames),
                 fps=episode.fps, cameras=episode.cameras, dataset=dataset,
                 renderer=json.loads((output / "render/render.json").read_text())["backend"])
 
@@ -147,7 +168,7 @@ def dispatch(args):
         return skills.to_llm_catalog(assets.get(args.robot).capabilities if args.robot else None)
     scenes = SceneRegistry(args.library / "scenes")
     compiler = SceneCompiler(assets)
-    if args.command == "run":
+    if args.command in ("run", "batch"):
         return _run(args, scenes, skills, compiler)
     if args.op == "list":
         return [{"id": s.id, "robot": s.robot, "description": s.description} for s in scenes.list()]

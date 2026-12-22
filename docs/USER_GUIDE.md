@@ -47,6 +47,30 @@ Panda 采用七个转动关节、两个平移指关节和简化的连杆碰撞�
 
 在输出目录查看 `render/workcell.mp4` 和 `render/wrist.mp4`。通过验收后导出并校验 `dataset/` 下的 LeRobot v3.0 数据。通用运行器将 50 Hz 观测写入 `physics.jsonl`，将每个物理步的执行器命令写入 `controls.npy`。用新建的 `MjData` 逐行设置 `ctrl` 并调用 `mj_step` 即可复现轨迹，见[回放测试](../tests/test_decoupled_o6_skills.py)。
 
+### 批量生成与回读
+
+```bash
+.venv/bin/nexus batch --task stack_red_on_blue --episodes 6 --workers 2 \
+  --width 160 --height 120 --seed 0 --output results/stack-batch
+.venv/bin/python -c "from nexus.data.reader import verify_dataset; print(verify_dataset('results/stack-batch/dataset')['total_episodes'])"
+```
+
+`run` 和 `batch` 默认分辨率均为 640×480。批处理按编号尝试 `--episodes` 个回合。场景或物理验收失败时，`--retries R` 允许每个回合再试 R 次，默认 0 次。编号从 0 开始，回合 i 的首次种子为 `seed + i * (R + 1)`，每次重试加 1，始终复用同一计划。单回合 `run` 同样支持 `--retries`。
+
+`batch_report.json` 记录各回合的最终种子、重试次数、验收结果和失败原因。只有通过验收的回合按编号顺序写入 `dataset/`，全部失败时仅生成报告。批处理只保留训练用 RGB 视频和数值数据。`meta/nexus_lineage.jsonl` 和回合 Parquet 元数据记录指令、任务和场景哈希、资产哈希、代码版本、种子、规划方式及实际随机化参数。Python 接口 `read_dataset` 会校验整个数据集，并返回包含 `info`、`tasks`、`episodes`、`lineage`、`stats` 和 Arrow 表 `data` 的字典。
+
+任务 YAML 中的 `randomization` 默认关闭。各项支持 `false`、`true` 或参数映射。以下示例列出启用各项时的默认范围。
+
+```text
+randomization:
+  lighting: {intensity_pct: 0.3, direction_deg: 20.0}
+  color: {delta: 0.12}
+  camera: {pos_m: 0.02, rot_deg: 3.0}
+  physics: {friction_pct: 0.2, mass_pct: 0.2}
+```
+
+`batch --paraphrase 3` 会将任务指令发送给已配置的模型，调用一次生成三种表述，按回合轮换。任务目标、步骤和物理验收规则保持不变。省略该参数时可全程离线运行。
+
 ## 2. 提交新资产
 
 ### 用几何参数提交一个方块
@@ -215,7 +239,7 @@ layout:
 渲染只回放记录的状态。优先使用 MuJoCo 离屏渲染器。无法建立图形上下文时，使用 MuJoCo `mj_multiRay` 在 CPU 上求交，支持透视相机、材质颜色和简化光照。实际后端见 `render/render.json`。所有相机和数据行共用同一采样时钟。只有通过物理验收的回合才能发布。可用下面的命令重新检查帧数、字段、时间戳和文件摘要。
 
 ```bash
-.venv/bin/python -c "from nexus.data.lerobot_exporter import verify_dataset; print(verify_dataset('results/panda-42/dataset')['total_frames'])"
+.venv/bin/python -c "from nexus.data.reader import verify_dataset; print(verify_dataset('results/panda-42/dataset')['total_frames'])"
 ```
 
 ## 6. 设备与工位

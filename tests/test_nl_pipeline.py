@@ -11,7 +11,7 @@ from nexus import cli
 from nexus.assets.asset_registry import AssetRegistry
 from nexus.core.errors import PlanningError, ValidationError
 from nexus.core.skill_registry import SkillRegistry
-from nexus.data.lerobot_exporter import verify_dataset
+from nexus.data.reader import verify_dataset
 from nexus.planning.llm import FakeLLM
 from nexus.planning.planner import plan_task
 from nexus.planning.task_plan import task_plan

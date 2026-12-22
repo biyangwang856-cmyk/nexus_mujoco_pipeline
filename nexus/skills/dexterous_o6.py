@@ -1,7 +1,7 @@
 """Linker Hand O6 precision placement and control actuation."""
 import numpy as np
 
-from nexus.core.errors import ValidationError
+from nexus.core.errors import PhysicalFailure, ValidationError
 from nexus.core.contracts import SkillSpec
 from nexus.core.registry import register_skill
 from nexus.core.skill_registry import BaseSkill
@@ -47,7 +47,7 @@ def _free_table_spot(ctx, name):
                 continue
             if not np.any(np.all(abs(xy-point) < half + margin, axis=1)):
                 return np.r_[point, center[2]+size[2]], .08
-    raise ValidationError("No clear tabletop placement within reach")
+    raise PhysicalFailure("No clear tabletop placement within reach")
 
 
 def _surface(ctx, target):

@@ -1,6 +1,6 @@
 """Execute registered skills on one continuous MuJoCo clock."""
 from copy import copy
-from dataclasses import asdict
+from dataclasses import asdict, replace
 import json
 from pathlib import Path
 
@@ -8,9 +8,10 @@ import mujoco as mj
 import numpy as np
 
 from nexus.core.registry import DEVICES, ROBOTS
-from nexus.core.errors import ValidationError
-from nexus.core.contracts import EpisodeBundle, SceneSpec, SkillPlan, TaskSpec
+from nexus.core.errors import PhysicalFailure, ValidationError
+from nexus.core.contracts import EpisodeBundle, Lineage, SceneSpec, SkillPlan, TaskSpec
 from nexus.core.skill_registry import ExecutionContext, SkillRegistry
+from nexus.data.lineage import build_lineage
 from nexus.planning.validator import bind_task
 from nexus.scenes.compiler import SceneCompiler
 from .acceptance import verify_episode
@@ -67,15 +68,18 @@ class EpisodeRunner:
         self.skills = skills or SkillRegistry()
 
     def run(self, scene: SceneSpec, plan: SkillPlan, output: Path, seed: int = 0,
-            *, task: TaskSpec | None = None, compiled: tuple[Path, dict] | None = None) -> EpisodeBundle:
+            *, task: TaskSpec | None = None, compiled: tuple[Path, dict] | None = None,
+            lineage: Lineage | None = None) -> EpisodeBundle:
         output = Path(output)
         output.mkdir(parents=True, exist_ok=True)
         asset = self.compiler.assets.get(scene.robot)
+        source = task or plan
         if task is not None:
             task = bind_task(task, scene)
         self.skills.validate_plan(plan, scene, self.compiler.assets, asset.capabilities, task=task)
         (output / "plan.json").write_text(json.dumps(asdict(plan), indent=2, ensure_ascii=False) + "\n")
-        xml, meta = compiled if compiled is not None else self.compiler.compile(scene, output, seed)
+        xml, meta = compiled if compiled is not None else self.compiler.compile(
+            scene, output, seed, randomization=task.randomization if task else {})
         adapter = ROBOTS.get(asset.adapter)
         model = mj.MjModel.from_xml_path(str(xml))
         data = mj.MjData(model)
@@ -95,7 +99,7 @@ class EpisodeRunner:
                 device.step(model, data, data.time)
             if len(controls) % stride == 0:
                 if np.any(data.warning.number) or not np.isfinite(data.qpos).all():
-                    raise ValidationError(f"Unstable simulation in {phase}")
+                    raise PhysicalFailure(f"Unstable simulation in {phase}")
                 frame = _observe(model, data, robot, phase, indices)
                 frame["devices"] = {name: device.observe() for name, device in devices.items()}
                 frames.append(frame)
@@ -117,6 +121,12 @@ class EpisodeRunner:
                 log.write(json.dumps(frame, allow_nan=False) + "\n")
         report = verify_episode(task, plan, frames, meta, spans, self.skills)
         (output / "acceptance.json").write_text(json.dumps(asdict(report), indent=2) + "\n")
-        return EpisodeBundle(xml, scene.robot, task.instruction if task else plan.instruction,
-                             frames, tuple(scene.cameras or robot.camera_names), report, 50,
-                             asset.state_names or state_names, asset.action_names or action_names)
+        if lineage is None:
+            lineage = build_lineage(source.instruction, source, scene, self.compiler.assets,
+                                    meta["seed"], plan.planner, meta["randomization"])
+        else:
+            lineage = replace(lineage, seed=meta["seed"], randomization=meta["randomization"])
+        return EpisodeBundle(xml, scene.robot, lineage.instruction, frames,
+                             tuple(scene.cameras or robot.camera_names), report, 50,
+                             asset.state_names or state_names, asset.action_names or action_names,
+                             lineage=lineage)

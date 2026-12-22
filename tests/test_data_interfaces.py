@@ -71,7 +71,7 @@ def test_replay_rejects_broadcastable_scalars(tmp_path, episode, field):
 
 def test_rejected_or_desynchronized_episodes_are_not_published(tmp_path, episode, rendered):
     from nexus.core.contracts import AcceptanceReport
-    from nexus.data.lerobot_exporter import export_episode
+    from nexus.data.exporter import export_episode
 
     root = tmp_path / "dataset"
     with pytest.raises(ValueError, match="accept"):
@@ -88,7 +88,7 @@ def test_ingest_plugin_and_legacy_shards_round_trip(tmp_path, episode, rendered)
     from nexus.data.ingest_interface import (
         IngestRequest, IngestResult, TrajectoryIngester, get_ingester, register_ingester,
     )
-    from nexus.data.lerobot_exporter import verify_dataset
+    from nexus.data.reader import verify_dataset
 
     @register_ingester("single-camera")
     class CameraLog(TrajectoryIngester):
@@ -110,13 +110,15 @@ def test_ingest_plugin_and_legacy_shards_round_trip(tmp_path, episode, rendered)
     manifest = json.loads((root / "files-manifest.json").read_text())
     paths = {item["path"] for item in manifest["files"]}
     assert {"control-spec.json", "meta/info.json", "meta/stats.json", "meta/tasks.parquet",
-            "meta/episodes/chunk-000/file-000.parquet", "data/chunk-000/file-000.parquet",
+            "meta/episodes/chunk-000/file-000.parquet", "meta/nexus_lineage.jsonl",
+            "data/chunk-000/file-000.parquet",
             "videos/observation.images.top/chunk-000/file-000.mp4"} == paths
 
 
 @pytest.mark.parametrize("damage", ["schema", "task schema", "episode schema", "rows", "manifest"])
 def test_readback_rejects_corrupt_shards(tmp_path, episode, rendered, damage):
-    from nexus.data.lerobot_exporter import export_episode, verify_dataset
+    from nexus.data.exporter import export_episode
+    from nexus.data.reader import verify_dataset
 
     root = export_episode(episode, rendered, tmp_path / "dataset")
     path = root / "data/chunk-000/file-000.parquet"
@@ -139,7 +141,8 @@ def test_readback_rejects_corrupt_shards(tmp_path, episode, rendered, damage):
 
 
 def test_readback_decodes_published_clips(tmp_path, episode, rendered):
-    from nexus.data.lerobot_exporter import export_episode, verify_dataset
+    from nexus.data.exporter import export_episode
+    from nexus.data.reader import verify_dataset
     from nexus.rendering.mujoco_renderer import render_episode
 
     root = export_episode(episode, rendered, tmp_path / "dataset")
@@ -190,7 +193,7 @@ def test_extension_hooks_dispatch_and_reject_invalid_providers(tmp_path, episode
 
 def test_export_records_action_alignment_and_requires_checks(tmp_path, episode, rendered):
     from nexus.core.contracts import AcceptanceReport
-    from nexus.data.lerobot_exporter import export_episode
+    from nexus.data.exporter import export_episode
 
     with pytest.raises(ValueError, match="accept"):
         export_episode(replace(episode, acceptance=AcceptanceReport(True, {})), rendered, tmp_path / "rejected")

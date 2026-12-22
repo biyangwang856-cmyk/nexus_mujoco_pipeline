@@ -12,7 +12,8 @@ from nexus.scenes.scene_registry import SceneRegistry
 from nexus.runtime.acceptance import verify_episode
 from nexus.runtime.runner import EpisodeRunner
 from nexus.rendering.mujoco_renderer import render_episode
-from nexus.data.lerobot_exporter import export_episode, verify_dataset
+from nexus.data.exporter import export_episode
+from nexus.data.reader import verify_dataset
 from nexus.robots.franka_panda import FrankaPandaAdapter
 
 

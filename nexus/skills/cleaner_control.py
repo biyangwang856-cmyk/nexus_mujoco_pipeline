@@ -1,7 +1,7 @@
 """Start a preset SCIENTZ cycle at the physical panel and wait on simulation time."""
 from math import isclose
 
-from nexus.core.errors import ValidationError
+from nexus.core.errors import PhysicalFailure, ValidationError
 from nexus.checks.cleaner import dial_pressed
 from nexus.skills.base import BaseSkill, SkillSpec, register_skill
 
@@ -26,7 +26,7 @@ class PressCleanerStart(BaseSkill):
         axis = ctx.data.joint(slide).xaxis.copy()
         ctx.robot.press_control(contact, axis)
         if not device.observe()["running"]:
-            raise ValidationError(f"The physical dial press did not start {target}")
+            raise PhysicalFailure(f"The physical dial press did not start {target}")
 
     def verify(self, evidence, *, target):
         frames = evidence.frames
@@ -54,7 +54,7 @@ class WaitCleanerCycle(BaseSkill):
         # Leave at least one 50 Hz sample after the final physics tick.
         ctx.robot.wait(state["remaining_s"] + .04)
         if not device.observe()["finished"]:
-            raise ValidationError(f"{target} did not finish its countdown")
+            raise PhysicalFailure(f"{target} did not finish its countdown")
 
     def verify(self, evidence, *, target):
         frames = evidence.frames

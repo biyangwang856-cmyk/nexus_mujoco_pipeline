@@ -10,7 +10,7 @@ from o6_hand import (
     O6_PROFILES, O6_TCP_IN_BASE_POS, o6_actuator_names, o6_coupled_qpos,
     o6_grip_targets, o6_pad_geom_names, o6_thumb_and_opposing_contacts,
 )
-from nexus.core.errors import ValidationError
+from nexus.core.errors import PhysicalFailure, ValidationError
 from nexus.assets.o6_carrier import AXES, MOUNT
 from nexus.core.registry import register_robot
 from .base import RobotAdapter
@@ -37,7 +37,7 @@ def _arm_ik(model, data, site, ids, position, orientation):
         delta = arm.T @ np.linalg.solve(arm @ arm.T + .02**2 * np.eye(6), error)
         delta /= max(1., np.max(np.abs(delta)) / .15)
         scratch.qpos[q] = np.clip(scratch.qpos[q] + delta, *bounds.T)
-    raise ValidationError(f"G2 IK cannot reach {position} within joint limits")
+    raise PhysicalFailure(f"G2 IK cannot reach {position} within joint limits")
 
 
 @register_robot("linkerhand_o6_arm")
@@ -267,7 +267,7 @@ class G2O6Adapter(RobotAdapter):
         self._servo(self.fingers[hand], closed + [0, .003, .003, 0, 0, 0], .36)
         self.wait(.1)
         if not o6_thumb_and_opposing_contacts(self, object_name, hand[0]):
-            raise ValidationError(f"O6 pinch on {object_name} lacks bilateral load above 0.05 N")
+            raise PhysicalFailure(f"O6 pinch on {object_name} lacks bilateral load above 0.05 N")
 
     close_gripper = pinch_object
 

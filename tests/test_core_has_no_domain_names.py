@@ -21,7 +21,7 @@ def test_core_has_no_domain_names():
     ids = "|".join(map(re.escape, sorted(names)))
     forbidden = re.compile(rf"(?<![a-z0-9])(?:{ids})(?![a-z0-9])", re.IGNORECASE)
     hits = []
-    for package in ("core", "runtime", "scenes", "planning"):
+    for package in ("core", "runtime", "scenes", "planning", "batch", "data"):
         for path in (ROOT / "nexus" / package).rglob("*.py"):
             for number, line in enumerate(path.read_text().splitlines(), 1):
                 for match in forbidden.finditer(line):

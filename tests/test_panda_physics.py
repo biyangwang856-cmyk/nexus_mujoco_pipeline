@@ -52,6 +52,7 @@ def test_panda_is_standalone_and_defaults_to_downward_tcp():
 
 
 def test_panda_rejects_unreachable_target_and_empty_grasp():
+    from nexus.core.errors import PhysicalFailure
     from nexus.robots.franka_panda import FrankaPandaAdapter
 
     model, data = _workcell(0)
@@ -60,7 +61,7 @@ def test_panda_rejects_unreachable_target_and_empty_grasp():
     with pytest.raises(ValueError, match="IK"):
         robot.ik([10, 1, 0])
     np.testing.assert_array_equal(data.qpos, initial)
-    with pytest.raises(RuntimeError, match="contact"):
+    with pytest.raises(PhysicalFailure, match="contact"):
         robot.close_gripper("block")
 
 
