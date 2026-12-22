@@ -182,6 +182,38 @@ class G2O6Adapter(RobotAdapter):
         self.offsets[hand] = _orientation(base).inv().apply(midpoint - base.xpos)
         return np.array(list(targets.values()))
 
+    def _approach_tweezers(self, point, orientation, opened, hand):
+        quat = orientation.as_quat(scalar_first=True)
+        self.pregrasp[hand] = opened
+        self._servo(self.fingers[hand], opened, .5)
+        self.move_palm(point + [0, 0, .05], quat, hand, .66)
+        self.move_palm(point, quat, hand, .5)
+
+    def _squeeze(self, delta, hand):
+        # Keep the wrist and three folded fingers fixed while loading the spring.
+        target = self.pregrasp[hand] + [0, delta, delta, 0, 0, 0]
+        self._servo(self.fingers[hand], target, .36)
+        self.wait(.08)
+
+    def grasp_wafer_tweezers(self, heel, hand="right"):
+        """Pinch 18 mm down the upright shank, leaving the spring partly open."""
+        nominal = self._fit_pinch(.0065, hand)
+        # Align the mesh contact normal with the line between the open tips.
+        axis = self.data.site("tw_tip_b").xpos - self.data.site("tw_tip_a").xpos
+        yaw = np.arctan2(axis[1], axis[0]) - .15
+        orientation = Rotation.from_euler("z", yaw) * Rotation.from_quat(MOUNT, scalar_first=True)
+        opened = nominal - [0, .045, .045, 0, 0, 0]
+        self._approach_tweezers(heel - [0, 0, .018], orientation, opened, hand)
+        self.squeeze_wafer_tweezers(None, hand)
+
+    def squeeze_wafer_tweezers(self, diameter, hand="right"):
+        # Return to the nominal grip to release only the disc. A 16 mm disc
+        # takes 5 mrad more flexion, with ~0.46 m/rad travel at the two tips.
+        delta = .045
+        if diameter is not None:
+            delta += .005 + (.016 - diameter) / .46
+        self._squeeze(delta, hand)
+
     def grasp_tweezers(self, handle, tool_rotation, hand="right"):
         """Oppose the two blades near their heel with clearance for a flat bench."""
         nominal = self._fit_pinch(.0036, hand, thumb_yaw=1.075, thumb_pitch=.35)
@@ -189,20 +221,13 @@ class G2O6Adapter(RobotAdapter):
         mount = Rotation.from_matrix([[-.481, .004, .877], [-.26, .954, -.147],
                                       [-.837, -.299, -.458]])
         orientation = tool_rotation * Rotation.from_euler("z", -np.pi/2) * mount
-        quat = orientation.as_quat(scalar_first=True)
         point = handle + tool_rotation.apply([.0076, 0, .0006])
         opened = nominal - [0, .04, .04, 0, 0, 0]
-        self.pregrasp[hand] = opened
-        self._servo(self.fingers[hand], opened, .5)
-        self.move_palm(point + [0, 0, .05], quat, hand, .66)
-        self.move_palm(point, quat, hand, .5)
+        self._approach_tweezers(point, orientation, opened, hand)
         self.squeeze_tweezers(.6, hand)
 
     def squeeze_tweezers(self, closure, hand="right"):
-        # Keep the wrist and the three folded fingers fixed while loading the spring.
-        delta = .04 + .01*closure
-        self._servo(self.fingers[hand], self.pregrasp[hand] + [0, delta, delta, 0, 0, 0], .36)
-        self.wait(.08)
+        self._squeeze(.04 + .01*closure, hand)
 
     def pinch_object(self, object_name, hand="right"):
         body = self._base(hand)

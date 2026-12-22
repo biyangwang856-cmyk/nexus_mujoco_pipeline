@@ -149,3 +149,49 @@ def test_rejects_extra_unsupported_operations(planner):
         planner.compile(CLEANER, "把清洗练习件放进网篮然后再把它放进电池壳")
     with pytest.raises(ValueError):
         planner.compile(replace(CLEANER, instruments=["msk110_crimper"]), "press the release valve")
+
+
+@pytest.mark.parametrize(("request_text", "obj"), [
+    ("用灵巧手 O6 拿镊子把第一片隔膜夹起来放进电池外壳里面，然后把镊子放回支架", "separator"),
+    ("place the separator inside the case", "separator"),
+    ("use tweezers to place the graphite layer into case_shell and put the tweezers back", "graphite_layer"),
+    ("把锌片放入底壳", "zinc_sheet"),
+    ("insert spring_washer into the shell", "spring_washer"),
+    ("use the tweezer to transfer the separator into the case", "separator"),
+])
+def test_tweezer_transfer_on_equipped_stage(planner, request_text, obj):
+    scene = SceneSpec("bench", "linkerhand_o6_arm", ["case_shell", "separator", "zinc_sheet",
+                      "spring_washer", "graphite_layer"], ["blab_tweezers"])
+    assert planner.compile(scene, request_text).steps == [
+        dict(skill="o6_tweezer_grasp_park", hand="right", mode="pickup"),
+        dict(skill="o6_tweezer_micro_manipulate", object=obj, target="case_shell",
+             hand="right", operation="place"),
+        dict(skill="o6_tweezer_grasp_park", hand="right", mode="park"),
+    ]
+
+
+def test_tweezers_require_available_tool_and_one_transfer(planner):
+    scene = SceneSpec("bench", "linkerhand_o6_arm", ["case_shell", "separator"])
+    with pytest.raises(ValueError):
+        planner.compile(scene, "use tweezers to put the separator in the shell")
+    equipped = replace(scene, instruments=["blab_tweezers"])
+    with pytest.raises(ValueError):
+        planner.compile(equipped, "用镊子把隔膜放进底壳，再把底壳放在桌上")
+
+
+@pytest.mark.parametrize("request_text", [
+    "用镊子把隔膜放进底壳，然后放回支架",
+    "use tweezers to place separator in case_shell, then put them back on the stand",
+    "place separator in the case and put the tweezers on the stand",
+])
+def test_tool_return_is_not_a_second_placement(planner, request_text):
+    scene = planner.scenes.get("o6_coin_cell_stage")
+    assert planner.compile(scene, request_text).steps == planner.compile(scene, "place separator in case_shell").steps
+
+
+def test_explicit_tweezers_require_resolvable_tool_and_destination(planner):
+    scene = planner.scenes.get("o6_coin_cell_stage")
+    with pytest.raises(ValueError):
+        planner.compile(replace(scene, instruments=[]), "用tweezer把隔膜放进底壳")
+    with pytest.raises(ValueError):
+        planner.compile(scene, "use tweezers to place separator on the table")

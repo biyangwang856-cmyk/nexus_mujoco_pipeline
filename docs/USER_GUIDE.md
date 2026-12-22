@@ -25,17 +25,19 @@ Panda 采用七个转动关节、两个平移指关节和简化的连杆碰撞�
 
 ```bash
 .venv/bin/python -m nexus.cli run \
-  --instruction "请调用 o6_coin_cell_stage 场景，用灵巧手 O6 把第一片隔膜夹起来放进电池外壳里面" \
-  --width 480 --height 360 --output results/o6-decoupled-cell
+  --instruction "请调用 o6_coin_cell_stage 场景，用灵巧手 O6 拿镊子把第一片隔膜夹起来放进电池外壳里面，然后把镊子放回支架" \
+  --seed 7 --width 480 --height 360 --output results/o6-decoupled-cell
 
 .venv/bin/python -m nexus.cli run \
   --instruction "请调用 o6_cleaner_stage 场景，用灵巧手 O6 把清洗练习件放进超声清洗仪网篮并拧动定时旋钮" \
   --width 480 --height 360 --output results/o6-decoupled-cleaner
 ```
 
-两条指令都调用 `o6_precision_pinch_place`。第二条还调用 `o6_finger_twist_and_press`，从面板正面看逆时针转一圈。也可单独要求按下旋钮。离线语法支持一次放置和同一控件的连续操作，遇到否定指令、缺少的资产或不支持的操作会报错。
+扣式电池台先调用 `o6_tweezer_grasp_park` 取镊子，再调用 `o6_tweezer_micro_manipulate` 把隔膜放入底壳，最后调用 `o6_tweezer_grasp_park` 归还镊子。配有 `blab_tweezers` 的 O6 工作台将隔膜、石墨片、锌片或弹簧垫片放入底壳时，默认使用镊子并归还。
 
-内置载台有六个位置伺服轴，右手使用官方 O6 网格、六个主动关节和五个联动关节。0.3 mm 隔膜放在窄支座上，便于指尖接近边缘。源底壳为闭合圆柱，编译时保留外径、高度和质量，将底面与环壁分开建模。验收检查搬运中拇指和对指各自的法向力超过 0.05 N、释放后目标支撑与稳定性，以及手指接触时的旋钮关节位移。
+清洗台用 `o6_precision_pinch_place` 徒手夹取练习件，再用 `o6_finger_twist_and_press` 从面板正面看逆时针转一圈。也可单独要求按下旋钮。离线语法支持一次放置和同一控件的连续操作，遇到否定指令、缺少的资产或不支持的操作会报错。
+
+内置载台有六个位置伺服轴，右手使用官方 O6 网格、六个主动关节和五个联动关节。镊子支架（`placement.supports.blab_tweezers.type: tweezer_stand`）让镊尖朝下。编译器保留原始镊子网格和自由关节，为直径 16 mm 的薄片扩大初始开口，在两侧镊尖加装柔性接触垫，并将 `tw_close` 配置为由手指施力闭合的被动弹簧铰链。0.3 mm 隔膜放在窄支座上，便于两侧镊尖夹住边缘。源底壳为闭合圆柱，编译时保留外径、高度和质量，将底面与环壁分开建模。验收检查拇指和对指对镊子的法向力各自超过 0.05 N、隔膜悬空搬运时两侧镊尖同时受力、归还镊子后隔膜仍稳定落在壳内。清洗台另行检查双指夹取、网篮支撑及手指接触时的旋钮关节位移。
 
 在输出目录查看 `render/workcell.mp4` 和 `render/wrist.mp4`。通过验收后导出并校验 `dataset/` 下的 LeRobot v3.0 数据。通用运行器将 50 Hz 观测写入 `physics.jsonl`，将每个物理步的执行器命令写入 `controls.npy`。用新建的 `MjData` 逐行设置 `ctrl` 并调用 `mj_step` 即可复现轨迹，见[回放测试](../tests/test_decoupled_o6_skills.py)。
 

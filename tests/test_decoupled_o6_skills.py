@@ -1,4 +1,5 @@
 """Offline instructions must lead to physical, reproducible, publishable O6 episodes."""
+from copy import copy, deepcopy
 from dataclasses import replace
 import json
 from pathlib import Path
@@ -62,6 +63,19 @@ def _replay_controls(output, frames):
             frame = frames[tick // stride - 1]
             np.testing.assert_array_equal(control, frame["ctrl"])
             np.testing.assert_allclose(data.qpos, frame["qpos"], rtol=0, atol=1e-9)
+            if "tw_close" in frame["joints"]:
+                # Independently recover loads at the sampled pose, without
+                # changing the simulation used for the next control tick.
+                sample = copy(data)
+                mj.mj_forward(model, sample)
+                wrench = np.empty(6)
+                for i, (contact, recorded) in enumerate(zip(sample.contact, frame["contacts"], strict=True)):
+                    names = [model.body(model.geom_bodyid[g]).name if model.geom_bodyid[g] else model.geom(g).name
+                             for g in contact.geom]
+                    mj.mj_contactForce(model, sample, i, wrench)
+                    if set(names).intersection({"tweezers", "tw_arm_b", "separator"}):
+                        assert names == list(recorded[:2])
+                        assert wrench[0] == pytest.approx(recorded[2], abs=1e-9)
     return model
 
 
@@ -102,9 +116,12 @@ def _check_physics(model, frames, obj, target):
 
     # Check contact under load in mid-air, not just while the object rests on the table.
     start = frames[0]["positions"][obj]
-    assert any(f["positions"][obj][2] > start[2] + .01
-               and _load(f, obj, f["thumb_bodies"]) > .05
-               and _load(f, obj, f["opposing_bodies"]) > .05 for f in frames)
+    if target == "case_shell":
+        _check_tweezer_transfer(model, frames)
+    else:
+        assert any(f["positions"][obj][2] > start[2] + .01
+                   and _load(f, obj, f["thumb_bodies"]) > .05
+                   and _load(f, obj, f["opposing_bodies"]) > .05 for f in frames)
     tail = frames[-15:]
     assert all(_load(f, obj, [target]) > 0 and _load(f, obj, f["finger_bodies"]) == 0 for f in tail)
     assert np.max(np.ptp([f["positions"][obj] for f in tail], axis=0)) < .001
@@ -112,6 +129,38 @@ def _check_physics(model, frames, obj, target):
         turns = [f["joints"]["uc_turn_right"] for f in frames]
         assert np.ptp(turns) > .05
         assert any(_load(f, "uc_cap_right", f["finger_bodies"]) > 0 for f in frames)
+
+
+def _check_tweezer_transfer(model, frames):
+    blades = ("tweezers", "tw_arm_b")
+    assert model.joint("tweezers_freejoint").type[0] == mj.mjtJoint.mjJNT_FREE
+    assert not model.body_gravcomp[model.body("tweezers").id]
+    assert model.joint("tw_close").id not in model.actuator_trnid[:, 0]
+    assert np.ptp([f["joints"]["tw_close"] for f in frames]) > .005
+    assert all(not _load(f, "separator", f["finger_bodies"]) for f in frames)
+
+    def held(f):
+        return all(sum(_load(f, b, f[group]) for b in blades) > .05
+                   for group in ("thumb_bodies", "opposing_bodies"))
+
+    home = frames[0]["positions"]["tweezers"]
+    assert any(held(f) and f["phase"] == "o6_tweezer_grasp_park"
+               and f["positions"]["tweezers"][2] > home[2] + .03 for f in frames)
+    start = np.array(frames[0]["positions"]["separator"])
+    carried = [f for f in frames if held(f) and f["positions"]["separator"][2] > start[2] + .01
+               and all(_load(f, "separator", [b]) > 0 for b in blades)]
+    assert len(carried) > 10
+    assert np.ptp([f["positions"]["separator"][0] for f in carried]) > .09
+    for f in carried:
+        for site in ("tw_tip_a", "tw_tip_b"):
+            assert np.linalg.norm(np.subtract(f["sites"][site], f["positions"]["separator"])) < .01
+    for f in frames[-15:]:
+        delta = np.subtract(f["positions"]["separator"], f["positions"]["case_shell"])
+        assert np.linalg.norm(delta[:2]) + .008 <= .009 and abs(delta[2]) < .0016
+        assert not _load(f, "separator", blades)
+        assert all(not _load(f, b, f["finger_bodies"]) for b in blades)
+        assert any(_load(f, b, ["tweezer_stand"]) > 0 for b in blades)
+        assert np.linalg.norm(np.subtract(f["positions"]["tweezers"], home)) < .005
 
 
 def _check_export(output, frames):
@@ -132,7 +181,7 @@ def _check_export(output, frames):
 
 
 @pytest.mark.parametrize(("scene_id", "instruction", "obj", "target"), [
-    ("o6_coin_cell_stage", "请调用 o6_coin_cell_stage 场景，用灵巧手 O6 把第一片隔膜夹起来放进电池外壳里面",
+    ("o6_coin_cell_stage", "请调用 o6_coin_cell_stage 场景，用灵巧手 O6 拿镊子把第一片隔膜夹起来放进电池外壳里面，然后把镊子放回支架",
      "separator", "case_shell"),
     ("o6_cleaner_stage", "请调用 o6_cleaner_stage 场景，用灵巧手 O6 把清洗练习件放进超声清洗仪网篮并拧动定时旋钮",
      "cleaning_part", "uc_basket"),
@@ -142,10 +191,20 @@ def test_instruction_only_o6_replay_and_export(tmp_path, scene_id, instruction, 
     assert manifest.is_file()
     stage = yaml.safe_load(manifest.read_text())
     assert not {"plugin", "steps", "goal"}.intersection(stage)
-    expected = [dict(skill="o6_precision_pinch_place", object=obj, target=target, hand="right")]
     if target == "uc_basket":
-        expected.append(dict(skill="o6_finger_twist_and_press", target="uc_cap_right",
-                             hand="right", action="twist_ccw", value=1))
+        expected = [
+            dict(skill="o6_precision_pinch_place", object=obj, target=target, hand="right"),
+            dict(skill="o6_finger_twist_and_press", target="uc_cap_right",
+                 hand="right", action="twist_ccw", value=1),
+        ]
+    else:
+        assert "blab_tweezers" in stage["instruments"]
+        expected = [
+            dict(skill="o6_tweezer_grasp_park", hand="right", mode="pickup"),
+            dict(skill="o6_tweezer_micro_manipulate", object=obj, target=target,
+                 hand="right", operation="place"),
+            dict(skill="o6_tweezer_grasp_park", hand="right", mode="park"),
+        ]
 
     process = subprocess.run([sys.executable, "-m", "nexus.cli", "run", "--instruction", instruction,
                               "--output", tmp_path, "--width", "96", "--height", "72"],
@@ -160,3 +219,56 @@ def test_instruction_only_o6_replay_and_export(tmp_path, scene_id, instruction, 
     model = _replay_controls(tmp_path, frames)
     _check_physics(model, frames, obj, target)
     _check_export(tmp_path, frames)
+
+
+@pytest.mark.parametrize("wafer", ["graphite_layer", "zinc_sheet", "spring_washer"])
+def test_other_wafers_seat_on_equipped_stage(tmp_path, wafer):
+    scene = SceneRegistry().get("o6_coin_cell_stage")
+    layout = dict(scene.placement)
+    for field in ("positions", "supports"):
+        layout[field] = dict(layout[field])
+        layout[field][wafer] = layout[field].pop("separator")
+    scene = replace(scene, objects=["case_shell", wafer], placement=layout)
+    plan = NLCompiler().compile(scene, f"place {wafer} in the case")
+    episode = EpisodeRunner().run(scene, plan, tmp_path)
+    assert episode.acceptance.accepted
+    meta = json.loads((tmp_path / "scene_meta.json").read_text())
+    radius = meta["objects"][wafer]["half_size"][0]
+    for f in episode.frames[-15:]:
+        delta = np.subtract(f["positions"][wafer], f["positions"]["case_shell"])
+        assert np.linalg.norm(delta[:2]) + radius <= .009 and abs(delta[2]) < .0016
+
+
+def test_tweezer_verification_rejects_rim_and_late_displacement(tmp_path):
+    from nexus.core.skill_registry import EpisodeEvidence
+    from nexus.skills.o6_tools import O6TweezerMicroManipulate
+
+    scene = SceneRegistry().get("o6_coin_cell_stage")
+    plan = NLCompiler().compile(scene, "place the separator in the shell")
+    episode = EpisodeRunner().run(scene, plan, tmp_path)
+    start, end = episode.acceptance.details["spans"][1]
+    meta = json.loads((tmp_path / "scene_meta.json").read_text())
+    evidence = EpisodeEvidence(episode.frames[start:end], meta, episode.frames[-15:])
+    verify = O6TweezerMicroManipulate().verify
+    params = dict(hand="right", object="separator", target="case_shell", operation="place")
+    assert verify(evidence, **params)
+    for f in (evidence.frames[-1], evidence.settled[-1]):
+        pos = f["positions"]["separator"]
+        pos[0] += .002
+        assert not verify(evidence, **params)
+        pos[0] -= .002
+    for name in ("tw_tip_a", "tw_tip_b", "tw_close"):
+        corrupted = deepcopy(evidence)
+        for f in corrupted.frames:
+            if name == "tw_close":
+                f["joints"][name] = 0.
+            else:
+                f["sites"][name] = [1., 1., 1.]
+        assert not verify(corrupted, **params)
+    evidence.settled[-1]["contacts"].append(("rh_index_distal", "separator", .1))
+    assert not verify(evidence, **params)
+    evidence.settled[-1]["contacts"].pop()
+    for f in evidence.frames:
+        f["contacts"] = [(a, b, load) for a, b, load in f["contacts"]
+                         if {a, b} != {"separator", "tw_arm_b"}]
+    assert not verify(evidence, **params)

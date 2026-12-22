@@ -88,11 +88,18 @@ def _tips(ctx):
     return (_live(ctx, "site", "tw_tip_a").xpos + _live(ctx, "site", "tw_tip_b").xpos) / 2
 
 
+def _wafer_grip(meta):
+    return meta.get("instrument_supports", {}).get("tweezers") == "tweezer_stand"
+
+
 def _pickup(ctx, hand):
     tool = _live(ctx, "body", "tweezers")
     ctx.state["tweezer_home"] = (tool.xpos.copy(), tool.xmat.copy())
-    handle = _live(ctx, "site", "tw_handle_site").xpos.copy()
-    ctx.robot.grasp_tweezers(handle, Rotation.from_matrix(tool.xmat.reshape(3, 3)), hand)
+    if _wafer_grip(ctx.meta):
+        ctx.robot.grasp_wafer_tweezers(tool.xpos.copy(), hand)
+    else:
+        handle = _live(ctx, "site", "tw_handle_site").xpos.copy()
+        ctx.robot.grasp_tweezers(handle, Rotation.from_matrix(tool.xmat.reshape(3, 3)), hand)
     tcp, quat = ctx.robot.palm_pose(hand)
     ctx.robot.move_palm(tcp + .055 * _UP, quat, hand=hand)
     ctx.state["tweezer_hand"] = hand
@@ -141,7 +148,7 @@ class O6TweezerGraspPark(BaseSkill):
         if mode == "align_slot":
             tip = (_point(end, "tw_tip_a") + _point(end, "tw_tip_b")) / 2
             return bool(_held(end, hand, *_BLADES) and np.linalg.norm(tip - _point(end, "slot_1_entry")) < .004)
-        tail = frames[-3:]
+        tail = frames[-3:] + evidence.settled
         for frame in tail:
             contacts = _contacts(frame, *_BLADES)
             if any(p.startswith(("rh_", "lh_")) for p in contacts):
@@ -149,8 +156,31 @@ class O6TweezerGraspPark(BaseSkill):
             if not any("tweezer_stand" in p or p.endswith(("blue_organizer", "red_organizer")) for p in contacts):
                 return False
         positions = [_point(f, "tweezers") for f in tail]
-        return bool(len(tail) == 3 and np.max(np.ptp(positions, axis=0)) < .001
+        return bool(len(frames) >= 3 and np.max(np.ptp(positions, axis=0)) < .001
                     and any(_held(f, hand, *_BLADES) for f in frames))
+
+
+def _place_wafer(ctx, hand, obj, base, diameter, rim_height):
+    # Center both tips about the edge while still above the pedestal. The
+    # gripping faces extend 1.5 mm up from the distal sites to their centers.
+    start = obj.xpos.copy()
+    tips = _tips(ctx)
+    _move_feature(ctx, hand, tips, np.r_[start[:2], tips[2]], duration=.6)
+    _move_feature(ctx, hand, _tips(ctx), start - .0015 * _UP)
+    ctx.robot.squeeze_wafer_tweezers(diameter, hand)
+    tips = _tips(ctx)
+    _move_feature(ctx, hand, tips, tips + .04 * _UP)
+    # Re-measure after each leg to correct small elastic deflections. Keep
+    # the pads clear of the can wall while the wafer drops into the recess.
+    _move_feature(ctx, hand, obj.xpos, np.r_[base.xpos[:2], obj.xpos[2]], duration=.8)
+    # The moving jaw unloads asymmetrically. Lead the measured opening
+    # direction by the calibrated 0.85 mm lateral shift during relaxation.
+    axis = _live(ctx, "site", "tw_tip_b").xpos - _live(ctx, "site", "tw_tip_a").xpos
+    lead = .00085 * axis / np.linalg.norm(axis)
+    _move_feature(ctx, hand, obj.xpos, base.xpos + lead + (rim_height + .0034) * _UP)
+    ctx.robot.squeeze_wafer_tweezers(None, hand)
+    tips = _tips(ctx)
+    _move_feature(ctx, hand, tips, tips + .04 * _UP)
 
 
 @register_skill
@@ -170,6 +200,11 @@ class O6TweezerMicroManipulate(BaseSkill):
             _pickup(ctx, hand)
         dims = ctx.meta["objects"][object]["half_size"]
         radius, height = dims[0], dims[2]
+        if _wafer_grip(ctx.meta) and operation in ("place", "seat"):
+            rim_height = ctx.meta["objects"][target]["half_size"][2]
+            _place_wafer(ctx, hand, obj, base, 2 * radius, rim_height)
+            ctx.robot.wait(.2)
+            return
         start, goal = obj.xpos.copy(), base.xpos.copy()
         if operation in ("nudge_align", "level"):
             ctx.robot.squeeze_tweezers(.95, hand)
@@ -214,9 +249,56 @@ class O6TweezerMicroManipulate(BaseSkill):
                 quat = end.get("orientations", {}).get(object)
                 return bool(quat is not None and 1 - 2 * (quat[1]**2 + quat[2]**2) > np.cos(np.deg2rad(.5)))
             return bool(np.linalg.norm((_point(end, object) - _point(end, target))[:2]) < .001)
-        start_z = _point(frames[0], object)[2]
-        return any(_held(f, hand, *_BLADES) and _point(f, object)[2] > start_z + .005
-                   and all(_name(_contacts(f, object), blade) for blade in _BLADES) for f in frames)
+        return _verify_transfer(evidence, object, target, hand)
+
+
+def _verify_transfer(evidence, obj, target, hand):
+    frames = evidence.frames
+    start = _point(frames[0], obj)
+    carried = []
+    for frame in frames:
+        contacts = _contacts(frame, obj)
+        if any(p.startswith(("rh_", "lh_")) for p in contacts):
+            return False
+        if (_point(frame, obj)[2] > start[2] + .005 and _held(frame, hand, *_BLADES)
+                and all(_name(contacts, blade) for blade in _BLADES)):
+            carried.append(frame)
+    if not carried:
+        return False
+    objects = evidence.meta.get("objects", {})
+    shell = objects.get(target, {})
+    if "inner_radius" not in shell:
+        return True
+
+    # A loaded lift alone cannot establish a transfer. Check both tip sites
+    # against the wafer rim, and compare the passive hinge before and after.
+    radius, _, height = objects[obj]["half_size"]
+    positions = [_point(f, obj) for f in carried]
+    travel = np.linalg.norm((_point(frames[-1], obj) - start)[:2])
+    if len(carried) < 5 or np.linalg.norm(np.ptp(positions, axis=0)[:2]) < .75 * travel:
+        return False
+    if _wafer_grip(evidence.meta):
+        open_angle = np.min([f.get("joints", {}).get("tw_close", np.nan) for f in (frames[0], frames[-1])])
+        for frame, center in zip(carried, positions):
+            angle = frame.get("joints", {}).get("tw_close", np.nan)
+            if not angle < open_angle - .003:
+                return False
+            for tip in ("tw_tip_a", "tw_tip_b"):
+                if not np.linalg.norm(_point(frame, tip) - center) <= radius + .002:
+                    return False
+
+    # Rim contact alone is insufficient. Require stable support inside the
+    # can both at release and after any subsequent tool parking motion.
+    tail = frames[-15:] + evidence.settled
+    for frame in tail:
+        contacts = _contacts(frame, obj)
+        delta = _point(frame, obj) - _point(frame, target)
+        if (not _name(contacts, target) or _name(contacts, *_BLADES)
+                or any(p.startswith(("rh_", "lh_")) for p in contacts)
+                or np.linalg.norm(delta[:2]) + radius > shell["inner_radius"]
+                or abs(delta[2]) + height > shell["half_size"][2]):
+            return False
+    return bool(np.max(np.ptp([_point(f, obj) for f in tail], axis=0)) < .0005)
 
 
 def _pinky_tip(ctx):

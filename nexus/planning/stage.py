@@ -1,4 +1,4 @@
-"""Small offline grammar for placement and rotary controls on unprogrammed stages."""
+"""Offline grammar for placement, tweezer transfers and controls on pure stages."""
 from itertools import groupby
 import re
 
@@ -28,7 +28,14 @@ _NEGATED = re.compile(r"不要|不得|禁止|别|勿|不许|不准|不能|无需
                       r"\b(?:not|no|never|without|don['’]?t|cannot|skip)\b")
 _UNSUPPORTED = re.compile(r"离心|移液|压封|称重|焊接|丢弃|旁边|下方|下面|"
                           r"\b(?:centrifuge|pipette|crimp|weigh|weld|discard|next to|beside|below|under)\b")
-_PLACE = re.compile(r"放|叠|堆|摞|装入|移[到至入]|\b(?:put|place|stack|load|insert|move|drop)\b")
+_PLACE = re.compile(r"放|叠|堆|摞|装入|移[到至入]|\b(?:put|place|stack|load|insert|move|transfer|drop)\b")
+_WAFERS = {"separator", "graphite_layer", "zinc_sheet", "spring_washer"}
+_TWEEZERS = re.compile(r"镊子|\b(?:blab_)?tweezers?\b", re.ASCII)
+_TOOL_RETURN = re.compile(
+    r"镊子\s*放回|放回\s*(?:镊子|支架|原位)|"
+    r"\b(?:put|place)\s+(?:(?:the\s+)?tweezers?|them|it)\s+"
+    r"(?:back\b|(?:on|in|into)\s+(?:the\s+)?(?:stand|cradle|holder)\b)"
+)
 _INSIDE = re.compile(r"放[进入]|装入|移入|里面|内部|\b(?:in|into|inside|insert|load)\b")
 _CONTROL = re.compile(r"(?P<twist>(?:[顺逆]时针\s*)?(?:拧|旋转|转动|拨动)|\b(?:turn|twist|rotate)\b)"
                       r"|(?P<press>按[下压动]?|摁|\b(?:press|push)\b)")
@@ -69,6 +76,16 @@ def _place_steps(scene: SceneSpec, text: str, verb: int, hand: str, dexterous: b
     if len(roles) != 2 or roles[0] not in scene.objects:
         raise ValueError("Specify one available object and a distinct placement target")
     obj, target = roles
+    wafer_transfer = obj in _WAFERS and target == "case_shell"
+    if dexterous and "blab_tweezers" in scene.instruments and (wafer_transfer or _TWEEZERS.search(text)):
+        if target not in scene.objects:
+            raise ValueError("Tweezer placement requires a physical target object")
+        return [
+            dict(skill="o6_tweezer_grasp_park", hand=hand, mode="pickup"),
+            dict(skill="o6_tweezer_micro_manipulate", object=obj, target=target,
+                 hand=hand, operation="place"),
+            dict(skill="o6_tweezer_grasp_park", hand=hand, mode="park"),
+        ]
     if dexterous:
         return [dict(skill="o6_precision_pinch_place", object=obj, target=target, hand=hand)]
     relation = "place_in" if _INSIDE.search(text, verb) else "place_on"
@@ -96,7 +113,13 @@ def plan_stage(scene: SceneSpec, instruction: str, params: dict, capabilities, s
 
     # Keep action order independent of the order in which assets are listed.
     actions = []
-    placements = list(_PLACE.finditer(text))
+    placement_text = text
+    if _TWEEZERS.search(text):
+        if not dexterous or "blab_tweezers" not in scene.instruments:
+            raise ValueError("Tweezer manipulation requires an O6 hand and blab_tweezers")
+        # Mask only the return verb, preserving offsets for any later dial commands.
+        placement_text = _TOOL_RETURN.sub(lambda m: " " * len(m[0]), text)
+    placements = list(_PLACE.finditer(placement_text))
     if len(placements) > 1:
         raise ValueError("Specify one placement per instruction")
     if placements:

@@ -12,7 +12,7 @@ from nexus.core.asset_registry import AssetRegistry, load_model_spec, object_bou
 from nexus.core.contracts import SceneSpec, SkillPlan
 from nexus.core.scene_registry import SceneRegistry
 from .gates import SceneGates
-from .lab_parts import lab_part
+from .lab_parts import lab_part, tweezer_stand
 from .o6_carrier import camera_axes, vec
 
 
@@ -81,19 +81,30 @@ class SceneCompiler:
                                  rgba=scene.placement.get("table_rgba", [.56, .57, .53, 1]))
         model.worldbody.add_light(pos=[.4, -.4, 1.4], dir=[0, .25, -1])
         objects, parts = {}, {}
+        supports = scene.placement.get("supports", {})
+        instrument_supports = {}
         for name in scene.objects + scene.instruments:
             asset = self.assets.get(name)
             if asset.kind != ("object" if name in scene.objects else "instrument"):
                 raise ValueError(f"Incorrect kind for {name}")
-            part = parts[name] = (lab_part(asset) if asset.metadata.get("plugin") == "battery_lab"
-                                  else load_model_spec(asset))
+            if asset.kind == "instrument" and name in supports:
+                if name != "blab_tweezers" or supports[name].get("type") != "tweezer_stand":
+                    raise ValueError(f"Unsupported instrument stand for {name}")
+                part = lab_part(asset, wafer_grip=True)
+                tweezer_stand(model, scene.placement["positions"][name])
+                instrument_supports[asset.metadata["body"]] = "tweezer_stand"
+            else:
+                part = lab_part(asset) if asset.metadata.get("plugin") == "battery_lab" else load_model_spec(asset)
+            parts[name] = part
             if asset.kind == "object":
                 low, high = object_bounds(part.compile(), name)
                 objects[name] = {"half_size": np.maximum(-low, high).tolist(), "rest_z": float(-low[2])}
         if "case_shell" in objects and self.assets.get("case_shell").metadata.get("plugin") == "battery_lab":
             objects["case_shell"]["inner_radius"] = .009
         _place(scene.placement, objects, seed)
-        for name, stand in scene.placement.get("supports", {}).items():
+        for name, stand in supports.items():
+            if name in scene.instruments:
+                continue
             obj = objects[name]
             height, radius = stand["height"], stand["radius"]
             obj["pos"][2] += height
@@ -137,6 +148,8 @@ class SceneCompiler:
                     zones={site.get("name"): list(map(float, site.get("size").split()))
                            for site in root.iter("site") if site.get("name", "").endswith("_zone")},
                     support="table", objects=objects, instruments=scene.instruments)
+        if instrument_supports:
+            meta["instrument_supports"] = instrument_supports
         meta["gates"] = SceneGates.verify(xml, meta)
         (output / "scene_meta.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False) + "\n")
         return xml, meta
