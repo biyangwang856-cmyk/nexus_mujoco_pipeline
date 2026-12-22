@@ -3,13 +3,15 @@ import mujoco as mj
 import numpy as np
 from scipy.spatial.transform import Rotation
 
-from nexus.skills.base import BaseSkill, SkillSpec, register_skill
+from nexus.core.contracts import SkillSpec
+from nexus.core.errors import ValidationError
+from nexus.core.registry import register_skill
+from nexus.core.skill_registry import BaseSkill
 
 _DEX = ("dexterous_o6",)
-_HAND = {"type": "string", "enum": ["left", "right"]}
+_HAND = {"type": "string", "role": "hand", "enum": ["left", "right"]}
 _OBJ = {"type": "string", "role": "object"}
 _UP = np.array([0., 0., 1.])
-_BLADES = ("tweezers", "tw_arm_b")
 _STROKE_M_PER_UL = .00265 / 100  # Crystalgen R3 metering stroke, see cell_cycle.acceptance._dose
 
 
@@ -30,7 +32,7 @@ def _live(ctx, kind, *roles):
     names = [lookup(i).name for i in range(count)]
     name = _name(names, *roles)
     if not name:
-        raise ValueError(f"O6 tool requires a {kind} named {' or '.join(roles)}")
+        raise ValidationError(f"O6 tool requires a {kind} named {' or '.join(roles)}")
     return getattr(ctx.data, kind)(name)
 
 
@@ -84,21 +86,38 @@ def _transfer(ctx, hand, read_point, destination, rotation=None):
     _move_feature(ctx, hand, read_point(), destination)
 
 
-def _tips(ctx):
-    return (_live(ctx, "site", "tw_tip_a").xpos + _live(ctx, "site", "tw_tip_b").xpos) / 2
+class _Tweezers:
+    """Physical addresses for the passive tool selected by its declared control."""
+
+    def __init__(self, meta):
+        tools = [info for info in meta["instruments"].values() if "tw_close" in info["controls"]]
+        if len(tools) != 1:
+            raise ValidationError("Tweezer operations require one instrument with a tw_close control")
+        info = tools[0]
+        tips = [info["sites"][key] for key in ("tw_tip_a", "tw_tip_b")]
+        self.blades = tuple(ref["body"] for ref in tips)
+        self.tips = tuple(ref["site"] for ref in tips)
+        self.body = info["body"]
+        self.handle = info["sites"]["grip_point"]["site"]
+        self.hinge, = info["controls"]["tw_close"]["joints"]
+        self.upright = info.get("support") == "tweezer_stand"
+
+    def midpoint(self, ctx):
+        a, b = (ctx.data.site(name).xpos for name in self.tips)
+        return (a + b) / 2
+
+    def axis(self, ctx):
+        a, b = (ctx.data.site(name).xpos for name in self.tips)
+        return b - a
 
 
-def _wafer_grip(meta):
-    return meta.get("instrument_supports", {}).get("tweezers") == "tweezer_stand"
-
-
-def _pickup(ctx, hand):
-    tool = _live(ctx, "body", "tweezers")
+def _pickup(ctx, hand, refs):
+    tool = ctx.data.body(refs.body)
     ctx.state["tweezer_home"] = (tool.xpos.copy(), tool.xmat.copy())
-    if _wafer_grip(ctx.meta):
-        ctx.robot.grasp_wafer_tweezers(tool.xpos.copy(), hand)
+    if refs.upright:
+        ctx.robot.grasp_wafer_tweezers(tool.xpos.copy(), refs.axis(ctx), hand)
     else:
-        handle = _live(ctx, "site", "tw_handle_site").xpos.copy()
+        handle = ctx.data.site(refs.handle).xpos.copy()
         ctx.robot.grasp_tweezers(handle, Rotation.from_matrix(tool.xmat.reshape(3, 3)), hand)
     tcp, quat = ctx.robot.palm_pose(hand)
     ctx.robot.move_palm(tcp + .055 * _UP, quat, hand=hand)
@@ -115,15 +134,16 @@ class O6TweezerGraspPark(BaseSkill):
     )
 
     def execute(self, ctx, *, hand, mode):
+        refs = _Tweezers(ctx.meta)
         if mode == "pickup":
-            _pickup(ctx, hand)
+            _pickup(ctx, hand, refs)
             return
-        tool = _live(ctx, "body", "tweezers")
+        tool = ctx.data.body(refs.body)
         if mode == "align_slot":
             entry = _live(ctx, "site", "slot_1_entry").xpos.copy()
             pick = _live(ctx, "site", "slot_1_pick").xpos.copy()
-            turn, _ = Rotation.align_vectors(pick - entry, _tips(ctx) - tool.xpos)
-            _transfer(ctx, hand, lambda: _tips(ctx), entry, turn)
+            turn, _ = Rotation.align_vectors(pick - entry, refs.midpoint(ctx) - tool.xpos)
+            _transfer(ctx, hand, lambda: refs.midpoint(ctx), entry, turn)
             return
         if "tweezer_home" in ctx.state:
             home, orientation = ctx.state.pop("tweezer_home")
@@ -139,47 +159,51 @@ class O6TweezerGraspPark(BaseSkill):
 
     def verify(self, evidence, *, hand, mode):
         frames = evidence.frames
-        if not frames:
+        if not frames or len(evidence.settled) not in (0, 15):
             return False
-        end = frames[-1]
+        refs = _Tweezers(evidence.meta)
+        tail = frames[-1:] + evidence.settled
         if mode == "pickup":
-            lift = _point(end, "tweezers")[2] - _point(frames[0], "tweezers")[2]
-            return bool(_held(end, hand, *_BLADES) and lift > .01)
+            start = _point(frames[0], refs.body)[2]
+            return all(_held(f, hand, *refs.blades) and _point(f, refs.body)[2] > start + .01 for f in tail)
         if mode == "align_slot":
-            tip = (_point(end, "tw_tip_a") + _point(end, "tw_tip_b")) / 2
-            return bool(_held(end, hand, *_BLADES) and np.linalg.norm(tip - _point(end, "slot_1_entry")) < .004)
+            for f in tail:
+                tip = (_point(f, refs.tips[0]) + _point(f, refs.tips[1])) / 2
+                if not (_held(f, hand, *refs.blades) and np.linalg.norm(tip - _point(f, "slot_1_entry")) < .004):
+                    return False
+            return True
         tail = frames[-3:] + evidence.settled
         for frame in tail:
-            contacts = _contacts(frame, *_BLADES)
+            contacts = _contacts(frame, *refs.blades)
             if any(p.startswith(("rh_", "lh_")) for p in contacts):
                 return False
             if not any("tweezer_stand" in p or p.endswith(("blue_organizer", "red_organizer")) for p in contacts):
                 return False
-        positions = [_point(f, "tweezers") for f in tail]
+        positions = [_point(f, refs.body) for f in tail]
         return bool(len(frames) >= 3 and np.max(np.ptp(positions, axis=0)) < .001
-                    and any(_held(f, hand, *_BLADES) for f in frames))
+                    and any(_held(f, hand, *refs.blades) for f in frames))
 
 
-def _place_wafer(ctx, hand, obj, base, diameter, rim_height):
+def _place_wafer(ctx, refs, hand, obj, base, diameter, rim_height):
     # Center both tips about the edge while still above the pedestal. The
     # gripping faces extend 1.5 mm up from the distal sites to their centers.
     start = obj.xpos.copy()
-    tips = _tips(ctx)
+    tips = refs.midpoint(ctx)
     _move_feature(ctx, hand, tips, np.r_[start[:2], tips[2]], duration=.6)
-    _move_feature(ctx, hand, _tips(ctx), start - .0015 * _UP)
+    _move_feature(ctx, hand, refs.midpoint(ctx), start - .0015 * _UP)
     ctx.robot.squeeze_wafer_tweezers(diameter, hand)
-    tips = _tips(ctx)
+    tips = refs.midpoint(ctx)
     _move_feature(ctx, hand, tips, tips + .04 * _UP)
     # Re-measure after each leg to correct small elastic deflections. Keep
     # the pads clear of the can wall while the wafer drops into the recess.
     _move_feature(ctx, hand, obj.xpos, np.r_[base.xpos[:2], obj.xpos[2]], duration=.8)
     # The moving jaw unloads asymmetrically. Lead the measured opening
     # direction by the calibrated 0.85 mm lateral shift during relaxation.
-    axis = _live(ctx, "site", "tw_tip_b").xpos - _live(ctx, "site", "tw_tip_a").xpos
+    axis = refs.axis(ctx)
     lead = .00085 * axis / np.linalg.norm(axis)
     _move_feature(ctx, hand, obj.xpos, base.xpos + lead + (rim_height + .0034) * _UP)
     ctx.robot.squeeze_wafer_tweezers(None, hand)
-    tips = _tips(ctx)
+    tips = refs.midpoint(ctx)
     _move_feature(ctx, hand, tips, tips + .04 * _UP)
 
 
@@ -188,7 +212,7 @@ class O6TweezerMicroManipulate(BaseSkill):
     spec = SkillSpec(
         name="o6_tweezer_micro_manipulate",
         description="通过 O6 拇指/食指捏合驱动镊尖闭合，完成薄片/底壳/隔膜/垫片/顶盖的夹取、微调对齐与入模",
-        parameters={"object": _OBJ, "target": {"type": "string"}, "hand": _HAND,
+        parameters={"object": _OBJ, "target": {"type": "string", "role": "target"}, "hand": _HAND,
                     "operation": {"type": "string", "enum": ["seat", "place", "nudge_align", "level", "load_die"]}},
         effects=("micro_placed:{object}:{target}",), capabilities=_DEX,
     )
@@ -196,13 +220,14 @@ class O6TweezerMicroManipulate(BaseSkill):
     def execute(self, ctx, *, object, target, hand, operation):
         obj = _live(ctx, "body", object)
         base = _live(ctx, "body", target)
+        refs = _Tweezers(ctx.meta)
         if ctx.state.get("tweezer_hand") != hand:
-            _pickup(ctx, hand)
+            _pickup(ctx, hand, refs)
         dims = ctx.meta["objects"][object]["half_size"]
         radius, height = dims[0], dims[2]
-        if _wafer_grip(ctx.meta) and operation in ("place", "seat"):
+        if refs.upright and operation in ("place", "seat"):
             rim_height = ctx.meta["objects"][target]["half_size"][2]
-            _place_wafer(ctx, hand, obj, base, 2 * radius, rim_height)
+            _place_wafer(ctx, refs, hand, obj, base, 2 * radius, rim_height)
             ctx.robot.wait(.2)
             return
         start, goal = obj.xpos.copy(), base.xpos.copy()
@@ -213,17 +238,17 @@ class O6TweezerMicroManipulate(BaseSkill):
                 direction[2] = 0
                 direction /= max(np.linalg.norm(direction), 1e-9)
                 edge = start - direction * radius
-                _transfer(ctx, hand, lambda: _tips(ctx), edge - direction * .001)
-                _move_feature(ctx, hand, _tips(ctx), edge + direction * np.linalg.norm((goal - start)[:2]))
+                _transfer(ctx, hand, lambda: refs.midpoint(ctx), edge - direction * .001)
+                _move_feature(ctx, hand, refs.midpoint(ctx), edge + direction * np.linalg.norm((goal - start)[:2]))
             else:
-                _transfer(ctx, hand, lambda: _tips(ctx), start + (height - .0001) * _UP)
+                _transfer(ctx, hand, lambda: refs.midpoint(ctx), start + (height - .0001) * _UP)
             ctx.robot.wait(.12)
         else:
             # Grip the accessible rim, then transport the measured object center.
             ctx.robot.squeeze_tweezers(.45, hand)
-            axis = _live(ctx, "body", "tweezers").xmat.reshape(3, 3)[:, 0]
+            axis = ctx.data.body(refs.body).xmat.reshape(3, 3)[:, 0]
             rim = start - axis * radius * .7
-            _transfer(ctx, hand, lambda: _tips(ctx), rim)
+            _transfer(ctx, hand, lambda: refs.midpoint(ctx), rim)
             ctx.robot.squeeze_tweezers(.96, hand)
             base_height = ctx.meta["objects"].get(target, {}).get("half_size", [0., 0., 0.])[2]
             if operation == "load_die":
@@ -236,23 +261,28 @@ class O6TweezerMicroManipulate(BaseSkill):
 
     def verify(self, evidence, *, object, target, hand, operation):
         frames = evidence.frames
-        if not frames:
+        if not frames or len(evidence.settled) not in (0, 15):
             return False
-        end = frames[-1]
-        contacts = _contacts(end, object)
-        if not _name(contacts, target) or any(_name(contacts, blade) for blade in _BLADES):
+        refs = _Tweezers(evidence.meta)
+        tail = frames[-1:] + evidence.settled
+        for f in tail:
+            contacts = _contacts(f, object)
+            if (not _name(contacts, target) or _name(contacts, *refs.blades)
+                    or any(p.startswith(("rh_", "lh_")) for p in contacts)):
+                return False
+        if not np.max(np.ptp([_point(f, object) for f in tail], axis=0)) < .0005:
             return False
         if operation in ("level", "nudge_align"):
-            if not any(_held(f, hand, *_BLADES) and _name(_contacts(f, object), *_BLADES) for f in frames):
+            if not any(_held(f, hand, *refs.blades) and _name(_contacts(f, object), *refs.blades) for f in frames):
                 return False
             if operation == "level":
-                quat = end.get("orientations", {}).get(object)
-                return bool(quat is not None and 1 - 2 * (quat[1]**2 + quat[2]**2) > np.cos(np.deg2rad(.5)))
-            return bool(np.linalg.norm((_point(end, object) - _point(end, target))[:2]) < .001)
-        return _verify_transfer(evidence, object, target, hand)
+                return all(1 - 2 * (q[1]**2 + q[2]**2) > np.cos(np.deg2rad(.5))
+                           for q in (f["orientations"][object] for f in tail))
+            return all(np.linalg.norm((_point(f, object) - _point(f, target))[:2]) < .001 for f in tail)
+        return _verify_transfer(evidence, refs, object, target, hand)
 
 
-def _verify_transfer(evidence, obj, target, hand):
+def _verify_transfer(evidence, refs, obj, target, hand):
     frames = evidence.frames
     start = _point(frames[0], obj)
     carried = []
@@ -260,8 +290,8 @@ def _verify_transfer(evidence, obj, target, hand):
         contacts = _contacts(frame, obj)
         if any(p.startswith(("rh_", "lh_")) for p in contacts):
             return False
-        if (_point(frame, obj)[2] > start[2] + .005 and _held(frame, hand, *_BLADES)
-                and all(_name(contacts, blade) for blade in _BLADES)):
+        if (_point(frame, obj)[2] > start[2] + .005 and _held(frame, hand, *refs.blades)
+                and all(_name(contacts, blade) for blade in refs.blades)):
             carried.append(frame)
     if not carried:
         return False
@@ -277,13 +307,13 @@ def _verify_transfer(evidence, obj, target, hand):
     travel = np.linalg.norm((_point(frames[-1], obj) - start)[:2])
     if len(carried) < 5 or np.linalg.norm(np.ptp(positions, axis=0)[:2]) < .75 * travel:
         return False
-    if _wafer_grip(evidence.meta):
-        open_angle = np.min([f.get("joints", {}).get("tw_close", np.nan) for f in (frames[0], frames[-1])])
+    if refs.upright:
+        open_angle = np.min([f.get("joints", {}).get(refs.hinge, np.nan) for f in (frames[0], frames[-1])])
         for frame, center in zip(carried, positions):
-            angle = frame.get("joints", {}).get("tw_close", np.nan)
+            angle = frame.get("joints", {}).get(refs.hinge, np.nan)
             if not angle < open_angle - .003:
                 return False
-            for tip in ("tw_tip_a", "tw_tip_b"):
+            for tip in refs.tips:
                 if not np.linalg.norm(_point(frame, tip) - center) <= radius + .002:
                     return False
 
@@ -293,7 +323,7 @@ def _verify_transfer(evidence, obj, target, hand):
     for frame in tail:
         contacts = _contacts(frame, obj)
         delta = _point(frame, obj) - _point(frame, target)
-        if (not _name(contacts, target) or _name(contacts, *_BLADES)
+        if (not _name(contacts, target) or _name(contacts, *refs.blades)
                 or any(p.startswith(("rh_", "lh_")) for p in contacts)
                 or np.linalg.norm(delta[:2]) + radius > shell["inner_radius"]
                 or abs(delta[2]) + height > shell["half_size"][2]):
@@ -357,13 +387,15 @@ class O6BimanualPipetteDose(BaseSkill):
 
     def verify(self, evidence, *, phase, dose_ul):
         slide = _name(evidence.frames[0].get("joints", {}), "pipette_plunger_slide") if evidence.frames else None
-        if not slide:
+        if not slide or len(evidence.settled) not in (0, 15):
             return False
         strokes = np.array([-f["joints"][slide] for f in evidence.frames])
         peak = int(np.argmax(strokes))
         expected = dose_ul * _STROKE_M_PER_UL
-        if not (strokes[0] < expected * .15 and strokes[-1] < expected * .15
-                and abs(strokes[peak] - expected) < expected * .15):
+        if not (abs(strokes[0]) < expected * .15 and abs(strokes[peak] - expected) < expected * .15
+                and all(abs(f["joints"][slide]) < expected * .15
+                        and "rh_pinky_distal" not in _contacts(f, "pipette_plunger")
+                        for f in evidence.frames[-1:] + evidence.settled)):
             return False
 
         # Read both phases from compressed to relaxed. Dispensing meters on
@@ -396,7 +428,7 @@ class O6PowerGraspLever(BaseSkill):
     spec = SkillSpec(
         name="o6_power_grasp_lever",
         description="使用 Linker O6 全掌五指力握（Power Grasp）驱动 MSK-110 手动液压压杆完成往复压封",
-        parameters={"target": {"type": "string"}, "hand": _HAND},
+        parameters={"target": {"type": "string", "role": "target"}, "hand": _HAND},
         effects=("lever_cycled:{target}",), capabilities=_DEX,
     )
 
@@ -405,7 +437,7 @@ class O6PowerGraspLever(BaseSkill):
         hinges = [j for j in np.flatnonzero(ctx.model.jnt_bodyid == body.id)
                   if ctx.model.jnt_type[j] == mj.mjtJoint.mjJNT_HINGE]
         if len(hinges) != 1:
-            raise ValueError(f"Expected a single lever hinge on {target}")
+            raise ValidationError(f"Expected a single lever hinge on {target}")
         j = int(hinges[0])
         grip = _live(ctx, "site", body.name + "_grasp")
         ctx.robot.set_hand_profile("tube_wrap", .01, hand=hand, duration=.5)
@@ -415,7 +447,7 @@ class O6PowerGraspLever(BaseSkill):
         radial = grip.xpos - center
         radial -= axis * (radial @ axis)
         if np.linalg.norm(radial) < .001:
-            raise ValueError(f"Lever grasp site too close to {target} pivot")
+            raise ValidationError(f"Lever grasp site too close to {target} pivot")
         along = -radial / np.linalg.norm(radial)
         wrist = Rotation.from_matrix(np.column_stack((-axis, along, np.cross(-axis, along))))
         if hand == "left":
@@ -442,7 +474,7 @@ class O6PowerGraspLever(BaseSkill):
         ctx.robot.move_palm(tcp + .05 * _UP, hand=hand)
 
     def verify(self, evidence, *, target, hand):
-        if not evidence.frames:
+        if not evidence.frames or len(evidence.settled) not in (0, 15):
             return False
         frame = evidence.frames[0]
         owners = frame.get("joint_bodies", {})
@@ -452,4 +484,11 @@ class O6PowerGraspLever(BaseSkill):
         if len(hinges) != 1:
             return False
         angles = [f["joints"][hinges[0]] for f in evidence.frames if _held(f, hand, body)]
-        return bool(len(angles) >= 3 and np.ptp(angles) > .05 and abs(angles[-1] - angles[0]) < .2 * np.ptp(angles))
+        if len(angles) < 3 or np.ptp(angles) <= .05:
+            return False
+        tolerance = .2 * np.ptp(angles)
+        return bool(abs(angles[-1] - angles[0]) < tolerance and all(
+            abs(f["joints"][hinges[0]] - angles[0]) < tolerance
+            and not any(p.startswith(("lh_", "rh_")) for p in _contacts(f, body))
+            for f in evidence.settled
+        ))

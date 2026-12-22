@@ -5,13 +5,14 @@ import mujoco
 import pytest
 import yaml
 
-from nexus.core.asset_registry import AssetRegistry
+from nexus.assets.asset_registry import AssetRegistry
 from nexus.core.contracts import SceneSpec, SkillPlan, SkillSpec
-from nexus.core.scene_registry import SceneRegistry
-from nexus.core.skill_registry import BaseSkill, SkillRegistry, register_skill
+from nexus.scenes.scene_registry import SceneRegistry
+from nexus.core.skill_registry import BaseSkill, SkillRegistry
+from nexus.core.registry import register_skill
 from nexus.planning.nl_compiler import NLCompiler
-from nexus.scene_builder.compiler import SceneCompiler
-from nexus.scene_builder.gates import SceneGates
+from nexus.scenes.compiler import SceneCompiler
+from nexus.scenes.gates import SceneGates
 
 
 def submission(path, **geometry):
@@ -51,7 +52,7 @@ def test_reject_invalid_id_and_static_object(tmp_path):
 
 
 def test_scene_round_trip_and_layout(tmp_path):
-    scene = SceneRegistry().get("franka_red_blue_stack")
+    scene = SceneRegistry().get("franka_tabletop_cubes")
     reg = SceneRegistry(tmp_path / "scenes")
     reg.save(replace(scene, id="my_stack"))
     clone = SceneRegistry(reg.root).get("my_stack")
@@ -64,21 +65,21 @@ def test_scene_round_trip_and_layout(tmp_path):
     assert compiler.compile(clone, tmp_path / "again", seed=1)[1]["objects"] == meta["objects"]
     assert compiler.compile(clone, tmp_path / "new", seed=2)[1]["objects"] != meta["objects"]
     with pytest.raises(ValueError, match="placement"):
-        compiler.compile(replace(clone, placement=dict(mode="random_tabletop", region_xy=[[.4,.401],[0,.001]])),
+        compiler.compile(replace(clone, layout=dict(mode="random_region", region_xy=[[.4,.401],[0,.001]])),
                          tmp_path / "bad")
     fixed = dict(mode="fixed", positions={"red_cube":[.45,.1], "blue_cube":[.45,-.1]})
-    xml, meta = compiler.compile(replace(clone, placement=fixed), tmp_path / "fixed")
+    xml, meta = compiler.compile(replace(clone, layout=fixed), tmp_path / "fixed")
     assert meta["objects"]["red_cube"]["pos"][:2] == [.45, .1]
     assert mujoco.MjModel.from_xml_path(str(xml)).ncam == 2
     fixed["positions"]["blue_cube"] = [.45,.1]
     with pytest.raises(ValueError):
-        compiler.compile(replace(clone, placement=fixed), tmp_path / "overlap")
+        compiler.compile(replace(clone, layout=fixed), tmp_path / "overlap")
 
 
 @pytest.mark.parametrize("fault", ["gravity", "weld", "penetration", "unsupported"])
 def test_gates_reject_bad_scene(tmp_path, fault):
     import xml.etree.ElementTree as ET
-    xml, meta = SceneCompiler().compile(SceneRegistry().get("franka_red_blue_stack"), tmp_path)
+    xml, meta = SceneCompiler().compile(SceneRegistry().get("franka_tabletop_cubes"), tmp_path)
     tree = ET.parse(xml)
     if fault == "gravity":
         tree.find("option").set("gravity", "0 0 0")
@@ -95,21 +96,20 @@ def test_gates_reject_bad_scene(tmp_path, fault):
 
 
 def test_symbolic_plan_and_catalog():
-    scene = SceneRegistry().get("franka_red_blue_stack")
+    scene = SceneRegistry().get("franka_tabletop_cubes")
     skills = SkillRegistry()
     plan = NLCompiler().compile(scene, "stack the red cube on the blue cube")
     assert [s["skill"] for s in plan.steps] == ["grasp","lift","place_on","retreat"]
-    assert skills.validate_plan(plan, scene, ["manipulation"])
+    assert skills.validate_plan(plan, scene, AssetRegistry(), ["manipulation"])
     assert not skills.to_llm_catalog([])
     assert "place_on" in json.dumps(skills.to_llm_catalog(["manipulation"]))
     for bad in [plan.steps[1:], plan.steps[:1]*2, [{"skill":"grasp","object":"absent"}],
                 [{"skill":"grasp","object":"red_cube","bad":1}], [{"skill":"nonsense"}]]:
         with pytest.raises(ValueError):
-            skills.validate_plan(replace(plan, steps=bad), scene, ["manipulation"])
+            skills.validate_plan(replace(plan, steps=bad), scene, AssetRegistry(), ["manipulation"])
     with pytest.raises(ValueError):
-        skills.validate_plan(plan, scene, [])
-    with pytest.raises(ValueError):
-        NLCompiler().compile(scene, "put the blue cube on the red cube")
+        skills.validate_plan(plan, scene, AssetRegistry(), [])
+    assert NLCompiler().compile(scene, "put the blue cube on the red cube").goal == ["on:blue_cube:red_cube"]
 
 
 def test_custom_skill_invoked(tmp_path):
@@ -126,13 +126,13 @@ def test_custom_skill_invoked(tmp_path):
         def verify(self, evidence, **params):
             return len(evidence.frames) >= 10
 
-    scene = replace(SceneRegistry().get("franka_red_blue_stack"), goal="dwell",
-                    steps=[dict(skill="test_dwell",seconds=.3)])
-    result = EpisodeRunner().run(scene, SkillPlan(scene.goal, scene.steps), tmp_path)
+    scene = SceneRegistry().get("franka_tabletop_cubes")
+    plan = SkillPlan("dwell", [dict(skill="test_dwell", seconds=.3)], "task")
+    result = EpisodeRunner().run(scene, plan, tmp_path)
     assert result.acceptance.accepted
     with pytest.raises(ValueError):
-        SkillRegistry().validate_plan(SkillPlan(scene.goal,[dict(skill="test_dwell",seconds=-1)]),
-                                      scene, ["manipulation"])
+        SkillRegistry().validate_plan(replace(plan, steps=[dict(skill="test_dwell", seconds=-1)]),
+                                      scene, AssetRegistry(), ["manipulation"])
 
 
 def test_mesh_submission_build_is_portable(tmp_path):
@@ -156,7 +156,7 @@ def test_mesh_submission_build_is_portable(tmp_path):
     shutil.copytree("library/assets/robots/franka_panda", root / "robots/franka_panda")
     reg = AssetRegistry(root)
     reg.register(source)
-    scene = SceneSpec("demo_scene", "franka_panda", ["demo"], placement={"positions":{"demo":[.45,0]}})
+    scene = SceneSpec("demo_scene", "franka_panda", objects=["demo"], layout={"positions":{"demo":[.45,0]}})
     xml, _ = SceneCompiler(reg).compile(scene, tmp_path / "compiled")
     shutil.rmtree(root)
     shutil.rmtree(source)
@@ -187,12 +187,12 @@ def test_duplicate_manifest_rejected(tmp_path):
         registry.register(path)
 
 
-def test_plugins_cannot_bypass_symbolic_preconditions(monkeypatch):
-    from nexus.plugins import battery_lab
-    scene = SceneRegistry().get("battery_ultrasonic_clean")
-    skills = SkillRegistry()
-    # Simulate an extension with no additional work-order constraints.
-    monkeypatch.setattr(battery_lab, "validate_plan", lambda plan, scene: True)
-    plan = SkillPlan(scene.goal, [{"skill":"start_cleaner","arm":"right"}])
-    with pytest.raises(ValueError, match="timer_confirmed"):
-        skills.validate_plan(plan, scene, ["battery_lab"])
+def test_task_cannot_bypass_symbolic_preconditions():
+    from nexus.tasks.task_registry import TaskRegistry
+    from nexus.planning.task_plan import task_plan
+
+    task = TaskRegistry().get("stack_red_on_blue")
+    scene = SceneRegistry().get(task.scene)
+    plan = replace(task_plan(task), steps=task.steps[1:])
+    with pytest.raises(ValueError, match="preconditions"):
+        SkillRegistry().validate_plan(plan, scene, AssetRegistry(), ["manipulation"], task=task)

@@ -1,0 +1,8 @@
+id: franka_tabletop_cubes
+description: Franka Panda workcell with two free cubes on a table.
+robot: franka_panda
+objects: [red_cube, blue_cube]
+layout:
+  mode: random_region
+  region_xy: [[0.38, 0.54], [-0.17, 0.17]]
+  min_clearance_m: 0.08

@@ -1,0 +1,10 @@
+id: o6_coin_cell_separator
+instruction: Place the separator inside the case shell with tweezers and return them to the stand.
+robot: linkerhand_o6_arm
+scene: o6_coin_cell_stage
+objects: [separator, case_shell]
+goal: ['micro_placed:separator:case_shell', 'tweezer_state:park']
+steps:
+  - {skill: o6_tweezer_grasp_park, hand: right, mode: pickup}
+  - {skill: o6_tweezer_micro_manipulate, object: separator, target: case_shell, hand: right, operation: place}
+  - {skill: o6_tweezer_grasp_park, hand: right, mode: park}

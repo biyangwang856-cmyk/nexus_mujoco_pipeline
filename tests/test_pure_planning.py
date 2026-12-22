@@ -1,12 +1,12 @@
 """Offline planning on physical stages, independent of saved recipes."""
-from dataclasses import replace
+from dataclasses import asdict, replace
 import json
 
 import pytest
 import yaml
 
 from nexus.core.contracts import SceneSpec
-from nexus.core.scene_registry import SceneRegistry
+from nexus.scenes.scene_registry import SceneRegistry
 from nexus.planning.nl_compiler import NLCompiler
 
 
@@ -37,16 +37,16 @@ def test_physical_stage_round_trip_and_unambiguous_discovery(tmp_path):
     ("place the blue_cube on the phone_box", "blue_cube", "phone_box", "place_on"),
 ])
 def test_panda_roles_and_relation_are_read_from_instruction(planner, text, obj, target, skill):
-    scene = SceneSpec("desk", "franka_panda", ["phone_box", "phone", "red_cube", "blue_cube"])
+    scene = SceneSpec("desk", "franka_panda", objects=["phone_box", "phone", "red_cube", "blue_cube"])
     plan = planner.compile(scene, text)
-    assert plan.goal == ("stack" if skill == "place_on" else "place_in")
+    assert plan.goal == [f"{skill.removeprefix('place_')}:{obj}:{target}"]
     assert plan.steps == [
         {"skill": "grasp", "object": obj},
         {"skill": "lift", "object": obj},
         {"skill": skill, "object": obj, "target": target},
         {"skill": "retreat"},
     ]
-    assert not scene.steps and not scene.goal
+    assert not {"steps", "goal", "params", "plugin"} & asdict(scene).keys()
 
 
 @pytest.mark.parametrize(("text", "obj"), [
@@ -56,14 +56,14 @@ def test_panda_roles_and_relation_are_read_from_instruction(planner, text, obj, 
     ("把锌片放入底壳", "zinc_sheet"),
 ])
 def test_wafer_names_resolve_against_available_parts(planner, text, obj):
-    scene = SceneSpec("workbench", "g2_o6", ["case_shell", "zinc_sheet", "separator", "graphite_layer"])
+    scene = SceneSpec("workbench", "g2_o6", objects=["case_shell", "zinc_sheet", "separator", "graphite_layer"])
     plan = planner.compile(scene, text)
     assert plan.steps == [dict(skill="o6_precision_pinch_place", object=obj,
                                target="case_shell", hand="right")]
 
 
 def test_same_objects_different_capabilities(planner):
-    stage = SceneSpec("bench", "g2crsb_o6_v2", ["red_cube", "blue_cube"])
+    stage = SceneSpec("bench", "g2crsb_o6_v2", objects=["red_cube", "blue_cube"])
     plan = planner.compile(stage, "use the left hand to stack the red cube on the blue cube")
     assert plan.steps == [dict(skill="o6_precision_pinch_place", object="red_cube",
                                target="blue_cube", hand="left")]
@@ -73,7 +73,7 @@ def test_same_objects_different_capabilities(planner):
         planner.compile(replace(stage, robot="linkerhand_o6_right"), "stack red on blue")
 
 
-CLEANER = SceneSpec("lab", "g2_o6", ["cleaning_part"], ["scientz_cleaner"])
+CLEANER = SceneSpec("lab", "g2_o6", objects=["cleaning_part"], instruments=["scientz_cleaner"])
 LOAD = dict(skill="o6_precision_pinch_place", object="cleaning_part", target="uc_basket", hand="right")
 TWIST = dict(skill="o6_finger_twist_and_press", target="uc_cap_right", hand="right", action="twist_ccw", value=1)
 
@@ -123,25 +123,26 @@ def test_rejects_missing_instrument_and_incompatible_gripper(planner):
 
 def test_pure_prompt_does_not_invent_default_recipe(planner):
     catalog = json.loads(planner.prompt(CLEANER).split("\n", 1)[1])
-    assert catalog["default_plan"] is None
+    assert "default_plan" not in catalog
     assert "o6_precision_pinch_place" in {item["name"] for item in catalog["skills"]}
 
 
 def test_dynamic_stack_still_needs_placement(planner):
-    scene = SceneSpec("desk", "franka_panda", ["red_cube", "blue_cube"])
+    scene = SceneSpec("desk", "franka_panda", objects=["red_cube", "blue_cube"])
     plan = planner.compile(scene, "stack blue on red")
     with pytest.raises(ValueError):
-        planner.skills.validate_plan(replace(plan, steps=plan.steps[:2]), scene, ["manipulation"])
+        planner.skills.validate_plan(replace(plan, steps=plan.steps[:2]), scene, planner.assets, ["manipulation"])
 
 
 def test_control_targets_follow_the_instrument(planner):
     press = replace(CLEANER, instruments=["msk110_crimper"])
     assert planner.compile(press, "turn the release valve").steps == [{**TWIST, "target": "press_valve", "action": "twist_cw"}]
-    custom = replace(CLEANER, instruments=[], placement={"targets": {"test_knob": {}}})
-    assert planner.compile(custom, "turn test_knob").steps == [{**TWIST, "target": "test_knob"}]
+    custom = replace(CLEANER, instruments=[], layout={"targets": {"test_knob": {}}})
+    with pytest.raises(ValueError):
+        planner.compile(custom, "turn test_knob")
     dial = planner.compile(CLEANER, "turn the dial")
     with pytest.raises(ValueError):
-        planner.skills.validate_plan(dial, press, ("dexterous_o6", "manipulation"))
+        planner.skills.validate_plan(dial, press, planner.assets, ("dexterous_o6", "manipulation"))
 
 
 def test_rejects_extra_unsupported_operations(planner):
@@ -160,8 +161,8 @@ def test_rejects_extra_unsupported_operations(planner):
     ("use the tweezer to transfer the separator into the case", "separator"),
 ])
 def test_tweezer_transfer_on_equipped_stage(planner, request_text, obj):
-    scene = SceneSpec("bench", "linkerhand_o6_arm", ["case_shell", "separator", "zinc_sheet",
-                      "spring_washer", "graphite_layer"], ["blab_tweezers"])
+    scene = SceneSpec("bench", "linkerhand_o6_arm", objects=["case_shell", "separator", "zinc_sheet",
+                      "spring_washer", "graphite_layer"], instruments=["blab_tweezers"])
     assert planner.compile(scene, request_text).steps == [
         dict(skill="o6_tweezer_grasp_park", hand="right", mode="pickup"),
         dict(skill="o6_tweezer_micro_manipulate", object=obj, target="case_shell",
@@ -171,7 +172,7 @@ def test_tweezer_transfer_on_equipped_stage(planner, request_text, obj):
 
 
 def test_tweezers_require_available_tool_and_one_transfer(planner):
-    scene = SceneSpec("bench", "linkerhand_o6_arm", ["case_shell", "separator"])
+    scene = SceneSpec("bench", "linkerhand_o6_arm", objects=["case_shell", "separator"])
     with pytest.raises(ValueError):
         planner.compile(scene, "use tweezers to put the separator in the shell")
     equipped = replace(scene, instruments=["blab_tweezers"])

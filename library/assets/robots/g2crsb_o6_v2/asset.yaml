@@ -19,3 +19,8 @@ metadata:
   o6_assets_dir: assets/linkerhand_o6
   body: base_link
   sha256: c3674a0a08fe3b06a90838fa5286a585c04bd035ce255783cda211978c7967c4
+adapter: g2crsb_o6_v2
+geometry: {type: g2}
+tags: [dual_arm, dexterous_hand]
+attributes: {arm_dof: 7, hand_dof: 6}
+workspace: {reference: mobile_base}

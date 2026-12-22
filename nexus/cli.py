@@ -1,29 +1,30 @@
 """Offline asset, skill and scene tools and accepted-episode publication."""
 import argparse
 from dataclasses import asdict
-from importlib import import_module
 import json
 from pathlib import Path
-import sys
 from tempfile import TemporaryDirectory
-from xml.etree.ElementTree import ParseError
 
 import yaml
 
-from nexus import ROOT, enable_legacy_imports
-from nexus.core.asset_registry import AssetRegistry
+from nexus import ROOT
+from nexus.core.registry import load_extensions
+from nexus.core.errors import NexusError, PlanningError, ValidationError
+from nexus.tasks.task_registry import TaskRegistry
+from nexus.planning.task_plan import task_plan
+from nexus.assets.asset_registry import AssetRegistry
 from nexus.core.contracts import AssetSpec
-from nexus.core.scene_registry import SceneRegistry
+from nexus.scenes.scene_registry import SceneRegistry
 from nexus.core.skill_registry import SkillRegistry
 from nexus.planning.nl_compiler import NLCompiler
 from nexus.runtime.runner import EpisodeRunner
-from nexus.scene_builder.compiler import SceneCompiler
+from nexus.scenes.compiler import SceneCompiler
 
 
 def _parser():
     parser = argparse.ArgumentParser(prog="nexus", description=__doc__)
     parser.add_argument("--library", type=Path, default=ROOT / "library")
-    parser.add_argument("--plugin", action="append", default=[], help="Import a trusted Python skill module")
+    parser.add_argument("--extensions", action="append", type=Path, default=[], help="Trusted provider directory")
     commands = parser.add_subparsers(dest="command", required=True)
     asset = commands.add_parser("asset").add_subparsers(dest="op", required=True)
     for op in ("list", "search"):
@@ -49,7 +50,13 @@ def _parser():
     save = scene.add_parser("save")
     save.add_argument("source", type=Path)
     save.add_argument("--overwrite", action="store_true")
+    task = commands.add_parser("task").add_subparsers(dest="op", required=True)
+    task.add_parser("list")
+    task.add_parser("show").add_argument("id")
     run = commands.add_parser("run")
+    run.add_argument("--extensions", action="append", type=Path, default=[], dest="run_extensions")
+    run.add_argument("--task", help="Task ID or path to task YAML")
+    run.add_argument("--plan", type=Path, help="Override the task steps with a JSON plan")
     run.add_argument("--scene", default="")
     run.add_argument("--instruction", default="")
     run.add_argument("--qwen", action="store_true", help="Explicitly use configured Qwen API")
@@ -62,30 +69,29 @@ def _parser():
     for command in (run, build):
         command.add_argument("--seed", type=int, default=0)
         command.add_argument("--output", type=Path, required=True)
-    platform = commands.add_parser("platform", help="Legacy platform server and worker")
-    platform.add_argument("mode", choices=["serve", "work"])
-    platform.add_argument("--port", type=int, default=8793)
-    platform.add_argument("--once", action="store_true")
     return parser
 
 
-def _platform(args):
-    enable_legacy_imports()
-    import platform_entry
-    argv = sys.argv
-    options = ["--port", str(args.port)] if args.mode == "serve" else ["--once"] if args.once else []
-    try:
-        sys.argv = ["nexus platform", args.mode, *options]
-        platform_entry.main()
-    finally:
-        sys.argv = argv
-
-
 def _run(args, planner, compiler):
-    scene = planner.scenes.get(args.scene) if args.scene else planner.resolve_scene(args.instruction)
-    if not isinstance(args.params, dict):
-        raise ValueError("--params must be a JSON object")
-    plan = planner.compile(scene, args.instruction, qwen=args.qwen, **args.params)
+    task = None
+    if args.task:
+        if args.instruction or args.qwen or args.params:
+            raise PlanningError("Use --task with its declared instruction and parameters or supply --plan.")
+        task = TaskRegistry(args.library / "tasks").resolve(args.task)
+        if not (task.scene or args.scene):
+            raise PlanningError(f"{task.id} needs a scene. Supply --scene or set scene in the task file.")
+        scene = planner.scenes.get(args.scene or task.scene)
+        plan = task_plan(task, args.plan)
+        if args.plan_only:
+            planner.skills.validate_plan(plan, scene, compiler.assets,
+                                         compiler.assets.get(scene.robot).capabilities, task=task)
+    else:
+        if args.plan or not args.instruction:
+            raise PlanningError("Supply --task with optional --plan, or an instruction for a scene.")
+        scene = planner.scenes.get(args.scene) if args.scene else planner.resolve_scene(args.instruction)
+        if not isinstance(args.params, dict):
+            raise ValidationError("--params must be a JSON object")
+        plan = planner.compile(scene, args.instruction, qwen=args.qwen, **args.params)
     output = args.output
     output.mkdir(parents=True, exist_ok=True)
     if (output / "dataset").exists():
@@ -93,23 +99,27 @@ def _run(args, planner, compiler):
     if args.plan_only:
         (output / "plan.json").write_text(json.dumps(asdict(plan), ensure_ascii=False, indent=2) + "\n")
         return asdict(plan)
-    episode = EpisodeRunner(compiler, planner.skills).run(scene, plan, output, args.seed)
+    episode = EpisodeRunner(compiler, planner.skills).run(scene, plan, output, args.seed, task=task)
     if not episode.acceptance.accepted:
-        raise ValueError(f"Physical acceptance failed. See {output / 'acceptance.json'}")
+        raise ValidationError(f"Physical acceptance failed. See {output / 'acceptance.json'}")
     from nexus.rendering.mujoco_renderer import render_episode
     from nexus.data.lerobot_exporter import export_episode
     rendered = render_episode(episode, output / "render", args.width, args.height)
     dataset = export_episode(episode, rendered, output / "dataset")
-    return dict(accepted=True, scene=scene.id, seed=args.seed, frames=len(episode.frames),
+    return dict(accepted=True, task=plan.task_id, scene=scene.id, seed=args.seed, frames=len(episode.frames),
                 fps=episode.fps, cameras=episode.cameras, dataset=dataset,
                 renderer=json.loads((output / "render/render.json").read_text())["backend"])
 
 
 def dispatch(args):
-    for module in args.plugin:
-        import_module(module)
-    if args.command == "platform":
-        return _platform(args)
+    load_extensions(args.extensions)
+    if args.command == "run":
+        load_extensions(args.run_extensions)
+    if args.command == "task":
+        tasks = TaskRegistry(args.library / "tasks")
+        if args.op == "show":
+            return asdict(tasks.get(args.id))
+        return [{"id": t.id, "scene": t.scene, "instruction": t.instruction} for t in tasks.list()]
     assets = AssetRegistry(args.library / "assets")
     if args.command == "asset":
         if args.op == "validate":
@@ -120,7 +130,7 @@ def dispatch(args):
         if args.op == "show":
             return asdict(assets.get(args.id))
         return [{"id": a.id, "kind": a.kind, "description": a.description}
-                for a in assets.search(getattr(args, "query", ""), args.kind)]
+                for a in assets.search(args.query if args.op == "search" else "", args.kind)]
     skills = SkillRegistry()
     if args.command == "skill":
         if args.op == "show":
@@ -132,9 +142,9 @@ def dispatch(args):
     if args.command == "run":
         return _run(args, planner, compiler)
     if args.op == "list":
-        return [{"id": s.id, "robot": s.robot, "goal": s.goal} for s in scenes.list()]
+        return [{"id": s.id, "robot": s.robot, "description": s.description} for s in scenes.list()]
     if args.op == "catalog":
-        from nexus.core.scene_catalog import update_scene_catalog
+        from nexus.scenes.scene_catalog import update_scene_catalog
 
         path = update_scene_catalog(scenes.list())
         return {"catalog": str(path), "count": len(scenes.list())}
@@ -144,12 +154,12 @@ def dispatch(args):
         scene = scenes.create_from_spec(args.source if args.op == "save" else args.scene)
     else:
         scene = scenes.get(args.scene)
-    for kind, names in (("robot", [scene.robot]), ("object", scene.objects), ("instrument", scene.instruments)):
-        for name in names:
-            if assets.get(name).kind != kind:
-                raise ValueError(f"Expected {kind} for {name}")
-    if not scene.is_pure:
-        planner.compile(scene)
+    if assets.get(scene.robot).kind != "robot":
+        raise ValidationError(f"Expected robot asset for {scene.robot}")
+    for kind, entries in (("object", scene.objects), ("instrument", scene.instruments)):
+        for entry in entries:
+            if assets.get(entry.asset).kind != kind:
+                raise ValidationError(f"Expected {kind} for {entry.asset}")
     if args.op == "save":
         return asdict(scenes.save(scene, args.overwrite))
     if args.op == "validate":
@@ -166,7 +176,7 @@ def main():
     args = parser.parse_args()
     try:
         result = dispatch(args)
-    except (ValueError, KeyError, TypeError, OSError, RuntimeError, ImportError, yaml.YAMLError, ParseError) as exc:
+    except (NexusError, OSError, json.JSONDecodeError, yaml.YAMLError) as exc:
         parser.error(str(exc))
     if result is not None:
         print(json.dumps(result, ensure_ascii=False, indent=2, default=str))

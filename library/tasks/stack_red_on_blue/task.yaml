@@ -1,0 +1,10 @@
+id: stack_red_on_blue
+instruction: Stack the red cube on the blue cube.
+robot: franka_panda
+scene: franka_tabletop_cubes
+objects: [red_cube, blue_cube]
+goal: ['on:red_cube:blue_cube']
+steps:
+  - {skill: pick, object: red_cube}
+  - {skill: place_on, object: red_cube, target: blue_cube}
+  - {skill: retreat}

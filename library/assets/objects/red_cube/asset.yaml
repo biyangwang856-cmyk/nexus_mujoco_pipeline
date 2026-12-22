@@ -8,3 +8,9 @@ geometry:
   mass: 0.045
   rgba: [0.90, 0.06, 0.04, 1]
   friction: [1.5, 0.005, 0.0001]
+tags: [cube, graspable, stackable, red]
+attributes: {color: red, shape: cube, mass_kg: 0.045}
+footprint: {half_size: [0.02, 0.02]}
+placement: {support: table}
+sites:
+  grip_point: {offset: [0, 0, 0]}

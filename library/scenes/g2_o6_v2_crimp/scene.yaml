@@ -1,22 +1,13 @@
 id: g2_o6_v2_crimp
-description: G2_crsB_o6_v2 灵巧手 23 步自主镊子叠片装配与裸手 MSK-110 压合封口（Task 5）
+description: G2_crsB_o6_v2 双灵巧手工作台，配有扣式电池零件和 MSK-110 压封机
 robot: g2crsb_o6_v2
 objects:
-  - case_shell
-  - graphite_layer
-  - separator
-  - zinc_sheet
-  - spring_washer
+- case_shell
+- graphite_layer
+- separator
+- zinc_sheet
+- spring_washer
 instruments:
-  - msk110_crimper
-placement:
+- msk110_crimper
+layout:
   mode: fixed
-goal: assemble_crimp_cell
-plugin: battery_lab
-params:
-  parts_order:
-    - case_shell
-    - graphite_layer
-    - separator
-    - zinc_sheet
-    - spring_washer

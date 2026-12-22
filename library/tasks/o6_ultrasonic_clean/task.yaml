@@ -1,0 +1,9 @@
+id: o6_ultrasonic_clean
+instruction: Place the practice part in the cleaner basket and turn the timer dial one turn counterclockwise.
+robot: linkerhand_o6_arm
+scene: o6_cleaner_stage
+objects: [cleaning_part]
+goal: ['at:cleaning_part:uc_basket', 'actuated:uc_cap_right:twist_ccw:1']
+steps:
+  - {skill: o6_precision_pinch_place, object: cleaning_part, target: uc_basket, hand: right}
+  - {skill: o6_finger_twist_and_press, target: uc_cap_right, hand: right, action: twist_ccw, value: 1}

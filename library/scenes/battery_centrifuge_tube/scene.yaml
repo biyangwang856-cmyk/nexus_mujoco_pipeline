@@ -1,14 +1,9 @@
 id: battery_centrifuge_tube
-plugin: battery_lab
-description: Run the indexed HERMLE demonstration cycle and return the tube to the rack.
+description: G2 workcell with a HERMLE centrifuge and sample tube.
 robot: g2crsb90d
 objects:
 - sample_tube
 instruments:
 - hermle_z32hk
-placement:
+layout:
   mode: fixed
-goal: centrifuge_tube
-params:
-  tube_slot: 1
-  cycle_program: DEMO-01

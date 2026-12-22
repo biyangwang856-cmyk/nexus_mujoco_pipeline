@@ -4,9 +4,35 @@ description: Official MuJoCo Menagerie Franka Emika Panda 7-DOF arm with paralle
 mjcf: panda.xml
 capabilities:
   - manipulation
+  - press_control
 cameras:
   - workcell
   - wrist
 metadata:
   source: google-deepmind/mujoco_menagerie/franka_emika_panda
   license: Apache-2.0
+adapter: franka_panda
+tags: [arm, parallel_gripper]
+attributes: {arm_dof: 7, max_opening_m: 0.08}
+workspace:
+  region_xy: [[0.38, 0.54], [-0.17, 0.17]]
+state_names:
+  - panda_joint1
+  - panda_joint2
+  - panda_joint3
+  - panda_joint4
+  - panda_joint5
+  - panda_joint6
+  - panda_joint7
+  - panda_finger_joint1
+  - panda_finger_joint2
+action_names:
+  - panda_actuator1
+  - panda_actuator2
+  - panda_actuator3
+  - panda_actuator4
+  - panda_actuator5
+  - panda_actuator6
+  - panda_actuator7
+  - panda_finger_actuator1
+  - panda_finger_actuator2

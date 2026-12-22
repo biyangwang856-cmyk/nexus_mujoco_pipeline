@@ -1,19 +1,9 @@
 id: g2_o6_ultrasonic_clean
-description: 使用 G2 双臂与双 Linker Hand O6 灵巧手（非平行夹爪）完成 SCIENTZ SB-5200DTD 超声波清洗全流程：指尖捏取入篮、拧旋钮定时、按压确认与启动、等待结束并取回交接位
+description: G2 双臂与双 Linker Hand O6 灵巧手工作台，配有 SCIENTZ SB-5200DTD 超声清洗仪和清洗练习件
 robot: g2_o6
 objects:
-  - cleaning_part
+- cleaning_part
 instruments:
-  - scientz_cleaner
-placement:
+- scientz_cleaner
+layout:
   mode: fixed
-goal: g2_o6_ultrasonic_clean
-plugin: cell_cycle
-params:
-  timer_minutes: 1
-steps:
-  - {skill: o6_precision_pinch_place, object: cleaning_part, target: uc_basket, hand: right}
-  - {skill: o6_finger_twist_and_press, target: scientz_cleaner_dial, hand: right, action: twist_ccw, value: 1}
-  - {skill: o6_finger_twist_and_press, target: scientz_cleaner_dial, hand: right, action: press_confirm}
-  - {skill: o6_finger_twist_and_press, target: scientz_cleaner_dial, hand: right, action: press_start}
-  - {skill: o6_precision_pinch_place, object: cleaning_part, target: cleaner_handoff, hand: right}

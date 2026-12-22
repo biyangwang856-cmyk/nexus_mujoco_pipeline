@@ -7,11 +7,11 @@ from pathlib import Path
 import mujoco as mj
 import numpy as np
 
-from nexus.plugins import load_plugin
-from nexus.core.contracts import EpisodeBundle, SceneSpec, SkillPlan
+from nexus.core.registry import DEVICES, ROBOTS
+from nexus.core.errors import ValidationError
+from nexus.core.contracts import EpisodeBundle, SceneSpec, SkillPlan, TaskSpec
 from nexus.core.skill_registry import ExecutionContext, SkillRegistry
-from nexus.robots.registry import get_robot_adapter
-from nexus.scene_builder.compiler import SceneCompiler
+from nexus.scenes.compiler import SceneCompiler
 from .acceptance import verify_episode
 
 
@@ -65,43 +65,40 @@ class EpisodeRunner:
         self.compiler = compiler or SceneCompiler()
         self.skills = skills or SkillRegistry()
 
-    def run(self, scene: SceneSpec, plan: SkillPlan, output: Path, seed: int = 0) -> EpisodeBundle:
+    def run(self, scene: SceneSpec, plan: SkillPlan, output: Path, seed: int = 0,
+            *, task: TaskSpec | None = None) -> EpisodeBundle:
         output = Path(output)
         output.mkdir(parents=True, exist_ok=True)
         asset = self.compiler.assets.get(scene.robot)
-        self.skills.validate_plan(plan, scene, asset.capabilities)
+        self.skills.validate_plan(plan, scene, self.compiler.assets, asset.capabilities, task=task)
         (output / "plan.json").write_text(json.dumps(asdict(plan), indent=2, ensure_ascii=False) + "\n")
-        if scene.plugin:
-            plugin = load_plugin(scene.plugin)
-            bundle = plugin.run_episode(scene, plan, output, seed)
-        else:
-            bundle = self._execute(scene, plan, output, seed)
-        (output / "acceptance.json").write_text(json.dumps(asdict(bundle.acceptance), indent=2) + "\n")
-        return bundle
-
-    def _execute(self, scene, plan, output, seed):
-        adapter = get_robot_adapter(scene.robot)
-        xml, meta = self.compiler.compile(scene, output, seed, plan)
+        xml, meta = self.compiler.compile(scene, output, seed)
+        adapter = ROBOTS.get(asset.adapter)
         model = mj.MjModel.from_xml_path(str(xml))
         data = mj.MjData(model)
         stride = round(.02 / model.opt.timestep)
         if not np.isclose(stride * model.opt.timestep, .02, rtol=0, atol=1e-12):
-            raise ValueError("Physics timestep must divide the 50 Hz recording period")
+            raise ValidationError("Physics timestep must divide the 50 Hz recording period")
         action_names = tuple(model.actuator(i).name or f"actuator_{i}" for i in range(model.nu))
         indices, state_names = _state_channels(model, action_names)
+        devices = {name: DEVICES.get(info["device"])(model, data, name, info, plan.params)
+                   for name, info in meta["instruments"].items() if info.get("device")}
         frames, spans, controls = [], [], []
         phase = "settle"
 
         def record():
-            # Keep every physics tick for replay, including between the exported frames.
             controls.append(data.ctrl.copy())
+            for device in devices.values():
+                device.step(model, data, data.time)
             if len(controls) % stride == 0:
                 if np.any(data.warning.number) or not np.isfinite(data.qpos).all():
-                    raise RuntimeError(f"Unstable simulation in {phase}")
-                frames.append(_observe(model, data, robot, phase, indices))
+                    raise ValidationError(f"Unstable simulation in {phase}")
+                frame = _observe(model, data, robot, phase, indices)
+                frame["devices"] = {name: device.observe() for name, device in devices.items()}
+                frames.append(frame)
 
         robot = adapter(model, data, record)
-        ctx = ExecutionContext(robot, model, data, {**meta, "params": plan.params})
+        ctx = ExecutionContext(robot, model, data, {**meta, "params": plan.params}, devices=devices)
         robot.wait(.2)
         for call in plan.steps:
             phase = call["skill"]
@@ -115,7 +112,8 @@ class EpisodeRunner:
         with (output / "physics.jsonl").open("w") as log:
             for frame in frames:
                 log.write(json.dumps(frame, allow_nan=False) + "\n")
-        report = verify_episode(scene, plan, frames, meta, spans, self.skills)
-        return EpisodeBundle(xml, scene.robot, plan.instruction or scene.description or plan.goal,
+        report = verify_episode(task, plan, frames, meta, spans, self.skills)
+        (output / "acceptance.json").write_text(json.dumps(asdict(report), indent=2) + "\n")
+        return EpisodeBundle(xml, scene.robot, task.instruction if task else plan.instruction,
                              frames, tuple(scene.cameras or robot.camera_names), report, 50,
-                             state_names, action_names)
+                             asset.state_names or state_names, asset.action_names or action_names)

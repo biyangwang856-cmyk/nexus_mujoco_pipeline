@@ -6,3 +6,10 @@ metadata:
   plugin: battery_lab
   body: zinc_sheet
   sha256: 034305498f89fe8d3642b03fac71bf3775ddd835c582b1fd75364f01ec2a4d6c
+geometry: {type: lab_part}
+tags: [coin_cell, wafer, zinc]
+attributes: {diameter_m: 0.012, thickness_m: 0.0003}
+footprint: {radius: 0.006}
+placement: {support: table}
+sites:
+  grip_point: {offset: [0, 0, 0]}

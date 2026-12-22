@@ -6,3 +6,15 @@ metadata:
   plugin: battery_lab
   body: uc_station
   sha256: 62497f3e4c2480a3d6b4727f6346f0543a52e574df1c3eb2def942330d0fb2be
+geometry: {type: lab_part}
+tags: [ultrasonic_cleaner, container]
+attributes: {model: SB-5200DTD}
+footprint: {half_size: [0.1845, 0.140]}
+placement: {support: table}
+device: ultrasonic_cleaner
+sites:
+  uc_basket: {body: uc_basket, site: uc_basket_zone, rim_geom: uc_rack_rim_1, roles: [destination, container]}
+  uc_loading_site: {site: uc_loading_site}
+controls:
+  uc_cap_right: {body: uc_cap_right, site: uc_contact_right, joints: [uc_turn_right, uc_slide_right]}
+  uc_cap_left: {body: uc_cap_left, site: uc_contact_left, joints: [uc_turn_left, uc_slide_left]}

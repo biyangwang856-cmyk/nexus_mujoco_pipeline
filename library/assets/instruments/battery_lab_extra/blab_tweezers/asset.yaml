@@ -9,3 +9,13 @@ metadata:
   sha256: 816ff46c207b0b762ea673a8fbd157d73073bc2ce23def7894d3a615bdd16939
 geometry:
   type: lab_part
+tags: [tweezers, tool, graspable]
+attributes: {length_m: 0.09}
+footprint: {half_size: [0.09, 0.004]}
+placement: {support: table, stand: tweezer_stand}
+sites:
+  grip_point: {body: tweezers, site: tw_handle_site}
+  tw_tip_a: {body: tweezers, site: tw_tip_a}
+  tw_tip_b: {body: tw_arm_b, site: tw_tip_b}
+controls:
+  tw_close: {body: tw_arm_b, site: tw_tip_b, joints: [tw_close]}

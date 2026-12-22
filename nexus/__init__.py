@@ -1,4 +1,4 @@
-"""Nexus V2. The library and legacy asset bundles live in the source checkout."""
+"""Nexus workcells, manipulation providers and episode collection."""
 import os
 from pathlib import Path
 import sys
@@ -13,3 +13,8 @@ def enable_legacy_imports() -> None:
         path = str(ROOT / relative)
         if path not in sys.path:
             sys.path.append(path)
+
+
+from nexus.core.registry import discover
+
+discover()

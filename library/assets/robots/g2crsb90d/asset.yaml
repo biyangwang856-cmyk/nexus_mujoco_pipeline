@@ -15,3 +15,7 @@ metadata:
   plugin: battery_lab
   body: base_link
   sha256: c3674a0a08fe3b06a90838fa5286a585c04bd035ce255783cda211978c7967c4
+adapter: g2crsb90d
+tags: [dual_arm, parallel_gripper]
+attributes: {arm_dof: 7}
+workspace: {reference: mobile_base}

@@ -2,14 +2,26 @@
 from abc import ABC, abstractmethod
 from collections.abc import Sequence
 
+import mujoco as mj
+import numpy as np
+
 
 class RobotAdapter(ABC):
+    workspace: dict
     camera_names: tuple[str, ...]
     capabilities: tuple[str, ...]
     tcp_position: Sequence[float]
     finger_bodies: tuple[str, ...] = ()
     thumb_bodies: tuple[str, ...] = ()
     opposing_bodies: tuple[str, ...] = ()
+
+    @classmethod
+    def initialize(cls, model, data):
+        """Hold directly driven joints at the model's initial configuration."""
+        direct = np.flatnonzero(model.actuator_trntype == mj.mjtTrn.mjTRN_JOINT)
+        joints = model.actuator_trnid[direct, 0]
+        data.ctrl[direct] = data.qpos[model.jnt_qposadr[joints]]
+        mj.mj_forward(model, data)
 
     def observe(self, sample) -> dict:
         """Return extra measurements from the forwarded, time-aligned MjData copy."""

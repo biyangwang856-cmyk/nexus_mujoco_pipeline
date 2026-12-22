@@ -1,0 +1,14 @@
+id: franka_ultrasonic_clean
+instruction: Load the practice block into the basket and run the cleaner for one minute.
+robot: franka_panda
+scene: franka_cleaner_stage
+objects: [cleaning_part]
+goal: ['in:cleaning_part:uc_basket']
+checks: [cleaner_ran_full_timer]
+params: {timer_minutes: 1, object: cleaning_part}
+steps:
+  - {skill: pick, object: cleaning_part, height: 0.32}
+  - {skill: place_in, object: cleaning_part, target: uc_basket}
+  - {skill: retreat}
+  - {skill: press_cleaner_start, target: scientz_cleaner}
+  - {skill: wait_cleaner_cycle, target: scientz_cleaner}

@@ -1,0 +1,16 @@
+id: cleaning_block_36mm
+kind: object
+description: 25 g orange practice block for parallel grippers 大号清洗练习件
+tags: [cleaning_part, graspable, orange]
+attributes: {color: orange, shape: box, mass_kg: 0.025}
+footprint: {half_size: [0.018, 0.018]}
+placement: {support: table}
+sites:
+  grip_point: {offset: [0, 0, 0]}
+geometry:
+  type: primitive
+  shape: box
+  size: [0.018, 0.018, 0.022]
+  mass: 0.025
+  rgba: [0.95, 0.52, 0.10, 1]
+  friction: [1.6, 0.008, 0.0002]

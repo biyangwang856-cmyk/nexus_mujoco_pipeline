@@ -8,18 +8,18 @@ import numpy as np
 import pyarrow.parquet as pq
 import pytest
 
-from nexus.core.scene_registry import SceneRegistry
+from nexus.scenes.scene_registry import SceneRegistry
 from nexus.planning.nl_compiler import NLCompiler
-from nexus.runtime.acceptance import verify_stack
+from nexus.runtime.acceptance import verify_episode
 from nexus.runtime.runner import EpisodeRunner
 from nexus.rendering.mujoco_renderer import render_episode
 from nexus.data.lerobot_exporter import export_episode, verify_dataset
-from nexus.robots.franka_panda import initialize
+from nexus.robots.franka_panda import FrankaPandaAdapter
 
 
 @pytest.mark.parametrize("seed", [2, 42, 101])
 def test_real_stack_and_synchronized_export(tmp_path, seed, monkeypatch):
-    scene = SceneRegistry().get("franka_red_blue_stack")
+    scene = SceneRegistry().get("franka_tabletop_cubes")
     plan = NLCompiler().compile(scene, "使用franka机械臂，将桌面上的红色方块放在蓝色方块上")
     assert [step["skill"] for step in plan.steps] == ["grasp", "lift", "place_on", "retreat"]
     commands = []
@@ -43,7 +43,7 @@ def test_real_stack_and_synchronized_export(tmp_path, seed, monkeypatch):
     # Replay actual servo inputs at 500 Hz from the original XML. No recorded state
     # is fed into this simulation. All measured positions must agree every 20 ms.
     replay = mj.MjData(model)
-    initialize(model, replay)
+    FrankaPandaAdapter.initialize(model, replay)
     assert len(commands) // 10 == len(bundle.frames)
     for i, ctrl in enumerate(commands, 1):
         replay.ctrl[:] = ctrl
@@ -52,10 +52,17 @@ def test_real_stack_and_synchronized_export(tmp_path, seed, monkeypatch):
             np.testing.assert_allclose(replay.qpos, bundle.frames[i // 10 - 1]["qpos"], atol=1e-9, rtol=0)
     last = bundle.frames[-1]
     assert last["positions"]["red_cube"][2] > last["positions"]["blue_cube"][2] + .038
-    checks = verify_stack(bundle.frames, "red_cube", "blue_cube")
-    assert checks["bilateral_grasp"] and checks["lifted"] and checks["released"]
-    assert checks["stable"] and checks["stack_contact"]
-    assert not verify_stack([dict(f, contacts=[]) for f in bundle.frames], "red_cube", "blue_cube")["stack_contact"]
+    meta = json.loads((tmp_path / "scene_meta.json").read_text())
+    spans = bundle.acceptance.details["spans"]
+    checks = bundle.acceptance.checks
+    assert checks["1_grasp"] and checks["2_lift"] and checks["3_place_on"]
+    assert checks["goal:on:red_cube:blue_cube"]
+    damaged = [dict(f, contacts=[]) for f in bundle.frames]
+    report = verify_episode(None, plan, damaged, meta, spans, EpisodeRunner().skills)
+    assert not report.accepted and not report.checks["goal:on:red_cube:blue_cube"]
+    damaged = bundle.frames[:-1] + [dict(last, contacts=[])]
+    report = verify_episode(None, plan, damaged, meta, spans, EpisodeRunner().skills)
+    assert report.checks["3_place_on"] and not report.checks["goal:on:red_cube:blue_cube"]
 
     rendered = render_episode(bundle, tmp_path / "render", width=96, height=72)
     dataset = export_episode(bundle, rendered, tmp_path / "dataset")

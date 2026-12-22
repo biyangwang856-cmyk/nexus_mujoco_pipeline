@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 
 from nexus.core.skill_registry import EpisodeEvidence, ExecutionContext
-from nexus.skills import dexterous_o6 as skills
+from nexus.skills import o6_tools as skills
 
 
 def test_single_hand_cannot_plan_bimanual_dosing():
@@ -25,7 +25,7 @@ def _frame(contacts=(), **fields):
 TW_HOLD = [("rh_thumb_distal", "tw_arm_b", .3), ("tweezers", "rh_index_distal", .3)]
 
 
-def test_tweezer_motion_requires_grip_then_correct_fixture():
+def test_tweezer_motion_requires_grip_then_correct_fixture(tweezer_meta):
     skill = skills.O6TweezerGraspPark()
     seated = _frame([("blue_organizer", "tweezers", .2)], positions={"tweezers": [.2, 0, .04]})
     lifted = _frame(TW_HOLD, positions={"tweezers": [.2, 0, .09]},
@@ -33,7 +33,7 @@ def test_tweezer_motion_requires_grip_then_correct_fixture():
                            "slot_1_entry": [.3, 0, .08]})
 
     def check(mode, *frames):
-        return skill.verify(EpisodeEvidence(list(frames), {}), hand="right", mode=mode)
+        return skill.verify(EpisodeEvidence(list(frames), tweezer_meta), hand="right", mode=mode)
 
     assert check("pickup", seated, lifted)
     assert not check("pickup", lifted, lifted)
@@ -46,7 +46,7 @@ def test_tweezer_motion_requires_grip_then_correct_fixture():
 
 
 @pytest.mark.parametrize("operation", ["seat", "place", "load_die"])
-def test_micro_transfer_requires_both_blades_and_release_on_target(operation):
+def test_micro_transfer_requires_both_blades_and_release_on_target(operation, tweezer_meta):
     params = dict(hand="right", object="separator", target="case_shell", operation=operation)
     skill = skills.O6TweezerMicroManipulate()
     start = _frame(TW_HOLD, positions={"separator": [.1, .2, 0]})
@@ -54,7 +54,7 @@ def test_micro_transfer_requires_both_blades_and_release_on_target(operation):
                    positions={"separator": [.2, .2, .04]})
     end = _frame(TW_HOLD + [("case_shell", "separator", .001)],
                  positions={"separator": [.4, .2, .002], "case_shell": [.4, .2, 0]})
-    evidence = EpisodeEvidence([start, carry, end], {})
+    evidence = EpisodeEvidence([start, carry, end], tweezer_meta)
     assert skill.verify(evidence, **params)
     carry["contacts"].pop()
     assert not skill.verify(evidence, **params)
@@ -63,7 +63,7 @@ def test_micro_transfer_requires_both_blades_and_release_on_target(operation):
     assert not skill.verify(evidence, **params)
 
 
-def test_nudge_and_level_check_the_measured_outcome():
+def test_nudge_and_level_check_the_measured_outcome(tweezer_meta):
     params = dict(hand="right", object="separator", target="case_shell")
     skill = skills.O6TweezerMicroManipulate()
     start = _frame(TW_HOLD + [("separator", "tw_arm_b", .01)],
@@ -71,7 +71,7 @@ def test_nudge_and_level_check_the_measured_outcome():
     end = _frame(TW_HOLD + [("case_shell", "separator", .01)],
                  positions={"separator": [.0003, 0, .002], "case_shell": [0, 0, 0]},
                  orientations={"separator": [1., 0., 0., 0.]})
-    evidence = EpisodeEvidence([start, end], {})
+    evidence = EpisodeEvidence([start, end], tweezer_meta)
     assert skill.verify(evidence, operation="nudge_align", **params)
     assert skill.verify(evidence, operation="level", **params)
     end["positions"]["separator"][0] = .005
@@ -151,7 +151,7 @@ class _Paths:
 
 @pytest.mark.parametrize("phase", ["aspirate", "dispense"])
 def test_dose_path_scales_with_requested_volume_on_the_real_pipette(phase):
-    from nexus.scene_builder.o6_carrier import carrier_spec
+    from nexus.assets.o6_carrier import carrier_spec
 
     scene = carrier_spec()
     pipette = mj.MjSpec.from_file("assets/battery-lab/pipette.xml")
@@ -175,7 +175,7 @@ def test_dose_path_scales_with_requested_volume_on_the_real_pipette(phase):
     np.testing.assert_array_equal(start, data.qpos)
 
 
-def test_tweezer_paths_use_relocated_asset_sites_and_leave_passive_joints_untouched():
+def test_tweezer_paths_use_relocated_asset_sites_and_leave_passive_joints_untouched(tweezer_meta):
     scene = mj.MjSpec.from_file("assets/battery-lab-full/instruments/tweezers.xml")
     scene.body("tweezers").pos = [.13, .21, .07]
     scene.worldbody.add_site(name="slot_1_entry", pos=[.41, .11, .07])
@@ -189,7 +189,7 @@ def test_tweezer_paths_use_relocated_asset_sites_and_leave_passive_joints_untouc
     mj.mj_forward(model, data)
     initial = data.qpos.copy()
     robot = _Paths()
-    meta = {"objects": {"separator": {"half_size": [.008, .008, .00015]},
+    meta = {**tweezer_meta, "objects": {"separator": {"half_size": [.008, .008, .00015]},
                         "case_shell": {"half_size": [.0095, .0095, .0016]}}}
     ctx = ExecutionContext(robot, model, data, meta)
     tool = skills.O6TweezerGraspPark()
@@ -208,7 +208,7 @@ def test_tweezer_paths_use_relocated_asset_sites_and_leave_passive_joints_untouc
 def test_carrier_physically_cycles_unpowered_msk110(tmp_path, relocate):
     from nexus.robots.g2_o6 import G2O6Adapter
     from nexus.runtime.runner import _observe
-    from nexus.scene_builder.compiler import SceneCompiler
+    from nexus.scenes.compiler import SceneCompiler
 
     xml, meta = SceneCompiler().compile("o6_coin_cell_stage", tmp_path)
     model = mj.MjModel.from_xml_path(str(xml))
@@ -245,8 +245,8 @@ def test_actual_carrier_lifts_passive_tweezers(tmp_path):
     from nexus.runtime.runner import EpisodeRunner
 
     scene = SceneSpec("tool_bench", "linkerhand_o6_arm", instruments=["blab_tweezers"],
-                      placement={"positions": {"blab_tweezers": [.33, -.08, .0031]}})
-    plan = SkillPlan("pickup", [{"skill": "o6_tweezer_grasp_park", "hand": "right", "mode": "pickup"}])
+                      layout={"positions": {"blab_tweezers": [.33, -.08, .0031]}})
+    plan = SkillPlan("pickup", [{"skill": "o6_tweezer_grasp_park", "hand": "right", "mode": "pickup"}], "task")
     episode = EpisodeRunner().run(scene, plan, tmp_path)
     assert episode.acceptance.accepted
     assert episode.frames[-1]["positions"]["tweezers"][2] > .045

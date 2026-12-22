@@ -3,8 +3,9 @@ description: Linker Hand O6 超声清洗工作台，配有 SCIENTZ SB-5200DTD、
 robot: linkerhand_o6_arm
 objects: [cleaning_part]
 instruments: [scientz_cleaner]
-placement:
-  table_rgba: [0.36, 0.46, 0.51, 1]
+table:
+  rgba: [0.36, 0.46, 0.51, 1]
+layout:
   positions:
     cleaning_part: [0.26, -0.10]
     scientz_cleaner: [0.53, 0.08, 0]

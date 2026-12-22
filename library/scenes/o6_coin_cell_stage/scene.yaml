@@ -3,8 +3,9 @@ description: Linker Hand O6 扣式电池工作台，配有底壳、隔膜、精�
 robot: linkerhand_o6_arm
 objects: [case_shell, separator]
 instruments: [msk110_crimper, blab_tweezers]
-placement:
-  table_rgba: [0.20, 0.315, 0.38, 1]
+table:
+  rgba: [0.20, 0.315, 0.38, 1]
+layout:
   positions:
     blab_tweezers: [0.20, -0.10, 0.096]
     separator: [0.28, -0.1]

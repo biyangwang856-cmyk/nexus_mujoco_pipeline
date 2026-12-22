@@ -1,6 +1,6 @@
 # Nexus MuJoCo 轨迹生成管线
 
-**V2 入口**　请先阅读 [三库使用指南](docs/USER_GUIDE.md)。其中介绍本地 Panda 堆叠示例、资产提交、技能注册、场景保存和 G2 工位接入。下文保留原版 G2 环境及脚本的使用说明。
+**V3 入口**　请先阅读 [使用指南](docs/USER_GUIDE.md)。其中介绍本地 Panda 堆叠、清洗仪与 O6 示例，以及资产、技能、场景和任务的注册方式。下文保留原版 G2 环境及脚本的使用说明。
 
 这个独立项目用 Qwen 把自然语言解析为技能计划，再由 MuJoCo 执行 G2 控制并验收物理结果。单任务管线提供平台 API、作业队列、三路视频和 LeRobot v3.0 数据。共用实验台入口在同一场景中连续执行五项实验室操作，保存原始轨迹和四路同步视频。[单工位验收](examples/verified-lab-runs.json) · [五站连续回合验收](examples/shared-bench/workflow-acceptance.json)
 

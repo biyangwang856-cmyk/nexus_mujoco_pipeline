@@ -5,9 +5,11 @@ from copy import copy
 
 import mujoco
 import numpy as np
+from scipy.spatial.transform import Rotation
 
+from nexus.core.errors import ValidationError
 from nexus.robots.base import RobotAdapter
-from nexus.robots.registry import register_robot_adapter
+from nexus.core.registry import register_robot
 
 
 _ARM = tuple(f"panda_joint{i}" for i in range(1, 8))
@@ -17,18 +19,19 @@ _GRIP = ("panda_finger_actuator1", "panda_finger_actuator2")
 _DOWNWARD = (0., 1., 0., 0.)  # World-frame quaternion, scalar first.
 
 
-def initialize(model: mujoco.MjModel, data: mujoco.MjData) -> None:
-    """Hold the current robot configuration, including when settling a new scene."""
-    for name, servo in zip(_ARM + _FINGERS, _SERVOS + _GRIP, strict=True):
-        data.actuator(servo).ctrl[:] = data.joint(name).qpos
-    mujoco.mj_forward(model, data)
-
-
-@register_robot_adapter(("franka_panda",))
+@register_robot("franka_panda")
 class FrankaPandaAdapter(RobotAdapter):
+    workspace = {"region_xy": [[.38, .54], [-.17, .17]]}
     camera_names = ("workcell", "wrist")
-    capabilities = ("manipulation",)
+    capabilities = ("manipulation", "press_control")
     finger_bodies = ("panda_leftfinger", "panda_rightfinger")
+
+    @classmethod
+    def initialize(cls, model: mujoco.MjModel, data: mujoco.MjData) -> None:
+        """Hold the current robot configuration, including during scene admission."""
+        for name, servo in zip(_ARM + _FINGERS, _SERVOS + _GRIP, strict=True):
+            data.actuator(servo).ctrl[:] = data.joint(name).qpos
+        mujoco.mj_forward(model, data)
 
     def __init__(self, model: mujoco.MjModel, data: mujoco.MjData,
                  on_step: Callable[[], None]) -> None:
@@ -41,7 +44,7 @@ class FrankaPandaAdapter(RobotAdapter):
         self._arm = [model.actuator(name).id for name in _SERVOS]
         self._grip = [model.actuator(name).id for name in _GRIP]
         self._pads = [model.geom(name).id for name in ("panda_leftpad", "panda_rightpad")]
-        initialize(model, data)
+        self.initialize(model, data)
 
     @property
     def tcp_position(self) -> np.ndarray:
@@ -58,7 +61,7 @@ class FrankaPandaAdapter(RobotAdapter):
         if (target.shape != (3,) or orientation.shape != (4,)
                 or not np.all(np.isfinite(target)) or not np.all(np.isfinite(orientation))
                 or np.linalg.norm(orientation) < 1e-10):
-            raise ValueError("IK needs a finite xyz position and a nonzero wxyz quaternion")
+            raise ValidationError("IK needs a finite xyz position and a nonzero wxyz quaternion")
         orientation = orientation / np.linalg.norm(orientation)
         scratch = copy(self.data)
         jac = np.empty((6, self.model.nv))
@@ -77,7 +80,7 @@ class FrankaPandaAdapter(RobotAdapter):
             dq = arm.T @ np.linalg.solve(arm @ arm.T + .025**2 * np.eye(6), error)
             dq *= min(1., .18 / max(1e-12, np.max(np.abs(dq))))
             scratch.qpos[self._q] = np.clip(scratch.qpos[self._q] + dq, *self._limits)
-        raise ValueError(f"Panda IK could not reach {target.tolist()} within joint limits")
+        raise ValidationError(f"Panda IK could not reach {target.tolist()} within joint limits")
 
     def _step(self) -> None:
         mujoco.mj_step(self.model, self.data)
@@ -85,13 +88,13 @@ class FrankaPandaAdapter(RobotAdapter):
 
     def wait(self, seconds: float) -> None:
         if not np.isfinite(seconds) or seconds < 0:
-            raise ValueError("wait duration must be nonnegative")
+            raise ValidationError("wait duration must be nonnegative")
         for _ in range(round(seconds / self.model.opt.timestep)):
             self._step()
 
     def _servo(self, ids: list[int], goal: np.ndarray, duration: float) -> None:
         if not np.isfinite(duration) or duration <= 0:
-            raise ValueError("move duration must be positive")
+            raise ValidationError("move duration must be positive")
         start = self.data.ctrl[ids]
         n = max(1, round(duration / self.model.opt.timestep))
         for i in range(1, n + 1):
@@ -105,13 +108,27 @@ class FrankaPandaAdapter(RobotAdapter):
         low, high = self._limits
         if (goal.shape != (7,) or not np.all(np.isfinite(goal))
                 or (goal < low).any() or (goal > high).any()):
-            raise ValueError("expected seven finite angles within Panda joint limits")
+            raise ValidationError("expected seven finite angles within Panda joint limits")
         self._servo(self._arm, goal, duration)
 
     def move_ee(self, pos: Sequence[float], quat: Sequence[float] | None = None,
                 *, duration: float = .75) -> None:
         self.move_joints(self.ik(pos, quat), duration)
         self.wait(.15)
+
+    def press_control(self, contact: np.ndarray, axis: np.ndarray) -> None:
+        """Press along the panel normal with the open left pad, then withdraw."""
+        up = np.array([0., 0., 1.])
+        basis = Rotation.from_matrix(np.column_stack((np.cross(axis, up), axis, up)))
+        orientation = basis * Rotation.from_euler("XZX", [50, 90, 180], degrees=True)
+        quat = orientation.as_quat(scalar_first=True)
+        # Leading corner of the open pad relative to the tool centre.
+        target = contact - orientation.apply([.010, .046, .015])
+        self.move_ee(np.r_[(contact - axis * .16)[:2], self.tcp_position[2]])
+        self.move_ee(target - axis * .065, quat)
+        self.move_ee(target - axis * .015, quat, duration=.4)
+        self.move_ee(target + axis * .0035, quat, duration=.35)
+        self.move_ee(target - axis * .065, quat, duration=.5)
 
     def open_gripper(self) -> None:
         self._servo(self._grip, np.full(2, .04), .25)

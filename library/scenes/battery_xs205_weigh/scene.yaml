@@ -1,12 +1,9 @@
 id: battery_xs205_weigh
-plugin: battery_lab
-description: Open the right XS205 door, load the pan, close the door and read the balance.
+description: G2 workcell with an XS205 balance and weighing sample.
 robot: g2crsb90d
 objects:
 - weighing_part
 instruments:
 - xs205_balance
-placement:
+layout:
   mode: fixed
-goal: xs205_weigh
-params: {}

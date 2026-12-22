@@ -6,3 +6,10 @@ metadata:
   plugin: battery_lab
   body: spring_washer
   sha256: 5829da54a83e04dd7a5829405fdec5318afb3ce741421382589053bbaf3606ff
+geometry: {type: lab_part, profile: rolling_resistance}
+tags: [coin_cell, wafer, washer]
+attributes: {diameter_m: 0.016, thickness_m: 0.0004}
+footprint: {radius: 0.008}
+placement: {support: table}
+sites:
+  grip_point: {offset: [0, 0, 0]}

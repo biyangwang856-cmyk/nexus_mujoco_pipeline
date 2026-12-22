@@ -1,6 +1,5 @@
 id: battery_assemble_crimp_cell
-plugin: battery_lab
-description: Assemble the ordered layers in the nest and actuate the MSK-110 crimper.
+description: G2 workcell with a coin-cell shell, loose layers and an MSK-110 crimper.
 robot: g2crsb90d
 objects:
 - case_shell
@@ -10,13 +9,5 @@ objects:
 - spring_washer
 instruments:
 - msk110_crimper
-placement:
+layout:
   mode: fixed
-goal: assemble_crimp_cell
-params:
-  parts_order:
-  - case_shell
-  - graphite_layer
-  - separator
-  - zinc_sheet
-  - spring_washer

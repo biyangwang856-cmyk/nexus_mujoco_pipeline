@@ -6,8 +6,11 @@ import sys
 import pytest
 import yaml
 
-from nexus.core.scene_registry import SceneRegistry
-from nexus.core.skill_registry import BaseSkill, register_skill
+from nexus.scenes.scene_registry import SceneRegistry
+from nexus.core.skill_registry import BaseSkill
+from nexus.core.registry import register_skill
+from nexus.tasks.task_registry import TaskRegistry
+from nexus.planning.task_plan import task_plan
 from nexus.planning.nl_compiler import NLCompiler
 
 
@@ -18,6 +21,7 @@ def cli(*args, check=True):
 
 @pytest.mark.parametrize(("library", "expected"), [
     ("asset", "franka_panda"), ("skill", "place_on"), ("scene", "battery_shared_bench"),
+    ("task", "stack_blue_on_red"),
 ])
 def test_discovery_cli(library, expected):
     result = cli(library, "list")
@@ -25,7 +29,7 @@ def test_discovery_cli(library, expected):
 
 
 def test_scene_submission_and_build(tmp_path):
-    scene = asdict(SceneRegistry().get("franka_red_blue_stack"))
+    scene = asdict(SceneRegistry().get("franka_tabletop_cubes"))
     scene["id"] = "my_stack"
     source = tmp_path / "submission.yaml"
     source.write_text(yaml.safe_dump(scene))
@@ -39,17 +43,23 @@ def test_scene_submission_and_build(tmp_path):
     assert cli(*prefix, "scene", "save", source, check=False).returncode != 0
 
 
-def test_battery_prepare_and_platform_cli(tmp_path):
-    result = cli("run", "--scene", "battery_pipette_transfer", "--instruction", "转移 75 微升",
-                 "--plan-only", "--output", tmp_path)
-    assert json.loads(result.stdout)["params"]["volume_ul"] == 75
-    assert "serve" in cli("platform", "--help").stdout
-    bad = cli("run", "--scene", "battery_pipette_transfer", "--instruction", "转移 200 微升",
-              "--plan-only", "--output", tmp_path, check=False)
-    assert bad.returncode != 0 and "Traceback" not in bad.stderr
+def test_plan_override_checks_task_identity_and_goal(tmp_path):
+    task = json.loads(cli("task", "show", "stack_red_on_blue").stdout)
+    source = tmp_path / "job.yaml"
+    source.write_text(yaml.safe_dump({**task, "steps": []}))
+    path = tmp_path / "override.json"
+    args = ["run", "--task", source, "--plan", path, "--plan-only", "--output", tmp_path]
+    path.write_text(json.dumps({"steps": task["steps"]}))
+    result = json.loads(cli(*args).stdout)
+    assert result["planner"] == "file" and result["goal"] == ["on:red_cube:blue_cube"]
+    for change in ({"task_id": "wrong_task"}, {"goal": []}, {"steps": task["steps"][:1]}):
+        path.write_text(json.dumps({**result, **change}))
+        bad = cli(*args, check=False)
+        assert bad.returncode != 0 and "Traceback" not in bad.stderr
+    assert cli("platform", "--help", check=False).returncode != 0
 
 
-def test_custom_module_loaded_and_abstract_class_rejected(tmp_path, monkeypatch):
+def test_custom_module_loaded_and_abstract_class_rejected(tmp_path):
     with pytest.raises(TypeError):
         register_skill(BaseSkill)
     (tmp_path / "demo_skills.py").write_text("""
@@ -61,46 +71,52 @@ class Pause(BaseSkill):
     def execute(self, ctx, **params):
         ctx.robot.wait(.5)
 """)
-    monkeypatch.setenv("PYTHONPATH", str(tmp_path))
-    assert "demo_pause" in cli("--plugin", "demo_skills", "skill", "list").stdout
+    second = tmp_path / "other"
+    second.mkdir()
+    (second / "demo_skills.py").write_text(
+        (tmp_path / "demo_skills.py").read_text().replace("demo_pause", "other_pause"))
+    catalog = cli("--extensions", tmp_path, "--extensions", second, "skill", "list").stdout
+    assert "demo_pause" in catalog and "other_pause" in catalog
 
 
 def test_qwen_uses_catalog_and_validates_answer():
-    scene = SceneRegistry().get("franka_red_blue_stack")
+    scene = SceneRegistry().get("franka_tabletop_cubes")
+
+    task = TaskRegistry().get("stack_red_on_blue")
 
     class TestAPI:
         def request(self, endpoint, payload):
             prompt = payload["messages"][0]["content"]
-            assert all(k in prompt for k in ["red_cube", "franka_red_blue_stack", "place_on", "preconditions"])
-            output = {"goal": "stack", "steps": scene.steps}
+            assert all(k in prompt for k in ["red_cube", "franka_tabletop_cubes", "place_on", "preconditions"])
+            output = {"goal": task.goal, "steps": task.steps}
             return {"choices":[{"message":{"content":json.dumps(output)}}]}, {}
 
-    assert NLCompiler(api=TestAPI()).compile(scene, "stack red on blue").steps == scene.steps
+    assert NLCompiler(api=TestAPI()).compile(scene, "stack red on blue").steps == task.steps
 
     class UnavailableAPI:
         def request(self, endpoint, payload):
             raise OSError("offline")
 
-    assert NLCompiler(api=UnavailableAPI()).compile(scene, "stack red on blue").steps == scene.steps
+    with pytest.raises(OSError, match="offline"):
+        NLCompiler(api=UnavailableAPI()).compile(scene, "stack red on blue")
 
 
 def test_local_recipe_without_qwen_credentials(tmp_path, monkeypatch):
     monkeypatch.setenv("GENIE_QWEN_CONFIG", str(tmp_path / "missing.json"))
-    plan = NLCompiler().compile("franka_red_blue_stack", "红色方块放在蓝色方块上", qwen=True)
-    assert plan.steps[2]["skill"] == "place_on"
+    result = cli("run", "--task", "stack_red_on_blue", "--plan-only", "--output", tmp_path)
+    assert json.loads(result.stdout)["steps"][1]["skill"] == "place_on"
 
 
 def test_reject_incomplete_stack_before_execution():
     from dataclasses import replace
-    from nexus.core.contracts import SkillPlan
+    from nexus.assets.asset_registry import AssetRegistry
     from nexus.core.skill_registry import SkillRegistry
 
-    stack = SceneRegistry().get("franka_red_blue_stack")
-    partial = stack.steps[:2]
-    with pytest.raises(ValueError):
-        NLCompiler().compile(replace(stack, steps=partial))
-    with pytest.raises(ValueError):
-        SkillRegistry().validate_plan(SkillPlan("stack", partial), stack, ["manipulation"])
+    task = TaskRegistry().get("stack_red_on_blue")
+    scene = SceneRegistry().get(task.scene)
+    plan = replace(task_plan(task), steps=task.steps[:1], goal=[])
+    with pytest.raises(ValueError, match="goal"):
+        SkillRegistry().validate_plan(plan, scene, AssetRegistry(), ["manipulation"], task=task)
 
 
 @pytest.mark.parametrize("instruction", ["不要启动清洗机", "请用移液枪移液", "start the centrifuge"])
@@ -109,27 +125,28 @@ def test_reject_conflicting_battery_instruction(instruction):
         NLCompiler().compile("battery_xs205_weigh", instruction)
 
 
-def test_guide_example_end_to_end(tmp_path, monkeypatch):
+def test_guide_example_end_to_end(tmp_path):
     """Run the guide's code blocks with an isolated library and skill provider."""
     import re
     import shutil
     from pathlib import Path
 
     text = Path("docs/USER_GUIDE.md").read_text()
-    cube, block, scene, _ = re.findall(r"```yaml\n(.*?)```", text, re.S)
+    cube, block, scene, task, _ = re.findall(r"```yaml\n(.*?)```", text, re.S)
     source = tmp_path / "green_cube"
     source.mkdir()
     (source / "asset.yaml").write_text(cube)
     (tmp_path / "my_skills.py").write_text(re.search(r"```python\n(.*?)```", text, re.S)[1])
-    monkeypatch.setenv("PYTHONPATH", str(tmp_path))
+    job = tmp_path / "task.yaml"
+    job.write_text(task)
     recipe = tmp_path / "my_stack.yaml"
     recipe.write_text(scene)
     library = tmp_path / "library"
     shutil.copytree("library/assets", library / "assets")
-    prefix = ["--library", library, "--plugin", "my_skills"]
+    prefix = ["--library", library, "--extensions", tmp_path]
     cli(*prefix, "asset", "register", source)
     cli(*prefix, "scene", "save", recipe)
-    result = cli(*prefix, "run", "--scene", "my_stack", "--seed", "7", "--output", tmp_path / "run",
+    result = cli(*prefix, "run", "--task", job, "--seed", "7", "--output", tmp_path / "run",
                  "--width", "80", "--height", "60")
     assert json.loads(result.stdout)["accepted"] is True
     (tmp_path / "asset.yaml").write_text(block)
@@ -141,15 +158,15 @@ def test_accepted_plan_is_not_overwritten(tmp_path):
     (tmp_path / "dataset").mkdir()
     plan = tmp_path / "plan.json"
     plan.write_text('{"preserve":true}')
-    result = cli("run", "--scene", "franka_red_blue_stack", "--plan-only", "--output", tmp_path, check=False)
+    result = cli("run", "--task", "stack_red_on_blue", "--plan-only", "--output", tmp_path, check=False)
     assert result.returncode != 0 and json.loads(plan.read_text()) == {"preserve": True}
 
 
 def test_validate_scene_without_publishing(tmp_path):
-    report = json.loads(cli("scene", "validate", "franka_red_blue_stack", "--seed", "42").stdout)
+    report = json.loads(cli("scene", "validate", "franka_tabletop_cubes", "--seed", "42").stdout)
     assert all(report["gates"].values())
     source = tmp_path / "partial.yaml"
-    partial = asdict(SceneRegistry().get("franka_red_blue_stack"))
-    partial["steps"].pop(2)
+    partial = asdict(SceneRegistry().get("franka_tabletop_cubes"))
+    partial["steps"] = [{"skill": "retreat"}]
     source.write_text(yaml.safe_dump(partial))
     assert cli("scene", "validate", source, check=False).returncode != 0

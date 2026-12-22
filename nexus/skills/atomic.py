@@ -2,9 +2,11 @@
 
 import numpy as np
 
+from nexus.core.errors import ValidationError
 from nexus.core.contracts import SkillSpec
-from nexus.core.skill_registry import register_skill
-from nexus.skills.base import BaseSkill, EpisodeEvidence, ExecutionContext
+from nexus.core.registry import register_skill
+from nexus.core.skill_registry import BaseSkill, EpisodeEvidence, ExecutionContext
+from .targets import instrument_target
 
 
 _OBJECT = {"type": "string", "role": "object"}
@@ -35,11 +37,24 @@ def _contacts(frame: dict, name: str, minimum: float = 0.) -> set[str]:
 
 def _pinched(frame: dict, name: str) -> bool:
     fingers = set(frame["finger_bodies"])
-    return len(fingers) == 2 and fingers <= _contacts(frame, name, .1)
+    return len(fingers) == 2 and fingers <= _contacts(frame, name, .1) and fingers <= _loaded(frame, name, .001)
 
 
 def _released(frame: dict, name: str) -> bool:
     return not _contacts(frame, name).intersection(frame["finger_bodies"])
+
+
+def _loaded(frame: dict, name: str, threshold: float) -> set[str]:
+    """Require at least one contact point above the calibrated force threshold."""
+    return {b if a == name else a for a, b, force in frame["contacts"]
+            if name in (a, b) and force > threshold}
+
+
+def _stable(tail: list[dict], *names: str) -> bool:
+    if not tail:
+        return True
+    positions = [[f["positions"][name] for name in names] for f in tail]
+    return bool(len(tail) == 15 and np.max(np.ptp(positions, axis=0)) < .0005)
 
 
 @register_skill
@@ -59,7 +74,9 @@ class Grasp(BaseSkill):
         ctx.robot.close_gripper(name)
 
     def verify(self, evidence: EpisodeEvidence, **params) -> bool:
-        return bool(evidence.frames) and _pinched(evidence.frames[-1], params["object"])
+        name = params["object"]
+        return (bool(evidence.frames) and _stable(evidence.settled, name)
+                and all(_pinched(f, name) for f in evidence.frames[-1:] + evidence.settled))
 
 
 @register_skill
@@ -78,9 +95,33 @@ class Lift(BaseSkill):
         if not evidence.frames:
             return False
         name = params["object"]
-        start, end = evidence.frames[0], evidence.frames[-1]
-        rise = end["positions"][name][2] - start["positions"][name][2]
-        return _pinched(end, name) and rise > .9 * params.get("height", .12)
+        initial_z = evidence.frames[0]["positions"][name][2]
+        rise = max(.05, .9 * params.get("height", .12))
+        return _stable(evidence.settled, name) and all(
+            _pinched(f, name) and f["positions"][name][2] > initial_z + rise
+            for f in evidence.frames[-1:] + evidence.settled
+        )
+
+
+@register_skill
+class Pick(BaseSkill):
+    spec = SkillSpec(
+        "pick", "Grasp between both pads and lift vertically (default 0.12 m).",
+        {"object": _OBJECT, "arm": _ARM, "height": _HEIGHT}, ("empty",),
+        ("-empty", *_CARRYING), _MANIPULATION,
+    )
+
+    def execute(self, ctx: ExecutionContext, **params) -> None:
+        Grasp().execute(ctx, object=params["object"])
+        Lift().execute(ctx, **params)
+
+    def verify(self, evidence: EpisodeEvidence, **params) -> bool:
+        if not Lift().verify(evidence, **params):
+            return False
+        name = params["object"]
+        start = evidence.frames[0]["positions"][name][2]
+        return any(_pinched(f, name) and f["positions"][name][2] < start + .005
+                   for f in evidence.frames)
 
 
 def _above_target(ctx: ExecutionContext, name: str, target: str, clearance: float) -> np.ndarray:
@@ -123,7 +164,10 @@ class Release(BaseSkill):
         ctx.robot.open_gripper()
 
     def verify(self, evidence: EpisodeEvidence, **params) -> bool:
-        return bool(evidence.frames) and _released(evidence.frames[-1], params["object"])
+        name = params["object"]
+        return (bool(evidence.frames) and _stable(evidence.settled, name)
+                and _released(evidence.frames[-1], name)
+                and all(_released(f, name) and min(f["finger_opening"]) > .035 for f in evidence.settled))
 
 
 def _lower_and_release(ctx: ExecutionContext, name: str, target: str) -> None:
@@ -148,37 +192,80 @@ class PlaceOn(BaseSkill):
         if not evidence.frames:
             return False
         name, target = params["object"], params["target"]
-        end = evidence.frames[-1]
-        offset = np.subtract(end["positions"][name], end["positions"][target])
         half = _half_size(evidence.meta, target)
         height = half[2] + _half_size(evidence.meta, name)[2]
-        return bool(target in _contacts(end, name) and _released(end, name)
-                    and np.all(np.abs(offset[:2]) < half[:2]) and abs(offset[2] - height) < .003)
+        if not any(_pinched(f, name) and f["positions"][name][2] > f["positions"][target][2] + height
+                   for f in evidence.frames):
+            return False
+        for f in evidence.frames[-1:] + evidence.settled:
+            offset = np.subtract(f["positions"][name], f["positions"][target])
+            if not (target in _loaded(f, name, .001) and evidence.meta["support"] in _loaded(f, target, .001)
+                    and _released(f, name) and min(f["finger_opening"]) > .035
+                    and np.linalg.norm(offset[:2]) < .01 and np.all(np.abs(offset[:2]) < half[:2])
+                    and offset[2] > 0 and abs(offset[2] - height) < .003):
+                return False
+        return _stable(evidence.settled, name, target)
+
+
+def _load_basket(ctx: ExecutionContext, name: str, basket: dict) -> None:
+    rim = ctx.data.geom(basket["rim_geom"])
+    point = ctx.data.site(basket["site"]).xpos.copy()
+    point[2] = rim.xpos[2] + ctx.model.geom(rim.id).size[2] + _half_size(ctx.meta, name)[2]
+    ctx.robot.move_ee(point + [0, 0, .10])
+    ctx.robot.move_ee(point + [0, 0, .002])
+    ctx.robot.open_gripper()
+
+
+def _in_basket(evidence: EpisodeEvidence, name: str, basket: dict) -> bool:
+    """Check loaded clearance over the rim and support within the basket's working volume."""
+    if not any(f["positions"][name][2] > .28 and len(set(f["finger_bodies"])) == 2
+               and set(f["finger_bodies"]) <= _loaded(f, name, .1) for f in evidence.frames):
+        return False
+    for f in evidence.frames[-1:] + evidence.settled:
+        pos = f["positions"][name]
+        delta = np.subtract(pos, f["sites"][basket["site"]])
+        if not (abs(delta[0]) < .10 and abs(delta[1]) < .07 and .165 < pos[2] < .23
+                and basket["body"] in _loaded(f, name, .01) and _released(f, name)
+                and min(f["finger_opening"]) > .035):
+            return False
+    if not evidence.settled:
+        return True
+    pos = np.asarray([f["positions"][name] for f in evidence.settled])
+    return bool(len(pos) == 15 and np.max(np.linalg.norm(pos - pos[-1], axis=1)) < .003)
 
 
 @register_skill
 class PlaceIn(BaseSkill):
     spec = SkillSpec(
         "place_in", "Lower to the rim of an open container and release into the cavity.",
-        {"object": _OBJECT, "target": _OBJECT}, _CARRYING,
+        {"object": _OBJECT, "target": {"type": "string", "role": "container"}}, _CARRYING,
         (*_RELEASE, "in:{object}:{target}"), _MANIPULATION,
     )
 
     def execute(self, ctx: ExecutionContext, **params) -> None:
         name, target = params["object"], params["target"]
+        if target not in ctx.meta["objects"]:
+            basket = instrument_target(ctx.meta, target, "sites", "site", "rim_geom")
+            _load_basket(ctx, name, basket)
+            return
         if np.any(_half_size(ctx.meta, name)[:2] >= _half_size(ctx.meta, target)[:2]):
-            raise ValueError("Object is too wide for container")
+            raise ValidationError("Object is too wide for container")
         _lower_and_release(ctx, name, target)
 
     def verify(self, evidence: EpisodeEvidence, **params) -> bool:
         if not evidence.frames:
             return False
         name, target = params["object"], params["target"]
-        end = evidence.frames[-1]
-        offset = np.subtract(end["positions"][name], end["positions"][target])
+        if target not in evidence.meta["objects"]:
+            basket = instrument_target(evidence.meta, target, "sites", "site", "rim_geom")
+            return _in_basket(evidence, name, basket)
         room = _half_size(evidence.meta, target) - _half_size(evidence.meta, name)
-        return bool(_released(end, name) and target in _contacts(end, name)
-                    and np.all(np.abs(offset) <= room + .001))
+        for f in evidence.frames[-1:] + evidence.settled:
+            offset = np.subtract(f["positions"][name], f["positions"][target])
+            if not (_released(f, name) and target in _contacts(f, name)
+                    and np.all(np.abs(offset) <= room + .001)):
+                return False
+        return _stable(evidence.settled, name, target)
 
 
 @register_skill

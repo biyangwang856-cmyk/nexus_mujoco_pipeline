@@ -13,7 +13,7 @@ import pyarrow.parquet as pq
 import pytest
 import yaml
 
-from nexus.core.scene_registry import SceneRegistry
+from nexus.scenes.scene_registry import SceneRegistry
 from nexus.data.lerobot_exporter import verify_dataset
 from nexus.planning.nl_compiler import NLCompiler
 from nexus.runtime.runner import EpisodeRunner
@@ -21,29 +21,28 @@ from nexus.runtime.runner import EpisodeRunner
 
 def test_adapter_lookup_and_duplicate_registration():
     from nexus.robots.franka_panda import FrankaPandaAdapter
-    from nexus.robots.registry import get_robot_adapter, register_robot_adapter
+    from nexus.core.registry import ROBOTS, register_robot
 
-    assert get_robot_adapter("franka_panda") is FrankaPandaAdapter
+    assert ROBOTS.get("franka_panda") is FrankaPandaAdapter
 
     class OtherPanda(FrankaPandaAdapter):
         pass
 
     with pytest.raises(ValueError):
-        register_robot_adapter(("other_panda", "franka_panda"))(OtherPanda)
-    # A collision on the second name must leave the first available.
-    register_robot_adapter(("other_panda",))(FrankaPandaAdapter)
-    assert get_robot_adapter("other_panda") is FrankaPandaAdapter
-    assert get_robot_adapter("franka_panda") is FrankaPandaAdapter
+        register_robot("franka_panda")(OtherPanda)
+    register_robot("other_panda")(FrankaPandaAdapter)
+    assert ROBOTS.get("other_panda") is FrankaPandaAdapter
+    assert ROBOTS.get("franka_panda") is FrankaPandaAdapter
 
 
 def test_o6_robot_aliases_resolve_without_a_scene_plugin():
-    from nexus.robots.registry import get_robot_adapter
+    from nexus.core.registry import ROBOTS
 
-    carrier = get_robot_adapter("linkerhand_o6_arm")
-    assert get_robot_adapter("g2_o6") is get_robot_adapter("g2crsb_o6_v2") is carrier
+    carrier = ROBOTS.get("linkerhand_o6_arm")
+    assert ROBOTS.get("g2_o6") is ROBOTS.get("g2crsb_o6_v2") is carrier
     assert "dexterous_o6" in carrier.capabilities
     with pytest.raises(ValueError, match="unknown_robot"):
-        get_robot_adapter("unknown_robot")
+        ROBOTS.get("unknown_robot")
 
 
 def _replay_controls(output, frames):
@@ -80,8 +79,8 @@ def _replay_controls(output, frames):
 
 
 def test_panda_records_every_command_and_joint_observations(tmp_path):
-    scene = replace(SceneRegistry().get("franka_red_blue_stack"), cameras=["wrist"])
-    episode = EpisodeRunner().run(scene, NLCompiler().compile(scene), tmp_path, seed=2)
+    scene = replace(SceneRegistry().get("franka_tabletop_cubes"), cameras=["wrist"])
+    episode = EpisodeRunner().run(scene, NLCompiler().compile(scene, "stack red on blue"), tmp_path, seed=2)
     assert episode.acceptance.accepted
     assert episode.cameras == ("wrist",)
     model = _replay_controls(tmp_path, episode.frames)
@@ -224,11 +223,11 @@ def test_instruction_only_o6_replay_and_export(tmp_path, scene_id, instruction, 
 @pytest.mark.parametrize("wafer", ["graphite_layer", "zinc_sheet", "spring_washer"])
 def test_other_wafers_seat_on_equipped_stage(tmp_path, wafer):
     scene = SceneRegistry().get("o6_coin_cell_stage")
-    layout = dict(scene.placement)
+    layout = dict(scene.layout)
     for field in ("positions", "supports"):
         layout[field] = dict(layout[field])
         layout[field][wafer] = layout[field].pop("separator")
-    scene = replace(scene, objects=["case_shell", wafer], placement=layout)
+    scene = replace(scene, objects=["case_shell", wafer], layout=layout)
     plan = NLCompiler().compile(scene, f"place {wafer} in the case")
     episode = EpisodeRunner().run(scene, plan, tmp_path)
     assert episode.acceptance.accepted
@@ -272,3 +271,20 @@ def test_tweezer_verification_rejects_rim_and_late_displacement(tmp_path):
         f["contacts"] = [(a, b, load) for a, b, load in f["contacts"]
                          if {a, b} != {"separator", "tw_arm_b"}]
     assert not verify(evidence, **params)
+
+
+def test_renamed_tweezers_retain_grasp_transfer_and_parking_evidence(tmp_path):
+    from dataclasses import replace
+    from nexus.planning.task_plan import task_plan
+    from nexus.tasks.task_registry import TaskRegistry
+
+    task = TaskRegistry().get("o6_coin_cell_separator")
+    scene = SceneRegistry().get(task.scene)
+    layout = deepcopy(scene.layout)
+    for key in ("positions", "supports"):
+        layout[key]["tool"] = layout[key].pop("blab_tweezers")
+    scene = replace(scene, layout=layout, instruments=[
+        "msk110_crimper", {"asset": "blab_tweezers", "name": "tool"}])
+    episode = EpisodeRunner().run(scene, task_plan(task), tmp_path, task=task)
+    assert episode.acceptance.accepted
+    assert "tool_tw_close" in episode.frames[-1]["joints"]

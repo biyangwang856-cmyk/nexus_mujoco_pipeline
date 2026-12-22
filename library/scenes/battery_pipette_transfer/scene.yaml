@@ -1,13 +1,9 @@
 id: battery_pipette_transfer
-plugin: battery_lab
-description: Fit the Crystalgen tip and transfer simulated water to the receiving vial.
+description: G2 workcell with a Crystalgen pipette and detachable tip.
 robot: g2crsb90d
 objects:
 - pipette_tip
 instruments:
 - crystalgen_pipette
-placement:
+layout:
   mode: fixed
-goal: pipette_transfer
-params:
-  volume_ul: 50

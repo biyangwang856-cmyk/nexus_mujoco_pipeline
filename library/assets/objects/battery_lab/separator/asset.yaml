@@ -6,3 +6,10 @@ metadata:
   plugin: battery_lab
   body: separator
   sha256: c1062049b3edf52b25066564a89aacce35ed6e21712a555766b9d7920ff78289
+geometry: {type: lab_part}
+tags: [coin_cell, wafer, separator]
+attributes: {diameter_m: 0.016, thickness_m: 0.0003}
+footprint: {radius: 0.008}
+placement: {support: table}
+sites:
+  grip_point: {offset: [0, 0, 0]}

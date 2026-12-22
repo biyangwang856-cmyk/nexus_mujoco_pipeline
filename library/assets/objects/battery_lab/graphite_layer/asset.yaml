@@ -6,3 +6,10 @@ metadata:
   plugin: battery_lab
   body: graphite_layer
   sha256: 5b4e65c81b5e70820fa77fa8f4e923fddecee54466d604094526ad97d535fca3
+geometry: {type: lab_part}
+tags: [coin_cell, wafer, graphite]
+attributes: {diameter_m: 0.016, thickness_m: 0.00035}
+footprint: {radius: 0.008}
+placement: {support: table}
+sites:
+  grip_point: {offset: [0, 0, 0]}

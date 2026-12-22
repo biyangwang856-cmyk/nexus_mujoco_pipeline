@@ -6,3 +6,10 @@ metadata:
   plugin: battery_lab
   body: case_shell
   sha256: 8081bde81ac34e54ea73926c3807e31e06ef7af71ff21bf9c0d0c886cbbf1610
+geometry: {type: lab_part, profile: open_shell}
+tags: [coin_cell, container, case]
+attributes: {inner_radius: 0.009, height_m: 0.0032}
+footprint: {radius: 0.0095}
+placement: {support: table}
+sites:
+  grip_point: {offset: [0, 0, 0]}

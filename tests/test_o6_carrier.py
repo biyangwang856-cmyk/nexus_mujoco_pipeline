@@ -1,7 +1,7 @@
 import mujoco as mj
 import numpy as np
-from nexus.core.asset_registry import AssetRegistry, load_model_spec
-from nexus.scene_builder.compiler import SceneCompiler
+from nexus.assets.asset_registry import AssetRegistry, load_model_spec
+from nexus.scenes.compiler import SceneCompiler
 
 
 def test_carrier_uses_official_meshes_and_mimic():
@@ -66,7 +66,7 @@ def test_terminal_check_rejects_late_displacement(tmp_path):
     meta = json.loads((tmp_path / "scene_meta.json").read_text())
     spans = episode.acceptance.details["spans"]
     episode.frames[-1]["contacts"] = []
-    report = verify_episode(scene, plan, episode.frames, meta, spans, runner.skills)
+    report = verify_episode(None, plan, episode.frames, meta, spans, runner.skills)
     assert not report.accepted
 
 

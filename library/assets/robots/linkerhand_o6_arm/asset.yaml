@@ -7,3 +7,34 @@ geometry:
   type: o6_carrier
 metadata:
   source: assets/linkerhand_o6/linkerhand_o6_right.xml
+adapter: linkerhand_o6_arm
+tags: [cartesian_carrier, dexterous_hand]
+attributes: {hand: right, wrist_dof: 6, hand_dof: 6}
+workspace:
+  region_xy: [[0.20, 0.70], [-0.30, 0.30]]
+state_names:
+  - rh_thumb_cmc_yaw
+  - rh_thumb_cmc_pitch
+  - rh_index_mcp_pitch
+  - rh_middle_mcp_pitch
+  - rh_ring_mcp_pitch
+  - rh_pinky_mcp_pitch
+  - x
+  - y
+  - z
+  - yaw
+  - pitch
+  - roll
+action_names:
+  - rh_thumb_cmc_yaw
+  - rh_thumb_cmc_pitch
+  - rh_index_mcp_pitch
+  - rh_middle_mcp_pitch
+  - rh_ring_mcp_pitch
+  - rh_pinky_mcp_pitch
+  - carrier_x
+  - carrier_y
+  - carrier_z
+  - carrier_yaw
+  - carrier_pitch
+  - carrier_roll

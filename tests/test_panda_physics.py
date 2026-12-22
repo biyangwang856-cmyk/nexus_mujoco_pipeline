@@ -67,7 +67,7 @@ def test_panda_rejects_unreachable_target_and_empty_grasp():
 @pytest.mark.parametrize("seed", [2, 42, 101])
 def test_only_actuators_are_needed_to_replay_a_sustained_pinch(seed):
     """An object teleport or hidden force would make control-only replay diverge."""
-    from nexus.robots.franka_panda import FrankaPandaAdapter, initialize
+    from nexus.robots.franka_panda import FrankaPandaAdapter
 
     model, data = _workcell(seed)
     controls = []
@@ -81,7 +81,7 @@ def test_only_actuators_are_needed_to_replay_a_sustained_pinch(seed):
     robot.wait(.35)
     assert data.body("block").xpos[2] > .13
     replay = mujoco.MjData(model)
-    initialize(model, replay)
+    FrankaPandaAdapter.initialize(model, replay)
     for ctrl in controls:
         replay.ctrl[:] = ctrl
         mujoco.mj_step(model, replay)
@@ -121,7 +121,11 @@ def test_place_evidence_rejects_unreleased_cube_and_side_contact():
     sizes = {"half_size": [.02] * 3}
     frame = {"finger_bodies": ("a", "b"), "contacts": [("block", "other", .4)],
              "positions": {"block": [.4, .04, .02], "other": [.4, 0, .02]}}
-    evidence = EpisodeEvidence([frame], {"objects": {"block": sizes, "other": sizes}})
+    held = dict(frame, contacts=[("a", "block", 1.), ("b", "block", 1.)],
+                positions={"block": [.4, .04, .14], "other": [.4, 0, .02]})
+    frame["finger_opening"] = [.04, .04]
+    frame["contacts"].append(("other", "table", .8))
+    evidence = EpisodeEvidence([held, frame], {"support": "table", "objects": {"block": sizes, "other": sizes}})
     params = dict(object="block", target="other")
     assert not PlaceOn().verify(evidence, **params)
     frame["positions"]["block"] = [.4, 0, .06]

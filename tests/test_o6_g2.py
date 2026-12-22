@@ -7,7 +7,7 @@ import mujoco as mj
 import numpy as np
 import pytest
 
-from nexus.core.asset_registry import AssetRegistry, load_model_spec
+from nexus.assets.asset_registry import AssetRegistry, load_model_spec
 from nexus.robots.g2_o6 import G2O6Adapter
 
 
@@ -29,10 +29,10 @@ def _arm_fixture():
 
 
 def test_g2_arm_ik_uses_correct_side_and_scratch_data(tmp_path, monkeypatch):
-    from nexus.plugins.battery_lab import assets_bridge
+    from nexus.assets import g2
     source = tmp_path / "scene.xml"
     source.write_bytes(_arm_fixture())
-    monkeypatch.setattr(assets_bridge, "G2", source)
+    monkeypatch.setattr(g2, "G2", source)
     spec = AssetRegistry().get("g2crsb_o6_v2")
     spec = replace(spec, metadata={**spec.metadata, "sha256": sha256(source.read_bytes()).hexdigest()})
     model = load_model_spec(spec).compile()

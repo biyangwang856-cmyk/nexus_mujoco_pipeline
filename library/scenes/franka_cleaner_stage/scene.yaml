@@ -1,0 +1,23 @@
+id: franka_cleaner_stage
+description: Franka Panda, SCIENTZ SB-5200DTD cleaner and a 25 g practice block.
+robot: franka_panda
+table:
+  pos: [0.45, 0, -0.025]
+  size: [0.65, 0.55, 0.025]
+objects:
+  - {asset: cleaning_block_36mm, name: cleaning_part}
+instruments: [scientz_cleaner]
+layout:
+  mode: fixed
+  positions:
+    cleaning_part: [0.42, -0.18]
+    scientz_cleaner: [0.50, 0.18, 0]
+  jitter_xy:
+    cleaning_part: [0.03, 0.03]
+  camera:
+    eye: [1.35, -0.95, 0.92]
+    xyaxes: [0.62, 0.78, 0, -0.35, 0.28, 0.89]
+    fovy: 44
+  lights:
+    - {pos: [0.4, -0.6, 1.8], dir: [0, 0.2, -1], diffuse: [0.85, 0.85, 0.85]}
+    - {pos: [0.8, 0.8, 1.5], dir: [-0.2, -0.3, -1], diffuse: [0.45, 0.45, 0.45]}
