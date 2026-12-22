@@ -41,6 +41,7 @@ def _parser():
     skill.add_parser("show").add_argument("name")
     scene = commands.add_parser("scene").add_subparsers(dest="op", required=True)
     scene.add_parser("list")
+    scene.add_parser("catalog", help="Regenerate docs/SCENE_CATALOG.md")
     scene.add_parser("show").add_argument("id")
     validate = scene.add_parser("validate", help="Check a saved scene or YAML file in a temporary directory")
     validate.add_argument("scene")
@@ -132,6 +133,11 @@ def dispatch(args):
         return _run(args, planner, compiler)
     if args.op == "list":
         return [{"id": s.id, "robot": s.robot, "goal": s.goal} for s in scenes.list()]
+    if args.op == "catalog":
+        from nexus.core.scene_catalog import update_scene_catalog
+
+        path = update_scene_catalog(scenes.list())
+        return {"catalog": str(path), "count": len(scenes.list())}
     if args.op == "show":
         return asdict(scenes.get(args.id))
     if args.op == "save" or (args.op == "validate" and Path(args.scene).is_file()):

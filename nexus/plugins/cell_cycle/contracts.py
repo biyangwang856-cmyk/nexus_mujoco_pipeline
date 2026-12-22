@@ -18,7 +18,7 @@ REQUIRED_OBJECTS = frozenset({
     "o6_four_slot_jig",
 })
 REQUIRED_INSTRUMENTS = frozenset({"o6_msk110_press", "o6_pipette_r3"})
-ALLOWED_PARAMS = frozenset({"dose_ul", "mode", "review", "source"})
+ALLOWED_PARAMS = frozenset({"dose_ul", "mode", "review", "source", "stop_after_stage"})
 ALLOWED_MODES = frozenset({"replay", "import_recording"})
 
 STAGE_SPECS = (
@@ -91,7 +91,17 @@ def make_plan(scene: SceneSpec, instruction: str = "", **params) -> SkillPlan:
     requested_dose = _parse_dose_ul(instruction)
     if requested_dose is not None:
         values["dose_ul"] = requested_dose
-    steps = deepcopy(scene.steps) or default_steps()
+    stop_stage = values.get("stop_after_stage")
+    if stop_stage is None and instruction:
+        m_stage = re.search(r"前\s*(\d+)\s*步|到第\s*(\d+)\s*步|stages?\s*1\s*[-–]\s*(\d+)", instruction, re.I)
+        if m_stage:
+            stop_stage = int(next(g for g in m_stage.groups() if g))
+        elif re.search(r"第一个片|第一片|隔膜.{0,8}(?:放入|放进|入壳|外壳)", instruction) and not re.search(r"压封|卸压|全部|15\s*步", instruction):
+            stop_stage = 4  # Stages 1–4: pick tweezers -> align -> seat case -> place first wafer (separator) into case
+    if stop_stage is not None:
+        values["stop_after_stage"] = int(stop_stage)
+    full_steps = deepcopy(scene.steps) or default_steps()
+    steps = full_steps[: int(values["stop_after_stage"])] if "stop_after_stage" in values else full_steps
     plan = SkillPlan(GOAL, steps, values, instruction)
     validate_plan(plan, scene)
     return plan
@@ -129,9 +139,13 @@ def validate_plan(plan: SkillPlan, scene: SceneSpec) -> bool:
     if mode == "import_recording" and not review:
         raise ValueError("import_recording is for review only (set review=True)")
     expected = default_steps()
-    if len(plan.steps) != len(expected):
-        raise ValueError(f"Expected all {len(expected)} stages for {GOAL}, got {len(plan.steps)}")
-    for actual, target in zip(plan.steps, expected, strict=True):
+    stop_stage = plan.params.get("stop_after_stage", len(expected))
+    if not isinstance(stop_stage, int) or isinstance(stop_stage, bool) or not 1 <= stop_stage <= len(expected):
+        raise ValueError(f"stop_after_stage must be an integer between 1 and {len(expected)}")
+    expected_prefix = expected[:stop_stage]
+    if len(plan.steps) != len(expected_prefix):
+        raise ValueError(f"Expected {len(expected_prefix)} stages for {GOAL}, got {len(plan.steps)}")
+    for actual, target in zip(plan.steps, expected_prefix, strict=True):
         if actual.get("skill") != target["skill"]:
             raise ValueError(f"Expected stage skill {target['skill']}, got {actual.get('skill')}")
         if "dose_ul" in target and float(actual.get("dose_ul", 100)) != 100.0:

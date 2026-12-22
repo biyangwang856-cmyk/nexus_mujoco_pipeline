@@ -43,4 +43,8 @@ class SceneRegistry:
         with path.open("w" if overwrite else "x", encoding="utf-8") as stream:
             yaml.safe_dump(asdict(scene), stream, allow_unicode=True, sort_keys=False)
         self._scenes[scene.id] = scene
+        if self.root.resolve() == (ROOT / "library/scenes").resolve():
+            from .scene_catalog import update_scene_catalog
+
+            update_scene_catalog(self.list())
         return scene
