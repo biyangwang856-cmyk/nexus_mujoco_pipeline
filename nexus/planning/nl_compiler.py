@@ -18,6 +18,24 @@ class NLCompiler:
         self.scenes = scenes or SceneRegistry()
         self.api = api
 
+    def resolve_scene(self, instruction: str) -> SceneSpec:
+        """Resolve a registered scene referenced directly in a natural-language instruction."""
+        if not instruction or not instruction.strip():
+            raise ValueError("Provide --scene or a non-empty --instruction referencing a scene")
+        lower = instruction.lower()
+        matches = [scene for scene in self.scenes.list() if scene.id.lower() in lower]
+        if len(matches) == 1:
+            return matches[0]
+        if len(matches) > 1:
+            raise ValueError(f"Instruction matched multiple scenes: {[s.id for s in matches]}")
+        # Fall back to unambiguous robot + stacking intent for built-in tabletop scenes.
+        if re.search(r"franka|panda", lower) and re.search(r"红|red", lower) and re.search(r"蓝|blue", lower):
+            return self.scenes.get("franka_red_blue_stack")
+        raise ValueError(
+            "Could not resolve a registered scene from instruction. "
+            f"Specify --scene or mention one of: {[s.id for s in self.scenes.list()]}"
+        )
+
     def prompt(self, scene: SceneSpec) -> str:
         catalog = {
             "scene": asdict(scene),
@@ -37,8 +55,9 @@ class NLCompiler:
             plugin = load_plugin(scene.plugin)
             return plugin.make_plan(scene, instruction, **params)
         if scene.goal == "stack" and instruction:
-            # Explicit roles protect the offline recipe from reversed or unrelated requests.
-            names = re.findall(r"red(?:_cube)?|blue(?:_cube)?|红|蓝", instruction.lower())
+            # Ignore the scene identifier itself when extracting ordered object role mentions.
+            cleaned = re.sub(re.escape(scene.id), " ", instruction, flags=re.I)
+            names = re.findall(r"red(?:_cube)?|blue(?:_cube)?|红|蓝", cleaned.lower())
             colors = ["red_cube" if word.startswith(("red", "红")) else "blue_cube" for word in names]
             if (tuple(colors) != scene.stack_target()
                     or not re.search(r"叠|堆|摞|上|\bon(?:to)?\b|\bstack\b", instruction, re.I)

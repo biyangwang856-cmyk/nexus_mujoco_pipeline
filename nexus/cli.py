@@ -49,7 +49,7 @@ def _parser():
     save.add_argument("source", type=Path)
     save.add_argument("--overwrite", action="store_true")
     run = commands.add_parser("run")
-    run.add_argument("--scene", required=True)
+    run.add_argument("--scene", default="")
     run.add_argument("--instruction", default="")
     run.add_argument("--qwen", action="store_true", help="Explicitly use configured Qwen API")
     run.add_argument("--plan-only", action="store_true")
@@ -81,7 +81,7 @@ def _platform(args):
 
 
 def _run(args, planner, compiler):
-    scene = planner.scenes.get(args.scene)
+    scene = planner.scenes.get(args.scene) if args.scene else planner.resolve_scene(args.instruction)
     if not isinstance(args.params, dict):
         raise ValueError("--params must be a JSON object")
     plan = planner.compile(scene, args.instruction, qwen=args.qwen, **args.params)
