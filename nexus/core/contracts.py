@@ -181,6 +181,7 @@ class TaskSpec:
     params: dict = field(default_factory=dict)
     randomization: dict = field(default_factory=dict)
     steps: list[dict] = field(default_factory=list)
+    instruments: list[str] = field(default_factory=list)
 
     def __post_init__(self):
         check_id(self.id)
@@ -190,9 +191,9 @@ class TaskSpec:
         if not isinstance(self.instruction, str) or not self.instruction.strip():
             raise ValidationError(f"{self.id}: supply a task instruction")
         _mappings(self, "params", "randomization")
-        for key in ("objects", "goal", "checks"):
+        for key in ("objects", "instruments", "goal", "checks"):
             _strings(getattr(self, key), key)
-        for name in self.objects + self.checks:
+        for name in self.objects + self.instruments + self.checks:
             check_id(name)
         _steps(self.steps)
 

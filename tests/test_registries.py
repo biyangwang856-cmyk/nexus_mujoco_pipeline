@@ -10,7 +10,6 @@ from nexus.core.contracts import SceneSpec, SkillPlan, SkillSpec
 from nexus.scenes.scene_registry import SceneRegistry
 from nexus.core.skill_registry import BaseSkill, SkillRegistry
 from nexus.core.registry import register_skill
-from nexus.planning.nl_compiler import NLCompiler
 from nexus.scenes.compiler import SceneCompiler
 from nexus.scenes.gates import SceneGates
 
@@ -95,10 +94,10 @@ def test_gates_reject_bad_scene(tmp_path, fault):
         SceneGates.verify(xml, meta)
 
 
-def test_symbolic_plan_and_catalog():
+def test_symbolic_plan_and_catalog(red_stack_plan):
     scene = SceneRegistry().get("franka_tabletop_cubes")
     skills = SkillRegistry()
-    plan = NLCompiler().compile(scene, "stack the red cube on the blue cube")
+    plan = red_stack_plan
     assert [s["skill"] for s in plan.steps] == ["grasp","lift","place_on","retreat"]
     assert skills.validate_plan(plan, scene, AssetRegistry(), ["manipulation"])
     assert not skills.to_llm_catalog([])
@@ -109,7 +108,6 @@ def test_symbolic_plan_and_catalog():
             skills.validate_plan(replace(plan, steps=bad), scene, AssetRegistry(), ["manipulation"])
     with pytest.raises(ValueError):
         skills.validate_plan(plan, scene, AssetRegistry(), [])
-    assert NLCompiler().compile(scene, "put the blue cube on the red cube").goal == ["on:blue_cube:red_cube"]
 
 
 def test_custom_skill_invoked(tmp_path):

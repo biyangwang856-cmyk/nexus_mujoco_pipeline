@@ -1,198 +1,264 @@
-"""Offline planning on physical stages, independent of saved recipes."""
+"""Offline tests at the LLM, catalog and symbolic planning boundaries."""
 from dataclasses import asdict, replace
+from io import BytesIO
 import json
+from urllib.error import URLError
+import urllib.request
 
 import pytest
-import yaml
 
-from nexus.core.contracts import SceneSpec
+from nexus.assets.asset_registry import AssetRegistry
+from nexus.assets.resolver import resolve_task
+from nexus.core.contracts import SceneSpec, SkillPlan, TaskSpec
+from nexus.core.errors import MissingAssetError, PlanningError, ValidationError
+from nexus.core.skill_registry import SkillRegistry
+from nexus.planning.llm import FakeLLM, QwenClient
+from nexus.planning.planner import plan_task
+from nexus.planning.task_parser import parse_task
+from nexus.planning.validator import validate_plan
+from nexus.scenes.composer import compose_scene
 from nexus.scenes.scene_registry import SceneRegistry
-from nexus.planning.nl_compiler import NLCompiler
+from nexus.tasks.task_registry import TaskRegistry
 
 
 @pytest.fixture(scope="module")
-def planner():
-    return NLCompiler()
+def assets():
+    return AssetRegistry()
 
 
-def test_physical_stage_round_trip_and_unambiguous_discovery(tmp_path):
+def test_qwen_request_and_response(monkeypatch):
+    messages = [{"role": "user", "content": "测试"}]
+    monkeypatch.setenv("DASHSCOPE_API_KEY", "sample-key")
+    monkeypatch.setenv("NEXUS_LLM_MODEL", "test-model")
+    monkeypatch.setenv("NEXUS_LLM_BASE_URL", "https://example.test/v1/")
+
+    def respond(request, timeout):
+        assert request.full_url == "https://example.test/v1/chat/completions"
+        assert request.get_header("Authorization") == "Bearer sample-key"
+        body = json.loads(request.data)
+        assert body["model"] == "test-model" and body["messages"] == messages
+        assert body["response_format"] == {"type": "json_object"}
+        return BytesIO(json.dumps({"choices": [{"message": {"content": '{"ok": true}'}}]}).encode())
+
+    monkeypatch.setattr(urllib.request, "urlopen", respond)
+    assert QwenClient().complete_json(messages) == {"ok": True}
+
+
+@pytest.mark.parametrize("body", [None, b"bad json", b'{"choices": []}',
+                                  b'{"choices":[{"message":{"content":"bad"}}]}',
+                                  b'{"choices":[{"message":{"content":"[]"}}]}'])
+def test_qwen_request_and_json_errors_are_explicit(monkeypatch, body):
+    monkeypatch.setenv("DASHSCOPE_API_KEY", "sample-key")
+
+    def respond(request, timeout):
+        if body is None:
+            raise URLError("offline")
+        return BytesIO(body)
+
+    monkeypatch.setattr(urllib.request, "urlopen", respond)
+    with pytest.raises(PlanningError, match="offline" if body is None else "JSON"):
+        QwenClient().complete_json([])
+
+
+ORDER = dict(id="transfer", robot="franka_panda", scene=None,
+             entities=[dict(mention="练习件", asset="cleaning_part", kind="object"),
+                       dict(mention="清洗仪", asset="scientz_cleaner", kind="instrument")],
+             goal=["in:cleaning_part:uc_basket"], checks=["cleaner_ran_full_timer"],
+             params={"timer_minutes": 1, "object": "cleaning_part"})
+
+
+def test_parse_uses_full_catalog_and_resolves_by_kind(assets):
+    llm = FakeLLM([ORDER])
+    parsed = parse_task("把练习件放入清洗仪", assets, llm)
+    prompt, user = llm.calls[0]
+    assert user == {"role": "user", "content": "把练习件放入清洗仪"}
+    assert prompt["role"] == "system"
+    catalog = json.loads(prompt["content"].splitlines()[-1])
+    entries = {a["id"]: a for a in catalog["assets"]}
+    for asset in assets.list():
+        entry = entries[asset.id]
+        assert (entry["description"], entry["kind"], entry["tags"], entry["attributes"]) == (
+            asset.description, asset.kind, list(asset.tags), asset.attributes)
+    assert {r["id"]: r["capabilities"] for r in catalog["robots"]} == {
+        r.id: list(r.capabilities) for r in assets.list("robot")}
+    task = resolve_task(parsed, assets)
+    assert task.instruction == user["content"] and task.goal == ORDER["goal"]
+    assert task.params == ORDER["params"] and task.checks == ORDER["checks"]
+    assert task.objects == ["cleaning_part"] and task.instruments == ["scientz_cleaner"]
+
+
+@pytest.mark.parametrize("reply", [
+    {}, [], {**ORDER, "steps": []}, {**ORDER, "scene": 3}, {**ORDER, "params": []},
+    {**ORDER, "id": "../unsafe"}, {**ORDER, "goal": "done"}, {**ORDER, "checks": [3]},
+    {**ORDER, "entities": {}}, {**ORDER, "entities": [None]},
+    {**ORDER, "entities": [dict(mention="a", kind="object")]},
+    {**ORDER, "entities": [dict(mention="", asset=None, kind="instrument")]},
+    {**ORDER, "entities": [dict(mention="a", asset=2, kind="object")]},
+    {**ORDER, "entities": [dict(mention="a", asset=None, kind="robot")]},
+])
+def test_malformed_task_response_is_a_planning_error(assets, reply):
+    with pytest.raises(PlanningError):
+        parse_task("transfer", assets, FakeLLM([reply]))
+
+
+def test_missing_entities_are_reported_together(assets):
+    entities = [dict(mention="a", kind="object", asset=None),
+                dict(mention="b", kind="instrument", asset="not_registered")]
+    parsed = parse_task("transfer", assets, FakeLLM([{**ORDER, "entities": entities}]))
+    with pytest.raises(MissingAssetError) as exc:
+        resolve_task(parsed, assets)
+    assert exc.value.missing == ["a (object)", "b (instrument)"]
+
+
+def test_resolver_checks_robot_and_entity_kinds(assets):
+    parsed = parse_task("transfer", assets, FakeLLM([ORDER]))
+    with pytest.raises(MissingAssetError, match="unknown_robot"):
+        resolve_task(replace(parsed, robot="unknown_robot"), assets)
+    with pytest.raises(ValidationError, match="robot"):
+        resolve_task(replace(parsed, robot="red_cube"), assets)
+    with pytest.raises(ValidationError, match="instrument"):
+        resolve_task(replace(parsed, entities=[replace(parsed.entities[0], kind="instrument")]), assets)
+
+
+def test_scene_reuse_prefers_fewest_extras_by_asset_id(tmp_path, assets):
     scenes = SceneRegistry(tmp_path)
-    scenes.save(dict(id="desk", robot="franka_panda", objects=["blue_cube", "red_cube"]))
-    scenes.save(dict(id="desk_big", robot="franka_panda", objects=["blue_cube", "red_cube"],
-                     cameras=["workcell"]))
-    doc = yaml.safe_load((tmp_path / "desk_big/scene.yaml").read_text())
-    assert not doc.keys() & {"goal", "plugin", "steps"}
-    planner = NLCompiler(scenes=SceneRegistry(tmp_path))
-    scene = planner.resolve_scene("请调用desk_big场景，把蓝块叠到红块上")
-    assert scene.id == "desk_big" and scene.cameras == ["workcell"]
-    with pytest.raises(ValueError):
-        planner.resolve_scene("stack blue on red using desk_big or desk")
+    desk = scenes.save(SceneSpec("desk", "franka_panda", objects=["red_cube", "blue_cube"]))
+    scenes.save(replace(desk, id="larger", instruments=["scientz_cleaner", "msk110_crimper"]))
+    named = scenes.save(replace(desk, id="named", instruments=["scientz_cleaner"],
+                                objects=[{"asset": "red_cube", "name": "base"}, "blue_cube"]))
+    scenes.save(replace(named, id="other", robot="linkerhand_o6_arm"))
+    task = TaskSpec("order", "transfer", desk.robot, objects=["red_cube", "blue_cube"],
+                    instruments=["scientz_cleaner"])
+    assert compose_scene(task, assets, scenes) == (named, True)
+    assert compose_scene(replace(task, scene="larger"), assets, scenes) == (scenes.get("larger"), True)
+    assert compose_scene(replace(task, instruments=[]), assets, scenes) == (desk, True)
+    assert not {"steps", "goal", "params", "plugin"} & asdict(named).keys()
 
 
-@pytest.mark.parametrize(("text", "obj", "target", "skill"), [
-    ("把蓝色方块叠在红色方块上", "blue_cube", "red_cube", "place_on"),
-    ("stack red on blue", "red_cube", "blue_cube", "place_on"),
-    ("in desk, stack blue on red", "blue_cube", "red_cube", "place_on"),
-    ("put the phone into the phone box", "phone", "phone_box", "place_in"),
-    ("place the blue_cube on the phone_box", "blue_cube", "phone_box", "place_on"),
+def test_new_scene_intersects_workspace_and_places_instruments(tmp_path):
+    for asset in [
+        dict(id="arm", kind="robot", workspace={"region_xy": [[.3, 3], [-2, .15]]}),
+        dict(id="part", kind="object", footprint={"radius": .025}),
+        dict(id="station", kind="instrument", placement={"pos": [.4, -.1, .02]}),
+        dict(id="tray", kind="instrument"),
+    ]:
+        folder = tmp_path / asset["id"]
+        folder.mkdir()
+        (folder / "asset.yaml").write_text(json.dumps(asset))
+    assets = AssetRegistry(tmp_path)
+    scenes = SceneRegistry(tmp_path)
+    task = TaskSpec("order", "transfer", "arm", objects=["part"], instruments=["station", "tray"])
+    scene, reused = compose_scene(task, assets, scenes)
+    assert not reused and not scenes.list()
+    assert scene.layout["mode"] == "random_region"
+    assert scene.layout["region_xy"] == [[.3, 1.], [-.5, .15]]
+    assert scene.layout["min_clearance_m"] == .05
+    assert scene.layout["positions"]["station"] == [.4, -.1, .02]
+    x, y = scene.layout["positions"]["tray"]
+    assert x in (.3, 1.) or y in (-.5, .15)
+    assert [e.asset for e in scene.instruments] == ["station", "tray"]
+    scenes.save(scene)
+    assert compose_scene(task, assets, SceneRegistry(tmp_path)) == (scene, True)
+
+
+@pytest.mark.parametrize(("steps", "detail"), [
+    ([dict(skill="unknown")], "unknown"),
+    ([dict(skill="pick", object="blue_cube", height=True)], "height"),
+    ([dict(skill="pick", object="absent")], "absent"),
+    ([dict(skill="retreat", typo=1)], "typo"),
+    ([dict(skill="pick")], "object"),
+    ([dict(skill="place_on", object="blue_cube", target="red_cube")], "held:blue_cube"),
+    ([dict(skill="pick", object="blue_cube")], "on:blue_cube:red_cube"),
+    ([dict(skill="o6_finger_twist_and_press")], "dexterous_o6"),
 ])
-def test_panda_roles_and_relation_are_read_from_instruction(planner, text, obj, target, skill):
-    scene = SceneSpec("desk", "franka_panda", objects=["phone_box", "phone", "red_cube", "blue_cube"])
-    plan = planner.compile(scene, text)
-    assert plan.goal == [f"{skill.removeprefix('place_')}:{obj}:{target}"]
-    assert plan.steps == [
-        {"skill": "grasp", "object": obj},
-        {"skill": "lift", "object": obj},
-        {"skill": skill, "object": obj, "target": target},
-        {"skill": "retreat"},
-    ]
-    assert not {"steps", "goal", "params", "plugin"} & asdict(scene).keys()
+def test_validation_explains_invalid_calls_and_checks_task_goal(assets, steps, detail):
+    task = TaskRegistry().get("stack_blue_on_red")
+    scene = SceneRegistry().get(task.scene)
+    plan = SkillPlan(task.id, steps, "llm")
+    with pytest.raises(ValidationError, match=detail):
+        validate_plan(plan, scene, assets, SkillRegistry(), assets.get(task.robot).capabilities, task)
 
 
-@pytest.mark.parametrize(("text", "obj"), [
-    ("请调用 workbench 场景，用灵巧手 O6 把第一片隔膜夹起来放进电池外壳里面", "separator"),
-    ("place white_disc inside the coin-cell case", "separator"),
-    ("pick the graphite layer and put it in case_shell", "graphite_layer"),
-    ("把锌片放入底壳", "zinc_sheet"),
+def test_planner_filters_catalog_and_exposes_addresses(assets):
+    task = TaskRegistry().get("franka_ultrasonic_clean")
+    scene = SceneRegistry().get(task.scene)
+    llm = FakeLLM([{"steps": task.steps}])
+    plan = plan_task(task, scene, assets, SkillRegistry(), llm)
+    assert plan.goal == task.goal and plan.params == task.params and plan.instruction == task.instruction
+    prompt = json.loads(llm.calls[0][0]["content"].splitlines()[-1])
+    assert prompt["task"] == asdict(task)
+    assert "scientz_cleaner.uc_cap_right" in prompt["addresses"]["control"]
+    assert "uc_basket" in prompt["addresses"]["site"]
+    assert "table" in prompt["addresses"]["target"]
+    allowed = {s["name"] for s in prompt["skills"]}
+    assert "place_in" in allowed and "o6_precision_pinch_place" not in allowed
+
+
+@pytest.mark.parametrize("bad", [{}, {"steps": 42}, {"steps": [{}]}, {"steps": [{"skill": "unknown"}]}])
+def test_bad_plan_json_and_unknown_skills_can_be_corrected(assets, bad):
+    task = TaskRegistry().get("stack_red_on_blue")
+    llm = FakeLLM([bad, {"steps": task.steps}])
+    plan = plan_task(task, SceneRegistry().get(task.scene), assets, SkillRegistry(), llm)
+    assert plan.attempts == 2 and plan.steps == task.steps
+
+
+def test_unregistered_robot_and_entities_reported_together(assets):
+    missing = dict(mention="未知物体", kind="object", asset=None)
+    reply = {**ORDER, "robot": "unknown_robot", "entities": [missing]}
+    with pytest.raises(MissingAssetError) as exc:
+        resolve_task(parse_task("transfer", assets, FakeLLM([reply])), assets)
+    assert exc.value.missing == ["unknown_robot", "未知物体 (object)"]
+
+
+def test_planning_binds_catalog_goals_and_parameters_to_scene_names(assets):
+    template = TaskRegistry().get("franka_ultrasonic_clean")
+    task = replace(template, scene=None, objects=["cleaning_block_36mm"], instruments=["scientz_cleaner"],
+                   goal=["in:cleaning_block_36mm:uc_basket"], steps=[],
+                   params={"object": "cleaning_block_36mm", "timer_minutes": 1})
+    scene, reused = compose_scene(task, assets, SceneRegistry())
+    assert reused and scene.id == template.scene
+    skills = SkillRegistry()
+    llm = FakeLLM([{"steps": template.steps}])
+    plan = plan_task(task, scene, assets, skills, llm, max_attempts=1)
+    assert plan.goal == template.goal and plan.params == template.params
+    assert validate_plan(plan, scene, assets, skills, assets.get(task.robot).capabilities, task)
+
+
+def test_reacquiring_a_placed_object_undoes_the_goal(assets):
+    task = TaskRegistry().get("stack_blue_on_red")
+    scene = SceneRegistry().get(task.scene)
+    llm = FakeLLM([{"steps": task.steps + [task.steps[0]]}, {"steps": task.steps}])
+    plan = plan_task(task, scene, assets, SkillRegistry(), llm)
+    assert plan.attempts == 2 and "on:blue_cube:red_cube" in llm.calls[1][-1]["content"]
+
+
+@pytest.mark.parametrize(("target", "steps"), [
+    ("red_cube", [dict(skill="pick", object="blue_cube"),
+                  dict(skill="place_in", object="blue_cube", target="red_cube")]),
+    ("msk110_crimper", [dict(skill="press_cleaner_start", target="msk110_crimper")]),
 ])
-def test_wafer_names_resolve_against_available_parts(planner, text, obj):
-    scene = SceneSpec("workbench", "g2_o6", objects=["case_shell", "zinc_sheet", "separator", "graphite_layer"])
-    plan = planner.compile(scene, text)
-    assert plan.steps == [dict(skill="o6_precision_pinch_place", object=obj,
-                               target="case_shell", hand="right")]
+def test_reject_targets_without_required_properties(assets, target, steps):
+    scene = SceneSpec("bench", "franka_panda", objects=["red_cube", "blue_cube"],
+                      instruments=["msk110_crimper"])
+    plan = SkillPlan("order", steps, "llm")
+    with pytest.raises(ValidationError, match=target):
+        validate_plan(plan, scene, assets, SkillRegistry(), assets.get(scene.robot).capabilities)
 
 
-def test_same_objects_different_capabilities(planner):
-    stage = SceneSpec("bench", "g2crsb_o6_v2", objects=["red_cube", "blue_cube"])
-    plan = planner.compile(stage, "use the left hand to stack the red cube on the blue cube")
-    assert plan.steps == [dict(skill="o6_precision_pinch_place", object="red_cube",
-                               target="blue_cube", hand="left")]
-    with pytest.raises(ValueError):
-        planner.compile(replace(stage, robot="franka_panda"), "用 O6 把红色方块叠在蓝色方块上")
-    with pytest.raises(ValueError):
-        planner.compile(replace(stage, robot="linkerhand_o6_right"), "stack red on blue")
+def test_missing_check_parameters_fail_before_execution(assets):
+    task = replace(TaskRegistry().get("franka_ultrasonic_clean"), params={"timer_minutes": 1})
+    scene = SceneRegistry().get(task.scene)
+    with pytest.raises(ValidationError, match="cleaner_ran_full_timer.*object"):
+        validate_plan(SkillPlan(task.id, task.steps, "llm"), scene, assets, SkillRegistry(),
+                      assets.get(task.robot).capabilities, task)
 
 
-CLEANER = SceneSpec("lab", "g2_o6", objects=["cleaning_part"], instruments=["scientz_cleaner"])
-LOAD = dict(skill="o6_precision_pinch_place", object="cleaning_part", target="uc_basket", hand="right")
-TWIST = dict(skill="o6_finger_twist_and_press", target="uc_cap_right", hand="right", action="twist_ccw", value=1)
+@pytest.mark.parametrize("instruments", [["blab_tweezers"], ["scientz_cleaner", "msk110_crimper"]])
+def test_synthesized_instruments_pass_admission(tmp_path, assets, instruments):
+    from nexus.scenes.compiler import SceneCompiler
 
-
-@pytest.mark.parametrize(("text", "steps"), [
-    ("把清洗练习件放进超声清洗仪网篮并拧动定时旋钮", [LOAD, TWIST]),
-    ("load cleaning_part into scientz_cleaner", [LOAD]),
-    ("load the cleaning part into the ultrasonic cleaner basket and turn the timer knob", [LOAD, TWIST]),
-    ("把清洗练习件放进清洗仪网篮，然后拧旋钮", [LOAD, TWIST]),
-    ("put cleaning_part in uc_basket and turn uc_cap_right", [LOAD, TWIST]),
-    ("twist the timer dial clockwise twice", [{**TWIST, "action": "twist_cw", "value": 2}]),
-    ("turn the dial 2 minutes clockwise, then turn it 1 minute counterclockwise",
-     [{**TWIST, "action": "twist_cw", "value": 2}, TWIST]),
-    ("拧动定时旋钮，按下确认并按下启动", [
-        TWIST,
-        dict(skill="o6_finger_twist_and_press", target="uc_cap_right", hand="right", action="press_confirm"),
-        dict(skill="o6_finger_twist_and_press", target="uc_cap_right", hand="right", action="press_start"),
-    ]),
-    ("先按下定时旋钮确认，再将清洗练习件放入网篮", [
-        dict(skill="o6_finger_twist_and_press", target="uc_cap_right", hand="right", action="press_confirm"),
-        LOAD,
-    ]),
-])
-def test_only_requested_actions_in_requested_order(planner, text, steps):
-    assert planner.compile(CLEANER, text).steps == steps
-
-
-@pytest.mark.parametrize("text", [
-    "", "不要把清洗练习件放入网篮", "do not turn the dial", "don't press the dial",
-    "把清洗练习件放进网篮但不要拧旋钮", "把隔膜放到网篮里", "把清洗练习件放进电池壳",
-    "put cleaning_part in cleaning_part", "turn the centrifuge", "turn dial 0 turns",
-    "把清洗练习件放入网篮并离心", "load cleaning_part into the basket and turn the valve",
-    "put cleaning_part next to the basket", "把练习件放到网篮旁边",
-])
-def test_refuses_negation_missing_assets_and_unsupported_tasks(planner, text):
-    with pytest.raises(ValueError):
-        planner.compile(CLEANER, text)
-
-
-def test_rejects_missing_instrument_and_incompatible_gripper(planner):
-    for scene in (replace(CLEANER, instruments=[]), replace(CLEANER, robot="franka_panda")):
-        with pytest.raises(ValueError):
-            planner.compile(scene, "turn the cleaner dial")
-        with pytest.raises(ValueError):
-            planner.compile(scene, "put cleaning_part in the cleaner basket")
-
-
-def test_pure_prompt_does_not_invent_default_recipe(planner):
-    catalog = json.loads(planner.prompt(CLEANER).split("\n", 1)[1])
-    assert "default_plan" not in catalog
-    assert "o6_precision_pinch_place" in {item["name"] for item in catalog["skills"]}
-
-
-def test_dynamic_stack_still_needs_placement(planner):
-    scene = SceneSpec("desk", "franka_panda", objects=["red_cube", "blue_cube"])
-    plan = planner.compile(scene, "stack blue on red")
-    with pytest.raises(ValueError):
-        planner.skills.validate_plan(replace(plan, steps=plan.steps[:2]), scene, planner.assets, ["manipulation"])
-
-
-def test_control_targets_follow_the_instrument(planner):
-    press = replace(CLEANER, instruments=["msk110_crimper"])
-    assert planner.compile(press, "turn the release valve").steps == [{**TWIST, "target": "press_valve", "action": "twist_cw"}]
-    custom = replace(CLEANER, instruments=[], layout={"targets": {"test_knob": {}}})
-    with pytest.raises(ValueError):
-        planner.compile(custom, "turn test_knob")
-    dial = planner.compile(CLEANER, "turn the dial")
-    with pytest.raises(ValueError):
-        planner.skills.validate_plan(dial, press, planner.assets, ("dexterous_o6", "manipulation"))
-
-
-def test_rejects_extra_unsupported_operations(planner):
-    with pytest.raises(ValueError):
-        planner.compile(CLEANER, "把清洗练习件放进网篮然后再把它放进电池壳")
-    with pytest.raises(ValueError):
-        planner.compile(replace(CLEANER, instruments=["msk110_crimper"]), "press the release valve")
-
-
-@pytest.mark.parametrize(("request_text", "obj"), [
-    ("用灵巧手 O6 拿镊子把第一片隔膜夹起来放进电池外壳里面，然后把镊子放回支架", "separator"),
-    ("place the separator inside the case", "separator"),
-    ("use tweezers to place the graphite layer into case_shell and put the tweezers back", "graphite_layer"),
-    ("把锌片放入底壳", "zinc_sheet"),
-    ("insert spring_washer into the shell", "spring_washer"),
-    ("use the tweezer to transfer the separator into the case", "separator"),
-])
-def test_tweezer_transfer_on_equipped_stage(planner, request_text, obj):
-    scene = SceneSpec("bench", "linkerhand_o6_arm", objects=["case_shell", "separator", "zinc_sheet",
-                      "spring_washer", "graphite_layer"], instruments=["blab_tweezers"])
-    assert planner.compile(scene, request_text).steps == [
-        dict(skill="o6_tweezer_grasp_park", hand="right", mode="pickup"),
-        dict(skill="o6_tweezer_micro_manipulate", object=obj, target="case_shell",
-             hand="right", operation="place"),
-        dict(skill="o6_tweezer_grasp_park", hand="right", mode="park"),
-    ]
-
-
-def test_tweezers_require_available_tool_and_one_transfer(planner):
-    scene = SceneSpec("bench", "linkerhand_o6_arm", objects=["case_shell", "separator"])
-    with pytest.raises(ValueError):
-        planner.compile(scene, "use tweezers to put the separator in the shell")
-    equipped = replace(scene, instruments=["blab_tweezers"])
-    with pytest.raises(ValueError):
-        planner.compile(equipped, "用镊子把隔膜放进底壳，再把底壳放在桌上")
-
-
-@pytest.mark.parametrize("request_text", [
-    "用镊子把隔膜放进底壳，然后放回支架",
-    "use tweezers to place separator in case_shell, then put them back on the stand",
-    "place separator in the case and put the tweezers on the stand",
-])
-def test_tool_return_is_not_a_second_placement(planner, request_text):
-    scene = planner.scenes.get("o6_coin_cell_stage")
-    assert planner.compile(scene, request_text).steps == planner.compile(scene, "place separator in case_shell").steps
-
-
-def test_explicit_tweezers_require_resolvable_tool_and_destination(planner):
-    scene = planner.scenes.get("o6_coin_cell_stage")
-    with pytest.raises(ValueError):
-        planner.compile(replace(scene, instruments=[]), "用tweezer把隔膜放进底壳")
-    with pytest.raises(ValueError):
-        planner.compile(scene, "use tweezers to place separator on the table")
+    task = TaskSpec("bench", "prepare the instruments", "franka_panda", instruments=instruments)
+    scene, reused = compose_scene(task, assets, SceneRegistry(tmp_path))
+    assert not reused
+    _, meta = SceneCompiler(assets).compile(scene, tmp_path)
+    assert all(meta["gates"].values())

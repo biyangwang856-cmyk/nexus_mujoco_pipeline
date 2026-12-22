@@ -14,7 +14,7 @@ def dial_pressed(frame, control):
     )
 
 
-@register_check("cleaner_ran_full_timer")
+@register_check("cleaner_ran_full_timer", required_params=("timer_minutes", "object"))
 def cleaner_ran_full_timer(evidence, task) -> bool:
     """Require a physical start, uninterrupted countdown and continuous basket support."""
     instruments = evidence.meta["instruments"]

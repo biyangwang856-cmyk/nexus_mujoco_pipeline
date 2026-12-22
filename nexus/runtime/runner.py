@@ -11,6 +11,7 @@ from nexus.core.registry import DEVICES, ROBOTS
 from nexus.core.errors import ValidationError
 from nexus.core.contracts import EpisodeBundle, SceneSpec, SkillPlan, TaskSpec
 from nexus.core.skill_registry import ExecutionContext, SkillRegistry
+from nexus.planning.validator import bind_task
 from nexus.scenes.compiler import SceneCompiler
 from .acceptance import verify_episode
 
@@ -66,13 +67,15 @@ class EpisodeRunner:
         self.skills = skills or SkillRegistry()
 
     def run(self, scene: SceneSpec, plan: SkillPlan, output: Path, seed: int = 0,
-            *, task: TaskSpec | None = None) -> EpisodeBundle:
+            *, task: TaskSpec | None = None, compiled: tuple[Path, dict] | None = None) -> EpisodeBundle:
         output = Path(output)
         output.mkdir(parents=True, exist_ok=True)
         asset = self.compiler.assets.get(scene.robot)
+        if task is not None:
+            task = bind_task(task, scene)
         self.skills.validate_plan(plan, scene, self.compiler.assets, asset.capabilities, task=task)
         (output / "plan.json").write_text(json.dumps(asdict(plan), indent=2, ensure_ascii=False) + "\n")
-        xml, meta = self.compiler.compile(scene, output, seed)
+        xml, meta = compiled if compiled is not None else self.compiler.compile(scene, output, seed)
         adapter = ROBOTS.get(asset.adapter)
         model = mj.MjModel.from_xml_path(str(xml))
         data = mj.MjData(model)

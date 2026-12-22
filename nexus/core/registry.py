@@ -45,8 +45,15 @@ CHECKS = Registry[Callable]("check")
 DEVICES = Registry[type]("device")
 
 register_robot = ROBOTS.register
-register_check = CHECKS.register
 register_device = DEVICES.register
+
+
+def register_check(name: str, *, required_params: tuple[str, ...] = ()):
+    def decorator(check):
+        check.required_params = required_params
+        return CHECKS.register(name)(check)
+
+    return decorator
 
 
 def register_skill(cls):

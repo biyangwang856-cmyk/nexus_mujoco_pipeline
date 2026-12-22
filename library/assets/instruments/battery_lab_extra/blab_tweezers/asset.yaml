@@ -12,7 +12,7 @@ geometry:
 tags: [tweezers, tool, graspable]
 attributes: {length_m: 0.09}
 footprint: {half_size: [0.09, 0.004]}
-placement: {support: table, stand: tweezer_stand}
+placement: {support: table, stand: tweezer_stand, z: 0.096}
 sites:
   grip_point: {body: tweezers, site: tw_handle_site}
   tw_tip_a: {body: tweezers, site: tw_tip_a}

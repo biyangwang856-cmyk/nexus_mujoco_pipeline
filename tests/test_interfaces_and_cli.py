@@ -7,11 +7,15 @@ import pytest
 import yaml
 
 from nexus.scenes.scene_registry import SceneRegistry
-from nexus.core.skill_registry import BaseSkill
+from nexus.assets.asset_registry import AssetRegistry
+from nexus.core.errors import PlanningError
+from nexus.core.skill_registry import BaseSkill, SkillRegistry
+from nexus.planning.llm import FakeLLM
+from nexus.planning.planner import plan_task
+from nexus.planning.task_parser import parse_task
 from nexus.core.registry import register_skill
 from nexus.tasks.task_registry import TaskRegistry
 from nexus.planning.task_plan import task_plan
-from nexus.planning.nl_compiler import NLCompiler
 
 
 def cli(*args, check=True):
@@ -79,38 +83,31 @@ class Pause(BaseSkill):
     assert "demo_pause" in catalog and "other_pause" in catalog
 
 
-def test_qwen_uses_catalog_and_validates_answer():
-    scene = SceneRegistry().get("franka_tabletop_cubes")
-
+def test_planner_uses_catalog_and_propagates_service_errors():
     task = TaskRegistry().get("stack_red_on_blue")
-
-    class TestAPI:
-        def request(self, endpoint, payload):
-            prompt = payload["messages"][0]["content"]
-            assert all(k in prompt for k in ["red_cube", "franka_tabletop_cubes", "place_on", "preconditions"])
-            output = {"goal": task.goal, "steps": task.steps}
-            return {"choices":[{"message":{"content":json.dumps(output)}}]}, {}
-
-    assert NLCompiler(api=TestAPI()).compile(scene, "stack red on blue").steps == task.steps
+    scene = SceneRegistry().get(task.scene)
+    assets, skills = AssetRegistry(), SkillRegistry()
+    llm = FakeLLM([{"steps": task.steps}])
+    assert plan_task(task, scene, assets, skills, llm).steps == task.steps
+    prompt = llm.calls[0][0]["content"]
+    assert all(k in prompt for k in ["red_cube", "franka_tabletop_cubes", "place_on", "preconditions"])
 
     class UnavailableAPI:
-        def request(self, endpoint, payload):
-            raise OSError("offline")
+        def complete_json(self, messages):
+            raise PlanningError("offline")
 
-    with pytest.raises(OSError, match="offline"):
-        NLCompiler(api=UnavailableAPI()).compile(scene, "stack red on blue")
+    with pytest.raises(PlanningError, match="offline"):
+        plan_task(task, scene, assets, skills, UnavailableAPI())
 
 
 def test_local_recipe_without_qwen_credentials(tmp_path, monkeypatch):
-    monkeypatch.setenv("GENIE_QWEN_CONFIG", str(tmp_path / "missing.json"))
+    monkeypatch.delenv("DASHSCOPE_API_KEY", raising=False)
     result = cli("run", "--task", "stack_red_on_blue", "--plan-only", "--output", tmp_path)
     assert json.loads(result.stdout)["steps"][1]["skill"] == "place_on"
 
 
 def test_reject_incomplete_stack_before_execution():
     from dataclasses import replace
-    from nexus.assets.asset_registry import AssetRegistry
-    from nexus.core.skill_registry import SkillRegistry
 
     task = TaskRegistry().get("stack_red_on_blue")
     scene = SceneRegistry().get(task.scene)
@@ -121,8 +118,8 @@ def test_reject_incomplete_stack_before_execution():
 
 @pytest.mark.parametrize("instruction", ["不要启动清洗机", "请用移液枪移液", "start the centrifuge"])
 def test_reject_conflicting_battery_instruction(instruction):
-    with pytest.raises(ValueError):
-        NLCompiler().compile("battery_xs205_weigh", instruction)
+    with pytest.raises(PlanningError, match="unsupported"):
+        parse_task(instruction, AssetRegistry(), FakeLLM([{"error": "unsupported"}]))
 
 
 def test_guide_example_end_to_end(tmp_path):

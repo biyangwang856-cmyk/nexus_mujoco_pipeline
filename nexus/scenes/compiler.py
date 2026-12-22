@@ -12,7 +12,7 @@ from nexus.assets.assembly import attach, restore_native_names
 from nexus.core.contracts import SceneSpec
 from nexus.core.errors import SceneGateError, ValidationError
 from .gates import SceneGates
-from .layout import place
+from .layout import default_table, place
 from .scene_registry import SceneRegistry
 
 
@@ -63,8 +63,8 @@ class SceneCompiler:
         if robot.kind != "robot" or not robot.adapter:
             raise ValidationError(f"{robot.id} requires a robot adapter")
         model = load_model_spec(robot)
-        table = scene.table
-        pos, size = table.get("pos", [.4, 0, -.025]), table.get("size", [.6, .5, .025])
+        table = default_table() | scene.table
+        pos, size = table["pos"], table["size"]
         surface_z = pos[2] + size[2]
         model.worldbody.add_geom(name="table", type=mj.mjtGeom.mjGEOM_BOX, pos=pos, size=size,
                                  rgba=table.get("rgba", [.56, .57, .53, 1]))

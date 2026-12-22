@@ -9,7 +9,6 @@ import pyarrow.parquet as pq
 import pytest
 
 from nexus.scenes.scene_registry import SceneRegistry
-from nexus.planning.nl_compiler import NLCompiler
 from nexus.runtime.acceptance import verify_episode
 from nexus.runtime.runner import EpisodeRunner
 from nexus.rendering.mujoco_renderer import render_episode
@@ -18,9 +17,9 @@ from nexus.robots.franka_panda import FrankaPandaAdapter
 
 
 @pytest.mark.parametrize("seed", [2, 42, 101])
-def test_real_stack_and_synchronized_export(tmp_path, seed, monkeypatch):
+def test_real_stack_and_synchronized_export(tmp_path, seed, monkeypatch, red_stack_plan):
     scene = SceneRegistry().get("franka_tabletop_cubes")
-    plan = NLCompiler().compile(scene, "使用franka机械臂，将桌面上的红色方块放在蓝色方块上")
+    plan = red_stack_plan
     assert [step["skill"] for step in plan.steps] == ["grasp", "lift", "place_on", "retreat"]
     commands = []
     step = mj.mj_step

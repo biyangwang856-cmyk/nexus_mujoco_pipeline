@@ -1,9 +1,8 @@
-"""Offline instructions must lead to physical, reproducible, publishable O6 episodes."""
+"""Scripted instructions must lead to physical, reproducible, publishable O6 episodes."""
 from copy import copy, deepcopy
 from dataclasses import replace
 import json
 from pathlib import Path
-import subprocess
 import sys
 
 import av
@@ -13,9 +12,12 @@ import pyarrow.parquet as pq
 import pytest
 import yaml
 
+from nexus import cli
+from nexus.planning.llm import FakeLLM
+from nexus.planning.task_plan import task_plan
 from nexus.scenes.scene_registry import SceneRegistry
+from nexus.tasks.task_registry import TaskRegistry
 from nexus.data.lerobot_exporter import verify_dataset
-from nexus.planning.nl_compiler import NLCompiler
 from nexus.runtime.runner import EpisodeRunner
 
 
@@ -78,9 +80,9 @@ def _replay_controls(output, frames):
     return model
 
 
-def test_panda_records_every_command_and_joint_observations(tmp_path):
+def test_panda_records_every_command_and_joint_observations(tmp_path, red_stack_plan):
     scene = replace(SceneRegistry().get("franka_tabletop_cubes"), cameras=["wrist"])
-    episode = EpisodeRunner().run(scene, NLCompiler().compile(scene, "stack red on blue"), tmp_path, seed=2)
+    episode = EpisodeRunner().run(scene, red_stack_plan, tmp_path, seed=2)
     assert episode.acceptance.accepted
     assert episode.cameras == ("wrist",)
     model = _replay_controls(tmp_path, episode.frames)
@@ -185,7 +187,7 @@ def _check_export(output, frames):
     ("o6_cleaner_stage", "请调用 o6_cleaner_stage 场景，用灵巧手 O6 把清洗练习件放进超声清洗仪网篮并拧动定时旋钮",
      "cleaning_part", "uc_basket"),
 ], ids=["cell", "cleaner"])
-def test_instruction_only_o6_replay_and_export(tmp_path, scene_id, instruction, obj, target):
+def test_instruction_only_o6_replay_and_export(tmp_path, scene_id, instruction, obj, target, monkeypatch, capsys):
     manifest = Path("library/scenes") / scene_id / "scene.yaml"
     assert manifest.is_file()
     stage = yaml.safe_load(manifest.read_text())
@@ -205,11 +207,17 @@ def test_instruction_only_o6_replay_and_export(tmp_path, scene_id, instruction, 
             dict(skill="o6_tweezer_grasp_park", hand="right", mode="park"),
         ]
 
-    process = subprocess.run([sys.executable, "-m", "nexus.cli", "run", "--instruction", instruction,
-                              "--output", tmp_path, "--width", "96", "--height", "72"],
-                             capture_output=True, text=True)
-    assert process.returncode == 0, process.stderr
-    result = json.loads(process.stdout)
+    task = TaskRegistry().get("o6_ultrasonic_clean" if target == "uc_basket" else "o6_coin_cell_separator")
+    entities = [dict(mention=name, kind=kind, asset=name)
+                for kind in ("object", "instrument") for name in stage[kind + "s"]]
+    reply = dict(id=task.id, robot=stage["robot"], scene=scene_id, entities=entities,
+                 goal=task.goal, checks=[], params={})
+    llm = FakeLLM([reply, {"steps": task.steps}])
+    monkeypatch.setattr(cli, "QwenClient", lambda: llm)
+    monkeypatch.setattr(sys, "argv", ["nexus", "run", "--instruction", instruction,
+                                     "--output", str(tmp_path), "--width", "96", "--height", "72"])
+    cli.main()
+    result = json.loads(capsys.readouterr().out)
     assert result["scene"] == scene_id and result["accepted"]
     assert json.loads((tmp_path / "plan.json").read_text())["steps"] == expected
     report = json.loads((tmp_path / "acceptance.json").read_text())
@@ -228,7 +236,10 @@ def test_other_wafers_seat_on_equipped_stage(tmp_path, wafer):
         layout[field] = dict(layout[field])
         layout[field][wafer] = layout[field].pop("separator")
     scene = replace(scene, objects=["case_shell", wafer], layout=layout)
-    plan = NLCompiler().compile(scene, f"place {wafer} in the case")
+    template = task_plan(TaskRegistry().get("o6_coin_cell_separator"))
+    steps = [dict(call, object=wafer) if "object" in call else call for call in template.steps]
+    plan = replace(template, steps=steps, instruction=f"place {wafer} in the case",
+                   goal=[f"micro_placed:{wafer}:case_shell", "tweezer_state:park"])
     episode = EpisodeRunner().run(scene, plan, tmp_path)
     assert episode.acceptance.accepted
     meta = json.loads((tmp_path / "scene_meta.json").read_text())
@@ -243,7 +254,7 @@ def test_tweezer_verification_rejects_rim_and_late_displacement(tmp_path):
     from nexus.skills.o6_tools import O6TweezerMicroManipulate
 
     scene = SceneRegistry().get("o6_coin_cell_stage")
-    plan = NLCompiler().compile(scene, "place the separator in the shell")
+    plan = task_plan(TaskRegistry().get("o6_coin_cell_separator"))
     episode = EpisodeRunner().run(scene, plan, tmp_path)
     start, end = episode.acceptance.details["spans"][1]
     meta = json.loads((tmp_path / "scene_meta.json").read_text())
@@ -274,10 +285,6 @@ def test_tweezer_verification_rejects_rim_and_late_displacement(tmp_path):
 
 
 def test_renamed_tweezers_retain_grasp_transfer_and_parking_evidence(tmp_path):
-    from dataclasses import replace
-    from nexus.planning.task_plan import task_plan
-    from nexus.tasks.task_registry import TaskRegistry
-
     task = TaskRegistry().get("o6_coin_cell_separator")
     scene = SceneRegistry().get(task.scene)
     layout = deepcopy(scene.layout)

@@ -4,7 +4,11 @@ import numpy as np
 from nexus.core.errors import SceneGateError, ValidationError
 
 
-def _region(layout):
+def default_table() -> dict:
+    return {"pos": [.4, 0, -.025], "size": [.6, .5, .025]}
+
+
+def region_xy(layout):
     region = np.asarray(layout.get("region_xy"), dtype=float)
     if region.shape == (4,):
         region = region.reshape(2, 2)
@@ -19,7 +23,7 @@ def place(layout, objects, instruments, surface_z, rng, seed):
     if not np.isfinite(clearance) or clearance < 0:
         raise ValidationError("Invalid placement clearance")
     randomize = layout.get("mode", "fixed") == "random_region"
-    region = _region(layout) if randomize else None
+    region = region_xy(layout) if randomize else None
     positions = layout.get("positions", {})
     placed = []
     for name, info in (objects | instruments).items():

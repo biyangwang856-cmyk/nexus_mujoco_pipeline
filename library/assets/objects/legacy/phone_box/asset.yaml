@@ -1,5 +1,6 @@
 id: phone_box
 kind: object
+tags: [container]
 description: benchmark_packaging_box_001 开口手机盒 open phone box
 mjcf: assets/finemanip-phone_in_box-v2/scene.xml
 metadata:

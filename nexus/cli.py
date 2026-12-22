@@ -1,4 +1,4 @@
-"""Offline asset, skill and scene tools and accepted-episode publication."""
+"""Asset and scene tools, task planning and accepted-episode publication."""
 import argparse
 from dataclasses import asdict
 import json
@@ -8,17 +8,22 @@ from tempfile import TemporaryDirectory
 import yaml
 
 from nexus import ROOT
-from nexus.core.registry import load_extensions
-from nexus.core.errors import NexusError, PlanningError, ValidationError
-from nexus.tasks.task_registry import TaskRegistry
-from nexus.planning.task_plan import task_plan
 from nexus.assets.asset_registry import AssetRegistry
+from nexus.assets.resolver import resolve_task
 from nexus.core.contracts import AssetSpec
-from nexus.scenes.scene_registry import SceneRegistry
+from nexus.core.errors import MissingAssetError, NexusError, PlanningError, ValidationError
+from nexus.core.registry import load_extensions
 from nexus.core.skill_registry import SkillRegistry
-from nexus.planning.nl_compiler import NLCompiler
+from nexus.planning.llm import QwenClient
+from nexus.planning.planner import plan_task
+from nexus.planning.task_parser import parse_task
+from nexus.planning.task_plan import task_plan
+from nexus.planning.validator import validate_plan
 from nexus.runtime.runner import EpisodeRunner
 from nexus.scenes.compiler import SceneCompiler
+from nexus.scenes.composer import compose_scene
+from nexus.scenes.scene_registry import SceneRegistry
+from nexus.tasks.task_registry import TaskRegistry
 
 
 def _parser():
@@ -55,13 +60,13 @@ def _parser():
     task.add_parser("show").add_argument("id")
     run = commands.add_parser("run")
     run.add_argument("--extensions", action="append", type=Path, default=[], dest="run_extensions")
-    run.add_argument("--task", help="Task ID or path to task YAML")
+    route = run.add_mutually_exclusive_group(required=True)
+    route.add_argument("--task", help="Offline task ID or path to task YAML")
+    route.add_argument("--instruction", help="Plan using DashScope (requires DASHSCOPE_API_KEY)")
     run.add_argument("--plan", type=Path, help="Override the task steps with a JSON plan")
-    run.add_argument("--scene", default="")
-    run.add_argument("--instruction", default="")
-    run.add_argument("--qwen", action="store_true", help="Explicitly use configured Qwen API")
+    run.add_argument("--scene", help="Registered scene for an offline task")
+    run.add_argument("--save-scene", action="store_true", help="Register a newly composed scene")
     run.add_argument("--plan-only", action="store_true")
-    run.add_argument("--params", type=json.loads, default={}, help="JSON work order parameters")
     run.add_argument("--width", type=int, default=160)
     run.add_argument("--height", type=int, default=120)
     build = scene.add_parser("build", help="Compile and verify the scene")
@@ -72,34 +77,38 @@ def _parser():
     return parser
 
 
-def _run(args, planner, compiler):
-    task = None
-    if args.task:
-        if args.instruction or args.qwen or args.params:
-            raise PlanningError("Use --task with its declared instruction and parameters or supply --plan.")
+def _run(args, scenes, skills, compiler):
+    output = args.output
+    if (output / "dataset").exists():
+        raise FileExistsError(f"Dataset already exists in {output}. Choose a new --output directory.")
+    assets = compiler.assets
+    compiled = None
+    if args.task is not None:
+        if args.save_scene:
+            raise PlanningError("--save-scene requires --instruction")
         task = TaskRegistry(args.library / "tasks").resolve(args.task)
         if not (task.scene or args.scene):
             raise PlanningError(f"{task.id} needs a scene. Supply --scene or set scene in the task file.")
-        scene = planner.scenes.get(args.scene or task.scene)
+        scene = scenes.get(args.scene or task.scene)
         plan = task_plan(task, args.plan)
         if args.plan_only:
-            planner.skills.validate_plan(plan, scene, compiler.assets,
-                                         compiler.assets.get(scene.robot).capabilities, task=task)
+            validate_plan(plan, scene, assets, skills, assets.get(scene.robot).capabilities, task)
     else:
-        if args.plan or not args.instruction:
-            raise PlanningError("Supply --task with optional --plan, or an instruction for a scene.")
-        scene = planner.scenes.get(args.scene) if args.scene else planner.resolve_scene(args.instruction)
-        if not isinstance(args.params, dict):
-            raise ValidationError("--params must be a JSON object")
-        plan = planner.compile(scene, args.instruction, qwen=args.qwen, **args.params)
-    output = args.output
+        if args.plan or args.scene:
+            raise PlanningError("--plan and --scene require --task")
+        llm = QwenClient()
+        parsed = parse_task(args.instruction, assets, llm)
+        task = resolve_task(parsed, assets)
+        scene, reused = compose_scene(task, assets, scenes)
+        compiled = compiler.compile(scene, output, args.seed)
+        plan = plan_task(task, scene, assets, skills, llm)
+        if args.save_scene and not reused:
+            scenes.save(scene)
     output.mkdir(parents=True, exist_ok=True)
-    if (output / "dataset").exists():
-        raise FileExistsError(f"Dataset already exists in {output}. Choose a new --output directory.")
     if args.plan_only:
         (output / "plan.json").write_text(json.dumps(asdict(plan), ensure_ascii=False, indent=2) + "\n")
         return asdict(plan)
-    episode = EpisodeRunner(compiler, planner.skills).run(scene, plan, output, args.seed, task=task)
+    episode = EpisodeRunner(compiler, skills).run(scene, plan, output, args.seed, task=task, compiled=compiled)
     if not episode.acceptance.accepted:
         raise ValidationError(f"Physical acceptance failed. See {output / 'acceptance.json'}")
     from nexus.rendering.mujoco_renderer import render_episode
@@ -137,10 +146,9 @@ def dispatch(args):
             return asdict(skills.get(args.name).spec)
         return skills.to_llm_catalog(assets.get(args.robot).capabilities if args.robot else None)
     scenes = SceneRegistry(args.library / "scenes")
-    planner = NLCompiler(assets, skills, scenes)
     compiler = SceneCompiler(assets)
     if args.command == "run":
-        return _run(args, planner, compiler)
+        return _run(args, scenes, skills, compiler)
     if args.op == "list":
         return [{"id": s.id, "robot": s.robot, "description": s.description} for s in scenes.list()]
     if args.op == "catalog":
@@ -176,6 +184,8 @@ def main():
     args = parser.parse_args()
     try:
         result = dispatch(args)
+    except MissingAssetError as exc:
+        parser.exit(2, "缺失资产：" + "、".join(exc.missing) + "，请补充到 library/assets/\n")
     except (NexusError, OSError, json.JSONDecodeError, yaml.YAMLError) as exc:
         parser.error(str(exc))
     if result is not None:

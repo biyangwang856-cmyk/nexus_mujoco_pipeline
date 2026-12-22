@@ -9,6 +9,9 @@ import sys
 import pytest
 
 from nexus import ROOT
+from nexus.planning.llm import FakeLLM
+from nexus.planning.planner import plan_task
+from nexus.tasks.task_registry import TaskRegistry
 from nexus.assets.asset_registry import AssetRegistry
 from nexus.scenes.scene_registry import SceneRegistry
 from nexus.core.skill_registry import SkillRegistry
@@ -95,7 +98,7 @@ def test_cell_cycle_cli_discovers_environment_without_replay_steps():
     assert "o6_bimanual_pipette_dose" in listed
 
 
-def test_g2_o6_ultrasonic_clean_scene_and_linkerhand_assets(tmp_path):
+def test_g2_o6_ultrasonic_clean_scene_and_linkerhand_assets():
     assets = AssetRegistry()
     for hand_id in ("linkerhand_o6_left", "linkerhand_o6_right"):
         spec = assets.get(hand_id)
@@ -104,20 +107,13 @@ def test_g2_o6_ultrasonic_clean_scene_and_linkerhand_assets(tmp_path):
     for extra_id in ("blab_tweezers", "blab_parts_tray", "blab_reagent_100ml_clear"):
         assert assets.get(extra_id).id == extra_id
 
-    out = tmp_path / "g2_o6_cleaner_plan"
-    res = subprocess.run(
-        [
-            PYTHON, "-m", "nexus.cli", "run",
-            "--instruction", "请调用 g2_o6_ultrasonic_clean 场景，把清洗练习件放进网篮并拧动定时旋钮2圈",
-            "--plan-only",
-            "--output", str(out),
-        ],
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
-        check=True,
-    )
-    plan = json.loads(res.stdout)
+    scene = SceneRegistry().get("g2_o6_ultrasonic_clean")
+    template = TaskRegistry().get("o6_ultrasonic_clean")
+    task = replace(template, robot=scene.robot, scene=scene.id, steps=[],
+                   instruction="请调用 g2_o6_ultrasonic_clean 场景，把清洗练习件放进网篮并拧动定时旋钮2圈",
+                   goal=[template.goal[0], "actuated:uc_cap_right:twist_ccw:2"])
+    llm = FakeLLM([{"steps": [template.steps[0], dict(template.steps[1], value=2)]}])
+    plan = asdict(plan_task(task, scene, assets, SkillRegistry(), llm))
     assert plan["goal"] == ["at:cleaning_part:uc_basket", "actuated:uc_cap_right:twist_ccw:2"]
     assert plan["steps"][0]["skill"] == "o6_precision_pinch_place"
     assert plan["steps"][1]["skill"] == "o6_finger_twist_and_press"

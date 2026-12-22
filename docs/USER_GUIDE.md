@@ -1,6 +1,6 @@
 # Nexus V3 使用指南
 
-V3 将工作台和任务分开管理。两个堆叠任务共用同一份场景，任务文件指定目标、步骤和额外的验收检查。以下命令在仓库根目录执行，默认使用本地文件和离线规划器。
+V3 将工作台和任务分开管理。两个堆叠任务共用同一份场景，任务文件指定目标、步骤和额外的验收检查。以下命令在仓库根目录执行。`--task` 离线运行，`--instruction` 调用在线模型。
 
 ## 1. 先跑通内置示例
 
@@ -22,9 +22,14 @@ Panda 采用七个转动关节、两个平移指关节和简化的连杆碰撞�
 
 ### 只描述工作台，按指令组合技能
 
-[扣式电池台](../library/scenes/o6_coin_cell_stage/scene.yaml)和[清洗台](../library/scenes/o6_cleaner_stage/scene.yaml)只声明机器人、物体、仪器和布局。可用 `cameras` 选取机器人相机。场景只描述物理环境。可直接在指令里写场景 ID，离线规划器会按资产、机器人能力和动词顺序选择技能。
+[扣式电池台](../library/scenes/o6_coin_cell_stage/scene.yaml)和[清洗台](../library/scenes/o6_cleaner_stage/scene.yaml)只声明机器人、物体、仪器和布局。可用 `cameras` 选取机器人相机。使用 `--instruction` 前，请在环境中设置 `DASHSCOPE_API_KEY`。指令、资产目录、任务、场景地址和可用技能会发送给模型。默认模型为 `qwen-plus`，可通过 `NEXUS_LLM_MODEL` 和 `NEXUS_LLM_BASE_URL` 配置模型及兼容接口地址。缺少密钥或服务请求失败时，命令会报错退出。
+
+指令中可以指定场景 ID。省略时，系统优先复用满足要求且多余实体最少的场景。若需新建场景，系统在机器人工作空间与桌面的交集内随机摆放物体。加入 `--save-scene` 可将新场景保存到 `library/scenes/<id>/scene.yaml`。缺少资产时，命令列出缺失项并以状态码 2 退出。
 
 ```bash
+.venv/bin/python -m nexus.cli run --instruction "用franka把蓝色方块放在红色方块上" \
+  --seed 42 --output results/blue-on-red
+
 .venv/bin/python -m nexus.cli run \
   --instruction "请调用 o6_coin_cell_stage 场景，用灵巧手 O6 拿镊子把第一片隔膜夹起来放进电池外壳里面，然后把镊子放回支架" \
   --seed 7 --width 480 --height 360 --output results/o6-decoupled-cell
@@ -34,9 +39,9 @@ Panda 采用七个转动关节、两个平移指关节和简化的连杆碰撞�
   --width 480 --height 360 --output results/o6-decoupled-cleaner
 ```
 
-扣式电池台先调用 `o6_tweezer_grasp_park` 取镊子，再调用 `o6_tweezer_micro_manipulate` 把隔膜放入底壳，最后调用 `o6_tweezer_grasp_park` 归还镊子。配有 `blab_tweezers` 的 O6 工作台将隔膜、石墨片、锌片或弹簧垫片放入底壳时，默认使用镊子并归还。
+可用 `--task o6_coin_cell_separator` 离线复现扣式电池任务。该任务先调用 `o6_tweezer_grasp_park` 取镊子，再调用 `o6_tweezer_micro_manipulate` 把隔膜放入底壳，最后调用 `o6_tweezer_grasp_park` 归还镊子。
 
-清洗台用 `o6_precision_pinch_place` 徒手夹取练习件，再用 `o6_finger_twist_and_press` 从面板正面看逆时针转一圈。也可单独要求按下旋钮。离线语法支持一次放置和同一控件的连续操作，遇到否定指令、缺少的资产或不支持的操作会报错。
+离线任务 `--task o6_ultrasonic_clean` 用 `o6_precision_pinch_place` 徒手夹取练习件，再用 `o6_finger_twist_and_press` 从面板正面看逆时针转一圈。
 
 内置载台有六个位置伺服轴，右手使用官方 O6 网格、六个主动关节和五个联动关节。镊子支架（`layout.supports.blab_tweezers.type: tweezer_stand`）让镊尖朝下。编译器保留原始镊子网格和自由关节，为直径 16 mm 的薄片扩大初始开口，在两侧镊尖加装柔性接触垫，并将 `tw_close` 配置为由手指施力闭合的被动弹簧铰链。0.3 mm 隔膜放在窄支座上，便于两侧镊尖夹住边缘。源底壳为闭合圆柱，编译时保留外径、高度和质量，将底面与环壁分开建模。验收检查拇指和对指对镊子的法向力各自超过 0.05 N、隔膜悬空搬运时两侧镊尖同时受力、归还镊子后隔膜仍稳定落在壳内。清洗台另行检查双指夹取、网篮支撑及手指接触时的旋钮关节位移。
 
@@ -101,6 +106,8 @@ mjcf: block.xml
 
 `kind` 还支持 `instrument` 和 `robot`。机器人清单要写明 `capabilities` 和 `cameras`，可参考 [Panda 清单](../library/assets/robots/franka_panda/asset.yaml)。注册模型负责发现和编译。要驱动新机器人，还需要实现 [RobotAdapter](../nexus/robots/base.py)，用 [`@register_robot("robot_id")`](../nexus/core/registry.py) 注册控制器，并在资产清单中填写 `adapter`。场景准入时会调用 `initialize` 和 `ik`，检查所有物体抓取点和清单声明的站点及控件是否可达。
 
+自动组合场景时，机器人清单中的 `workspace.region_xy` 限定物体中心的采样区域。物体和仪器可用 `footprint.half_size` 或 `footprint.radius` 声明水平尺寸。基本几何体也可从 `geometry.size` 计算尺寸。仪器可通过 `placement.pos` 指定坐标，省略时沿区域边缘放置。`placement.z` 可单独指定高度。作为容器的物体需在 `tags` 中声明 `container`。
+
 场景中的物体和仪器可以直接写资产 ID，也可以写成 `{asset: red_cube, name: red_cube_2}`。布局和技能参数都使用实例名。仪器资产用 `sites` 和 `controls` 声明站点及控件。每个名称可指向一个 MJCF 站点，也可用映射指定 `body`、`site` 或三维局部坐标 `offset`。多个实例声明同名站点时，使用 `实例名.站点名`。例如[清洗仪清单](../library/assets/instruments/battery_lab/scientz_cleaner/asset.yaml)将网篮声明为放置目标和容器，`roles` 包含 `destination` 和 `container`，同时指定了篮体、区域站点和篮沿几何体。
 
 ## 3. 注册新技能
@@ -135,7 +142,7 @@ class HoldPose(BaseSkill):
 装饰器在模块导入时注册类。每次启动命令时，在子命令前传入 `--extensions tmp_build/providers`，可以重复指定多个可信目录。在 Python 中先执行 `import my_skills` 即可。无需改动规划器或运行器。
 
 - `parameters` 默认必填，可用 `required: false` 声明可选参数。物体参数使用 `{"type": "string", "role": "object"}`，校验器会检查它是否出现在场景中。
-- 通用场景初始事实为 `empty`。抓取时要求 `empty`，执行后用 `-empty` 删除该事实，用 `held:{object}` 增加持有事实。参数名会被替换成实际 ID。规划器先检查能力、类型、范围和前置条件。
+- 通用场景初始事实为 `empty`。抓取时要求 `empty`，执行后用 `-empty` 删除该事实，用 `held:{object}` 增加持有事实。参数名会被替换成实例名。删除效果支持通配符，例如 `-on:{object}:*` 会移除该物体原有的堆叠关系。规划器检查能力、类型、范围、前置条件和最终目标。
 - `execute` 通过适配器发控制指令。`verify` 依靠该步骤的帧记录检查结果。常用字段有 `time`、`positions`、`contacts`、`tcp`、`qpos` 和 `ctrl`。接触记录是两个物体名和法向力，单位为牛顿。不要在执行中改写物体位姿。
 - 通过 `SkillRegistry().to_llm_catalog(robot_capabilities)` 检查规划器能看到的技能。内置八个通用技能见 [atomic.py](../nexus/skills/atomic.py)。
 
@@ -182,7 +189,7 @@ steps:
 
 1. `scene validate` 在临时目录检查物理布局并构建场景，可传 YAML 路径或场景 ID。`scene save` 将配置保存到 `library/scenes/my_stack/scene.yaml`。更新时加 `--overwrite`。
 2. `scene build` 输出 `scene.xml` 和 `scene_meta.json`。桌面高度为 0，固定坐标可以只填 x、y，由模型碰撞体计算落桌高度。普通桌面场景会核对重力、焊接约束和初始穿透，再进行 0.4 秒静置检查。
-3. `run --task` 从任务指定的场景构建并执行。相同配置与种子可重现布局。每一步都要通过技能验收，产生目标事实的步骤还会用最后 15 帧复验。使用 `--instruction` 时可显式加 `--qwen` 并按 [README](../README.md) 配置在线服务，此操作会发送指令与目录信息。
+3. `run --task` 从任务指定的场景构建并执行。相同配置与种子可重现布局。每一步都要通过技能验收，产生目标事实的步骤还会用最后 15 帧复验。使用 `--instruction` 时先编译场景并检查可达性，再请求技能计划。若计划未通过符号校验，模型会收到具体错误，最多共尝试三次。
 
 要随机布局，只需替换上例的 `layout` 段，重新保存并运行。区间依次是物体中心的 x 范围与 y 范围。采样器用水平包围圆检查物体之间的最小边缘间距。物理准入失败时最多尝试 50 次，区域过小或间距过大会报错，可扩大范围或减小间距，同时注意机械臂的可达范围。
 
@@ -225,7 +232,7 @@ layout:
 
 自定义设备使用 `@register_device("my_device")` 注册，在仪器清单填写 `device: my_device`。运行器为每个实例分别调用构造函数 `(model, data, name, info, params)`，每次物理积分后调用 `step(model, data, t)`，每次采样时将 `observe()` 返回值写入该帧的 `devices[name]`。设备不能直接改写物体的 `qpos`。
 
-技能声明了效果时，必须实现物理验证。首次调用 `verify` 时，`evidence.frames` 为该步的记录。复验目标时，`evidence.settled` 还包含回合末尾的 15 帧。任务可在 `checks` 中列出额外检查名，对应 `@register_check("my_check")` 注册的 `check(evidence, task) -> bool`。额外检查可以读取整个回合的记录。参考[设备实现](../nexus/devices/ultrasonic_cleaner.py)和[计时验收](../nexus/checks/cleaner.py)。
+技能声明了效果时，必须实现物理验证。首次调用 `verify` 时，`evidence.frames` 为该步的记录。复验目标时，`evidence.settled` 还包含回合末尾的 15 帧。任务可在 `checks` 中列出额外检查名，对应 `@register_check("my_check")` 注册的 `check(evidence, task) -> bool`。额外检查可以读取整个回合的记录。可用 `@register_check("my_check", required_params=("limit",))` 声明检查所需的任务参数，缺少参数时计划校验会报错。参考[设备实现](../nexus/devices/ultrasonic_cleaner.py)和[计时验收](../nexus/checks/cleaner.py)。
 
 ## 7. 团队扩展接口
 

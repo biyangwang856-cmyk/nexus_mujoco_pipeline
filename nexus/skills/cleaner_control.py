@@ -6,7 +6,7 @@ from nexus.checks.cleaner import dial_pressed
 from nexus.skills.base import BaseSkill, SkillSpec, register_skill
 
 
-_TARGET = {"target": {"type": "string", "role": "instrument"}}
+_TARGET = {"target": {"type": "string", "role": "instrument", "device": "ultrasonic_cleaner"}}
 
 
 @register_skill

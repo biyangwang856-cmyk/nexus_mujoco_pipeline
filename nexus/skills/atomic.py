@@ -14,6 +14,7 @@ _ARM = {"type": "string", "required": False}
 _HEIGHT = {"type": "number", "minimum": .01, "required": False}
 _MANIPULATION = ("manipulation",)
 _CARRYING = ("held:{object}", "raised:{object}")
+_ACQUIRE = ("-empty", "-on:{object}:*", "-on:*:{object}", "-in:{object}:*", "held:{object}")
 _RELEASE = ("-held:{object}", "-raised:{object}", "empty")
 
 
@@ -61,7 +62,7 @@ def _stable(tail: list[dict], *names: str) -> bool:
 class Grasp(BaseSkill):
     spec = SkillSpec(
         "grasp", "Approach an object from above and pinch it between both pads.",
-        {"object": _OBJECT, "arm": _ARM}, ("empty",), ("-empty", "held:{object}"),
+        {"object": _OBJECT, "arm": _ARM}, ("empty",), _ACQUIRE,
         _MANIPULATION,
     )
 
@@ -69,7 +70,12 @@ class Grasp(BaseSkill):
         name = params["object"]
         point = _position(ctx, name)
         ctx.robot.open_gripper()
-        ctx.robot.move_ee(point + [0, 0, .12])
+        approach = point + [0, 0, .12]
+        # Clear the last placement vertically before traversing to the next object.
+        tcp = ctx.robot.tcp_position
+        if tcp[2] < approach[2]:
+            ctx.robot.move_ee([tcp[0], tcp[1], approach[2]])
+        ctx.robot.move_ee(approach)
         ctx.robot.move_ee(point)
         ctx.robot.close_gripper(name)
 
@@ -108,7 +114,7 @@ class Pick(BaseSkill):
     spec = SkillSpec(
         "pick", "Grasp between both pads and lift vertically (default 0.12 m).",
         {"object": _OBJECT, "arm": _ARM, "height": _HEIGHT}, ("empty",),
-        ("-empty", *_CARRYING), _MANIPULATION,
+        (*_ACQUIRE, "raised:{object}"), _MANIPULATION,
     )
 
     def execute(self, ctx: ExecutionContext, **params) -> None:
@@ -177,6 +183,23 @@ def _lower_and_release(ctx: ExecutionContext, name: str, target: str) -> None:
     Release().execute(ctx, object=name)
 
 
+def _aligned(frame, meta, name, target):
+    offset = np.subtract(frame["positions"][name], frame["positions"][target])
+    half = _half_size(meta, target)
+    height = half[2] + _half_size(meta, name)[2]
+    return (offset[2] > 0 and abs(offset[2] - height) < .003
+            and np.linalg.norm(offset[:2]) < .01 and np.all(np.abs(offset[:2]) < half[:2]))
+
+
+def _supported(frame: dict, meta: dict, name: str) -> bool:
+    """Follow loaded contacts strictly downward through the stack to the table."""
+    contacts = _loaded(frame, name, .001)
+    return meta["support"] in contacts or any(
+        _aligned(frame, meta, name, below) and _supported(frame, meta, below)
+        for below in contacts.intersection(meta["objects"])
+    )
+
+
 @register_skill
 class PlaceOn(BaseSkill):
     spec = SkillSpec(
@@ -192,17 +215,14 @@ class PlaceOn(BaseSkill):
         if not evidence.frames:
             return False
         name, target = params["object"], params["target"]
-        half = _half_size(evidence.meta, target)
-        height = half[2] + _half_size(evidence.meta, name)[2]
+        height = _half_size(evidence.meta, target)[2] + _half_size(evidence.meta, name)[2]
         if not any(_pinched(f, name) and f["positions"][name][2] > f["positions"][target][2] + height
                    for f in evidence.frames):
             return False
         for f in evidence.frames[-1:] + evidence.settled:
-            offset = np.subtract(f["positions"][name], f["positions"][target])
-            if not (target in _loaded(f, name, .001) and evidence.meta["support"] in _loaded(f, target, .001)
+            if not (target in _loaded(f, name, .001) and _supported(f, evidence.meta, target)
                     and _released(f, name) and min(f["finger_opening"]) > .035
-                    and np.linalg.norm(offset[:2]) < .01 and np.all(np.abs(offset[:2]) < half[:2])
-                    and offset[2] > 0 and abs(offset[2] - height) < .003):
+                    and _aligned(f, evidence.meta, name, target)):
                 return False
         return _stable(evidence.settled, name, target)
 

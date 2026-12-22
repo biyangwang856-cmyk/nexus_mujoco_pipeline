@@ -230,3 +230,19 @@ def test_o6_lever_must_remain_home_and_unloaded_after_a_full_cycle():
     for displaced in (start, dict(pushed, contacts=[])):
         evidence.settled[5] = displaced
         assert not verify(evidence, target="handle", hand="right")
+
+
+def test_stack_support_requires_load_through_every_layer():
+    meta = {**_BLOCKS, "objects": {**_BLOCKS["objects"], "bottom": {"half_size": [.02] * 3}}}
+    placed = _parallel(.4, .10, [("part", "base", .4), ("base", "bottom", .8), ("bottom", "table", 1.2)])
+    placed["positions"].update(base=[.4, 0, .06], bottom=[.4, 0, .02])
+    evidence = EpisodeEvidence([_parallel(.2, .16, _PINCH, .02), placed], meta, [placed] * 15)
+    verify = atomic.PlaceOn().verify
+    assert verify(evidence, object="part", target="base")
+    for index in (1, 2):
+        a, b, force = placed["contacts"][index]
+        placed["contacts"][index] = (a, b, .001)
+        assert not verify(evidence, object="part", target="base")
+        placed["contacts"][index] = (a, b, force)
+    placed["positions"]["bottom"][2] = .08
+    assert not verify(evidence, object="part", target="base")
