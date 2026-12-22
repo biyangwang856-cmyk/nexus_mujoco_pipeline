@@ -65,6 +65,9 @@ class SceneCompiler:
         if robot.kind != "robot" or not robot.adapter:
             raise ValidationError(f"{robot.id} requires a robot adapter")
         model = load_model_spec(robot)
+        # Keep geom references until all attachments are complete. Later world
+        # geoms can renumber earlier bodies' geoms, including unnamed ones.
+        geom_owners = dict.fromkeys(model.geoms, robot.id)
         table = default_table() | scene.table
         pos, size = table["pos"], table["size"]
         surface_z = pos[2] + size[2]
@@ -80,7 +83,7 @@ class SceneCompiler:
                 raise ValidationError(f"Incorrect asset kind for {entity.name}")
             group = objects if asset.kind == "object" else instruments
             group[entity.name] = attach(model, asset, entity.name, supports.get(entity.name),
-                                        scene.layout.get("positions", {}), surface_z)
+                                        scene.layout.get("positions", {}), surface_z, geom_owners=geom_owners)
         root = ET.fromstring(model.to_xml())
         restore_native_names(root)
         if camera := scene.layout.get("camera"):
@@ -89,6 +92,7 @@ class SceneCompiler:
         declared_sites = {ref["site"] for info in instruments.values()
                           for ref in info["sites"].values() if "site" in ref}
         meta = dict(id=scene.id, seed=seed, robot=robot.id, adapter=robot.adapter,
+                    geom_assets=[geom_owners.get(geom) for geom in model.geoms],
                     cameras=list(scene.cameras or robot.cameras),
                     zones={site.get("name"): list(map(float, site.get("size").split()))
                            for site in root.iter("site")

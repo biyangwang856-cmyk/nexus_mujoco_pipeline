@@ -23,7 +23,7 @@ def _references(targets, prefix, root, name):
     return result
 
 
-def attach(model, asset, name, support, positions, surface_z):
+def attach(model, asset, name, support, positions, surface_z, *, geom_owners=None):
     part = load_model_spec(asset, support=support)
     source = part.worldbody.first_body().name
     native = asset.geometry.get("type") == "lab_part" and name == asset.id
@@ -51,6 +51,8 @@ def attach(model, asset, name, support, positions, surface_z):
     # MjSpec needs a unique namespace for attached defaults. Keep the names of
     # physical evidence from checked native assemblies when only one is used.
     model.attach(part, prefix=prefix or f"native__{name}__", frame=model.worldbody.add_frame())
+    if geom_owners is not None:
+        geom_owners.update(dict.fromkeys(part.geoms, asset.id))
     if not native:
         model.body(prefix + source).name = body
         if asset.geometry.get("type") == "primitive":

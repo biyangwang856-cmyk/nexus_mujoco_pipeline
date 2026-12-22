@@ -144,7 +144,7 @@ def test_readback_decodes_published_clips(tmp_path, episode, rendered):
 
 
 def test_extension_hooks_dispatch_and_reject_invalid_providers(tmp_path, episode, rendered):
-    from nexus.rendering.photoreal_interface import (
+    from nexus.rendering.photoreal import (
         PhotorealRenderer, PhotorealRequest, get_renderer, register_renderer,
     )
 

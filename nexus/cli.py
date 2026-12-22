@@ -146,7 +146,7 @@ def _run(args, scenes, skills, compiler):
     episode = simulate(EpisodeRunner(compiler, skills), task, scene, plan, output, attempts)
     from nexus.rendering.mujoco_renderer import render_episode
     from nexus.data.exporter import export_episode
-    rendered = render_episode(episode, output / "render", args.width, args.height)
+    rendered = render_episode(episode, output / "render", args.width, args.height, assets=assets)
     dataset = export_episode(episode, rendered, output / "dataset")
     return dict(accepted=True, task=plan.task_id, scene=scene.id, seed=episode.lineage.seed,
                 retries_used=episode.lineage.seed - args.seed, frames=len(episode.frames),

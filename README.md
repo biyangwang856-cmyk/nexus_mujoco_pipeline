@@ -1,138 +1,265 @@
-# Nexus MuJoCo 轨迹生成管线
+# Nexus MuJoCo 轨迹生成管线 · V3
 
-**V3 入口**　请先阅读 [使用指南](docs/USER_GUIDE.md)。其中介绍本地 Panda 堆叠、清洗仪与 O6 示例，以及资产、技能、场景和任务的注册方式。下文保留原版 G2 环境及脚本的使用说明。
+用 YAML 组合机器人、物体、仪器和技能，在 MuJoCo 中执行任务。只有通过物理验收的回合才会写入训练数据集。下方实操用仓库自带的 Panda 和蓝色方块，新增一个黄色方块，离线生成并校验 **2 个 LeRobot v3 回合**。全程无需改 Python 源码或申请 API 密钥。
 
-这个独立项目用 Qwen 把自然语言解析为技能计划，再由 MuJoCo 执行 G2 控制并验收物理结果。单任务管线提供平台 API、作业队列、三路视频和 LeRobot v3.0 数据。共用实验台入口在同一场景中连续执行五项实验室操作，保存原始轨迹和四路同步视频。[单工位验收](examples/verified-lab-runs.json) · [五站连续回合验收](examples/shared-bench/workflow-acceptance.json)
+## 1. 安装与测试
 
-## 安装
-
-已验证环境使用 Linux、Python 3.12.3 和 MuJoCo 3.3.7。使用 EGL 离屏渲染时，先安装系统的 OpenGL 和 EGL 库。Ubuntu 上可用 `libgl1 libegl1 libegl-mesa0 libgl1-mesa-dri`。
+在 Git 仓库根目录执行，使用 Python 3.12 和 Bash 或 Zsh。先安装 Git LFS，确保网格和纹理已下载。V3 的依赖由 `pyproject.toml` 声明。
 
 ```bash
-python3.12 -m venv reader-env
-reader-env/bin/python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.7.1 torchvision==0.22.1
-reader-env/bin/python -m pip install -r requirements-reader.txt
-reader-env/bin/python -m pip install --target python-deps -r requirements-sim.txt
-bash run.sh --help
+git lfs install --local
+git lfs pull
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e . pytest
+nexus task list
+pytest -q tests/test_franka_cube_stack.py
 ```
 
-`python-deps/` 提供仿真和编码所用版本。官方读回在 `reader-env/` 中运行。两个上游规划脚本随代码提供。[规划工具版本及许可证](vendor/deepmind/README.md)
+没有图形上下文时，可在运行前执行 `export MUJOCO_GL=disable`，用 CPU 射线求交渲染。方块实操只依赖仓库内容。完整测试还需要团队授权的本地资产包，解压到根目录的 `assets/` 下，保留原始目录结构和清单。
 
-## 准备场景资产
+```bash
+ls -d assets/{battery-lab,battery-lab-full,linkerhand_o6,cell-cycle}
+CELL_CYCLE_SOURCE=assets/cell-cycle .venv/bin/pytest -q
+```
 
-从团队授权的场景包取得完整目录，保留 `scene.xml`、网格、纹理以及同目录的来源和校准文件。将所需场景放在仓库根目录 `assets/` 下。
+`CELL_CYCLE_SOURCE` 启用真实采集复跑测试。以下命令沿用已激活的环境和同一个终端。每次运行请使用新输出目录，已有数据集不会被覆盖。
 
-| 运行范围 | 场景目录 |
+## 2. 先分清资产、场景和任务
+
+| 位置 | 声明的内容 |
 | --- | --- |
-| 实验室五项任务 | `assets/scene-v2/` 和 `assets/battery-lab/`。共用实验台另外读取上游原桌和试剂瓶资产 |
-| G2/O6 扣式电池连续装配 | `assets/cell-cycle/`，含原生控制和测量记录 |
-| XPR204E 倒样称重 | `assets/scene-v2/` |
-| 手机装盒、拿起归位以及跨场景示例 | `assets/finemanip-phone_in_box-v2/` |
-| 双臂盖笔帽 | `assets/finemanip-cap_pen-v1/` |
+| `library/assets/**/asset.yaml` | 资产 ID、类型、几何或 MJCF、标签和交互点。机器人还声明适配器、能力与控制通道。 |
+| `library/scenes/<id>/scene.yaml` | 纯场景，只有机器人、物体、仪器、布局、桌面和相机。同一资产可用 `{asset: blue_cube, name: base}` 指定实例名。 |
+| `library/tasks/<id>/task.yaml` | 指令、场景引用、目标、技能步骤、可选验收项和随机化参数。步骤引用场景中的实例名。 |
 
-持有原作者授权的 `battery-lab-mujoco` 源码时，可在本地准备设备资产。仓库保留了源资产导入脚本，按授权范围取得原文件后运行以下命令。[电池工位资产来源](https://github.com/SeolforFiver/battery-lab-mujoco)
+导入 `nexus` 时自动发现四类实现。通用核心通过注册表和场景元数据工作，核心、规划、运行、批处理、渲染和数据模块不硬编码具体资产、技能或任务名。
 
-```bash
-reader-env/bin/python lab_scene.py /path/to/battery-lab-mujoco assets/battery-lab
-sha256sum --check --ignore-missing docs/scene-assets.sha256
-```
+| 注册表 | 自动扫描目录 | 注册方式 |
+| --- | --- | --- |
+| `ROBOTS` | `nexus/robots/` | `@register_robot("my_robot")`，提供机器人适配器 |
+| `SKILLS` | `nexus/skills/` | `@register_skill`，声明参数、能力、效果以及执行和验收方法 |
+| `CHECKS` | `nexus/checks/` | `@register_check("my_check")`，补充回合验收 |
+| `DEVICES` | `nexus/devices/` | `@register_device("my_device")`，更新并观测设备状态 |
 
-场景校验清单记录已验证场景的模型与校准文件版本。USD 转换工具在 `vendor/antigravity/`，使用时另装 `usd-core`，并提供有使用权的上游模型。
-
-## 从自然语言启动
-
-复制 `examples/qwen.example.json` 到 `secrets/qwen.json`，填入团队授权的 OpenAI 兼容 Qwen 网关地址和自己的密钥。
+需要新行为时，可从 `nexus.core.registry` 导入装饰器，在库外实现。把 `--extensions <dir>` 放在子命令前，可重复指定。目录中的 Python 模块会执行，只加载可信代码。用 `--library <dir>` 切换整套 YAML 库。
 
 ```bash
-export GENIE_QWEN_CONFIG="$PWD/secrets/qwen.json"
-bash run.sh --scene 0 '用 G2 右臂把手机放进开口盒中。'
+nexus asset list --kind object
+nexus scene list
+nexus skill list --robot franka_panda
+nexus task show stack_red_on_blue
+mkdir -p tmp_build/providers
+nexus --extensions tmp_build/providers skill list
 ```
 
-`bash smoke.sh phone|return|compose|cross|cap|weigh|missing` 提供验收指令。`--prepare-only` 只调用 Qwen 并校验计划。提交数条轨迹时可反复传入 `--scene` 指定允许使用的布局。桌面变体修改真实碰撞体初始布局，保留工件碰撞几何。XPR204E 当前配置使用场景 0。
+## 3. 零代码实操，生成黄块叠蓝块数据集
 
-## 平台调用
+### 注册物体
+
+复制一份库到临时目录，方便反复练习。方块边长 4 cm，MuJoCo 的 `box.size` 填半边长，单位为米，质量单位为千克。注册时会编译模型并检查自由落体和落地静置。
 
 ```bash
-bash run.sh platform serve --port 8793
-bash run.sh platform work
+work=$(mktemp -d)
+lib="$work/library"
+cp -R library "$lib"
+echo "$work"
+mkdir "$work/yellow_cube"
+cat > "$work/yellow_cube/asset.yaml" <<'YAML'
+id: yellow_cube
+kind: object
+description: 黄色方块，边长 4 厘米
+geometry:
+  type: primitive
+  shape: box
+  size: [0.02, 0.02, 0.02]
+  mass: 0.045
+  rgba: [1, 0.85, 0.05, 1]
+  friction: [1.5, 0.005, 0.0001]
+tags: [cube, graspable, stackable, yellow]
+attributes: {color: yellow, shape: cube, mass_kg: 0.045}
+footprint: {half_size: [0.02, 0.02]}
+placement: {support: table}
+sites:
+  grip_point: {offset: [0, 0, 0]}
+YAML
+nexus --library "$lib" asset register "$work/yellow_cube"
 ```
+
+成功后，新资产位于 `$lib/assets/objects/yellow_cube/`。重复注册同一 ID 会报错。
+
+### 保存纯场景
+
+场景只规定工作台上有什么、如何摆放。下例在指定的 x、y 范围随机采样，并要求物体间至少留出 8 cm 间隙。
 
 ```bash
-curl -sS http://127.0.0.1:8793/v1/jobs \
-  -H 'Content-Type: application/json' \
-  -d '{"simulator":"mujoco","robot_id":"g2crsb90d","instruction":"用右臂把手机放进盒子","scenes":["0"],"execute":true}'
+cat > "$work/scene.yaml" <<'YAML'
+id: yellow_blue_table
+robot: franka_panda
+objects: [yellow_cube, blue_cube]
+layout:
+  mode: random_region
+  region_xy: [[0.38, 0.54], [-0.17, 0.17]]
+  min_clearance_m: 0.08
+YAML
+nexus --library "$lib" scene validate "$work/scene.yaml"
+nexus --library "$lib" scene save "$work/scene.yaml"
 ```
 
-使用响应中的 `status_url` 查询。状态记录带尝试次数、物理失败位置以及读回成功的轨迹。每条数据使用独立的 LeRobot v3.0 数据目录。传入其他机器人的请求返回能力缺口。
+### 新建任务并采集
 
-`bash run.sh check-platform` 通过同一个 HTTP 路由和独立 SQLite 队列测试真实 Qwen 请求，使用准备模式。
-
-## 轨迹验收
-
-每次正式尝试从独立初始场景连续执行。失败可换候选和种子，并将物理失败信息反馈给 Qwen 进行有边界的计划修正。`raw/physics.jsonl`、`raw/trajectory.npz`、`raw/plan-execution-audit.json` 和 `raw/independent-acceptance.json` 保存控制、接触和验收证据。成功样本生成三路同步视频，使用实际 50 Hz 实测状态与下一时段实际下发控制量，末帧保留在原始记录中。发布格式随附 `control-spec.json` 和官方读取回执。
-
-当前编译器对应装盒、归位、盖笔帽和已建模的倒样称重目标。资产检索针对已复制并带几何语义的候选集。新物体类型、新机器人和缺失控制原语通过结构化缺口返回。资产、原语及验收器新增后，才可扩大对应执行范围。
-
-## 电池实验室仪器工位
-
-工位接入了 SCIENTZ 清洗仪、XS205 天平、Crystalgen R3 移液枪、HERMLE Z 32 HK 离心机和 MSK-110 封口机。场景准入记录引用原资产的 SHA-256。XS205 使用可见的夹爪把手适配件，保留原滑门关节。清洗仪置于独立低位台面，保留原网篮、旋钮和设备控制。
+任务指定抓取、放置和撤离步骤。`on:yellow_cube:blue_cube` 要求黄块最终稳定地叠在蓝块上。验收会检查技能执行证据，并用回合末尾的 15 帧复验目标。
 
 ```bash
-bash smoke.sh cleaner
-bash smoke.sh xs205
-bash smoke.sh pipette
-bash smoke.sh centrifuge
-bash smoke.sh crimp
+mkdir "$lib/tasks/stack_yellow_on_blue"
+cat > "$lib/tasks/stack_yellow_on_blue/task.yaml" <<'YAML'
+id: stack_yellow_on_blue
+instruction: 把黄色方块叠在蓝色方块上。
+robot: franka_panda
+scene: yellow_blue_table
+objects: [yellow_cube, blue_cube]
+goal: ['on:yellow_cube:blue_cube']
+steps:
+  - {skill: pick, object: yellow_cube}
+  - {skill: place_on, object: yellow_cube, target: blue_cube}
+  - {skill: retreat}
+YAML
+nexus --library "$lib" batch --task stack_yellow_on_blue --episodes 2 --workers 1 \
+  --width 160 --height 120 --output "$work/batch"
 ```
 
-首批默认使用 25 g 惰性刚体、1 分钟仿真清洗和 50 μL 模拟水。清洗完成以设备物理按压事件和仿真计时为准。XS205 读数来自秤盘接触力。移液使用可分离、接触套合的吸头与实物活塞关节，液量使用受活塞操作和容器区域约束的守恒代理。清洗效果、流体动力学和真机量值均属于其他验证范围。
+### 分别核对物理验收与数据完整性
 
-离心机的 DEMO-01 是惰性试管的仿真程序。按键带物理行程，启动状态依赖盖合与管底真实承载，开盖联锁依赖转子停转。封口使用带接触检测的右腕吸盘、被动送料滑台与原模型压头，并以零件次序、支撑、送料位移和压头受力验收。离心分层、材料塑性变形以及真实生产工艺参数需通过独立模型验证。
-
-离心机与封口机的设备驱动通道留在原始记录中。LeRobot 动作记录 G2 驱动通道，封口另有吸盘真空开关。
-
-每回合的 `raw/independent-acceptance.json` 是发布依据。失败会保存 `raw/physics.jsonl` 和实际运动数据。通过后继续渲染和导出，并写出官方读回回执。各工位目前使用一个固定场景配置。
-
-## 原尺寸黑桌上的五站连续回合
-
-共用场景复用原版 `photo_table` 整块黑桌，长 2.80 m、宽 1.08 m、台面距地 0.88 m。清洗、称重、移液、离心和组装压合共用同一个 MuJoCo 场景和仿真时钟。G2 使用轮式底盘转场，按工位调整躯干姿态和腕姿。清洗机使用加长的旋钮拨杆。[桌体几何核验](examples/shared-bench/table-geometry-audit.json)
-
-用已授权的上游源码和已校准的 G2 场景准备资产，再执行一次整段自然语言请求。`--instruction` 可覆盖默认指令。
+`--episodes` 指尝试的回合数。默认从种子 0 开始，每个回合可用 `--retries R` 追加 R 次尝试。查看 `batch_report.json` 中每次最终状态和失败原因。只写入验收成功的回合，全部失败时仅生成报告。下面用读取器重新检查 Parquet、时间戳、视频帧和文件摘要。
 
 ```bash
-export GENIE_BATTERY_LAB_SOURCE=/path/to/battery-lab-mujoco
-export GENIE_QWEN_CONFIG="$PWD/secrets/qwen.json"
-reader-env/bin/python lab_scene.py "$GENIE_BATTERY_LAB_SOURCE" assets/battery-lab
-bash run.sh shared-bench --output shared-workflow/new-run
+python - "$work/batch" <<'PY'
+import json, sys
+from pathlib import Path
+from nexus.data import reader
+
+root = Path(sys.argv[1])
+report = json.loads((root / "batch_report.json").read_bytes())
+assert report["accepted"] == 2 and report["failed"] == 0, report
+info = reader.verify_dataset(root / "dataset")
+assert info["codebase_version"] == "v3.0" and info["total_episodes"] == 2
+print(info["codebase_version"], info["total_episodes"], info["total_frames"])
+PY
 ```
 
-在同一环境中复跑仓库内的 62 步已验证计划，可执行以下命令。
+预期输出以 `v3.0 2` 开头。数据集的 `data/` 保存数值，`videos/` 保存各路 RGB，`meta/nexus_lineage.jsonl` 记录每回合的种子、指令、代码版本、资产哈希和随机化参数。要在默认库复用示例，复制新增的资产、场景和任务三个子目录到仓库的对应位置，后续可省略 `--library`。
+
+## 4. Route A · 自然语言生成任务
+
+`nexus run --task` 使用已有任务，可离线执行。`--instruction` 调用 DashScope 解析指令、匹配资产、选择或组合场景，再规划技能。指令和相关资产、场景及技能信息会发给模型。请在允许联网的环境中设置密钥，避免把密钥写进仓库或命令历史。
 
 ```bash
-bash run.sh shared-bench --reuse-plan examples/shared-bench --output shared-workflow/replay-01
+export DASHSCOPE_API_KEY="$(python -c 'from getpass import getpass; print(getpass("DashScope API Key: "))')"
+nexus run --instruction "用 Franka 把蓝色方块放在红色方块上" \
+  --save-scene --seed 42 --width 160 --height 120 --output results/route-a
 ```
 
-输出目录的 `plan/`、`scene/` 和 `source/` 保存计划、场景与源码快照。`episode/raw/` 保存 50 Hz 状态、控制指令和接触证据，`episode/workflow-acceptance.json` 记录各阶段及全程验收。成功后输出全景、俯视、左腕和右腕四路 25 fps 视频，逐帧解码核对时间戳。可设置 `GENIE_EGL_GPU` 指定 NVIDIA EGL 设备编号。
+优先复用已有场景。只有新组合的场景才会由 `--save-scene` 保存到 `library/scenes/<id>/scene.yaml`。加 `--plan-only` 可先检查 `plan.json`。无法解析所需资产时，`MissingAssetError` 会列出缺失项，CLI 以退出码 **2** 结束。按第 3 节注册到本次命令使用的库后重试。
 
-已验收的样本长 622.22 秒，保存 31,111 个物理采样点，各机位 15,556 帧。连续回合的数据交付为原始轨迹。LeRobot v3.0 导出和官方读回已在单工位链路验证。清洗用设备状态和定时模型，移液用接触约束的体积模型，离心用演示程序，封口记录压头接触力。[四路视频与原始轨迹下载](https://github.com/biyangwang856-cmyk/nexus_mujoco_pipeline/releases/tag/shared-bench-20261206) · [完整回合数据与解码核验](examples/shared-bench/delivery-audit.json)
+## 5. Route B · 导入 LeRobot v3 并增强
 
-## G2/O6 扣式电池连续装配
-
-[离线回合与数据契约](docs/cell-cycle.md)覆盖四槽取件、叠装、双手移液、合壳、手动压封、卸压和取件落桌共 15 步。按文档准备独立的 MuJoCo 3.12.0 环境和授权输入后运行以下命令。
+下例用第 3 节的两回合作为用户数据。换用自己的数据时，将输入指向包含 `meta/info.json` 的目录，指定对应的机器人、场景和任务。场景与任务也可以传 YAML 路径。
 
 ```bash
-bash run.sh cell-cycle check
-bash run.sh cell-cycle import-recording --output artifacts/cell-review
+nexus --library "$lib" ingest "$work/batch/dataset" --robot franka_panda \
+  --scene yellow_blue_table --task stack_yellow_on_blue --output "$work/replay"
+nexus --library "$lib" augment "$work/replay" --samples 4 --seed 10 --workers 1 \
+  --width 160 --height 120 --output "$work/augmented"
 ```
 
-当前回合动作完整，部分接触和姿态未通过严格验收。导入只生成供复核的 LeRobot v3.0 数据，包含三路 50 Hz 图像及对应的 250 Hz 控制序列。使用 `bash run.sh cell-cycle run --output artifacts/cell-strict` 检查精确积分与正式准入。
+- 导入前先检查**数据分片和通道**。读取器要求每个回合独占一个数值分片和每路相机的一个视频分片。`robot_type` 必须匹配。`observation.state` 和 `action` 的通道名及顺序必须与机器人 `asset.yaml` 的 `state_names`、`action_names` 完全一致。缺失、多出、错序会报错。若有 `control-spec.json`，也会核对其中的通道、机器人和帧率。
+- 提供**初始位姿**时，固定场景可用 `layout.positions`。随机布局缺少同一场景的 Nexus 种子时，加 `--poses episodes_poses.json`，按回合提供所有物体的世界坐标，单位为米。单回合示例为 `[{"yellow_cube":[0.43,-0.13,0.02],"blue_cube":[0.44,0.13,0.02,1,0,0,0]}]`，可选四元数按 w、x、y、z 排列。
+- 在增强前先查看 `replay/replay_report.json`。指定 `--task` 才会额外验收技能和任务目标。MimicGen 风格的增强从通过验收的示范提取抓放片段，按新位姿做 SE(3) 变换，求逆解并重新仿真。`augmented/augment_report.json` 记录每个样本的状态和原因，合格样本写入 `augmented/dataset/`，可通过 `parent_episode_id` 追溯来源。
 
-## 产物位置
+### 真实采集示例 · cell_cycle
 
-运行记录放在 `artifacts/<作业 ID>/sample-*/`。该目录内的 `raw/` 保存 `workcell.mp4`、`left_wrist.mp4`、`right_wrist.mp4` 和 `trajectory.npz`，`dataset-v3-0/` 保存已导出的训练数据。平台队列写入 `platform-state/`。
-
-团队可以通过已有授权渠道取得已验收视频和数据。离线展示页使用 `offline-showcase/media/` 中的同名 MP4 文件，渲染现有清洗回合的命令如下。
+准备原始 G2/O6 采集目录，保留控制、视频、场景和校验文件。以下命令把原始记录转为 LeRobot v3 并复跑。
 
 ```bash
-bash run.sh render-cleaner-preview "artifacts/$JOB_ID/$ATTEMPT" offline-showcase/media/cleaner-attempt.mp4
+python -m cell_cycle.route_b assets/cell-cycle --width 96 --height 72 --output results/cell-import
+python -c "from nexus.data.reader import verify_dataset; print(verify_dataset('results/cell-import/dataset')['splits'])"
 ```
+
+在 `results/cell-import/ingested/replay_report.json` 中区分本机复跑一致性 `replay_fidelity` 和原始装配验收 `source_physical_acceptance`。这份 15 阶段记录未通过原始严格装配验收，仅进入 `validation` 分区。复跑需要保留原始目录，专用录制场景不参与通用布局增强。
+
+## 6. 查看渲染结果与语义
+
+`batch` 和 `augment` 只保留训练所需的 RGB 和数值数据。要查看完整模态，沿用第 3 节的库，单独运行一回合。
+
+```bash
+nexus --library "$lib" run --task stack_yellow_on_blue \
+  --width 160 --height 120 --output "$work/run"
+ls "$work/run/render"
+cat "$work/run/acceptance.json"
+```
+
+`render/render.json` 记录后端、帧率、相机和语义文件名。打开 `workcell.mp4` 或 `wrist.mp4` 可看 RGB。同名的 `.depth.npy` 是 float32 米制深度，`.segmentation.npy` 是 int32 geom ID，形状均为 `(帧数, 高, 宽)`。背景为 -1。所有相机共用 `semantics.json`，按 geom ID 的十进制字符串查找几何体名、所属 body、资产 ID、类型和标签。环境的资产为 `null`，未命名几何体的名称为空字符串。
+
+编译器把每个 geom 的资产归属写入 `scene_meta.json` 的 `geom_assets`。旧场景元数据缺少该字段时，请先用相同的场景配置、任务参数和种子重新生成回合。单独回放没有场景元数据的 MJCF 时，所有 geom 都按环境处理。
+
+```bash
+python - "$work/run/render" <<'PY'
+import json, sys
+from pathlib import Path
+import numpy as np
+from nexus.rendering.photoreal import check_segmentation_consistency
+
+root = Path(sys.argv[1])
+meta = json.loads((root / "render.json").read_bytes())
+labels = json.loads((root / meta["semantics"]).read_bytes())
+depth = np.load(root / "workcell.depth.npy", mmap_mode="r")
+before = np.load(root / "workcell.segmentation.npy", mmap_mode="r")
+for i in np.unique(before[0]):
+    if i >= 0:
+        print(i, labels[str(i)], "最近深度（米）", depth[0][before[0] == i].min())
+after = before.copy()
+print(check_segmentation_consistency(before, after, min_iou=0.85, ignore_ids=(-1,)))
+PY
+```
+
+上例用相同掩码自检，IoU 应为 1。接入真实感后端时，把 `after` 换为处理后重新分割并对齐到相同 geom ID 的数组。工具跨所有帧统计两侧出现过的非忽略标签，返回 `per_label`、`mean_iou`、`min_iou`、`threshold` 和 `passed`。最差标签达到阈值才通过。忽略所有标签时分数为 1，`per_label` 为空。形状不同或阈值超出 [0, 1] 会抛出 `ValidationError`。
+
+### 实现 PhotorealRenderer
+
+下例在临时目录运行内置任务，用原视频验证接口。接入模型时替换 `render` 方法，读取 `request.rendered[相机名]` 的 `rgb`、`depth`、`segmentation` 路径，将结果写入 `request.output`，返回每路 RGB 视频路径，保持帧数、顺序和帧率。
+
+```bash
+python - <<'PY'
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from nexus.planning.task_plan import task_plan
+from nexus.rendering.mujoco_renderer import render_episode
+from nexus.rendering.photoreal import PhotorealRenderer, PhotorealRequest
+from nexus.runtime.runner import EpisodeRunner
+from nexus.scenes.scene_registry import SceneRegistry
+from nexus.tasks.task_registry import TaskRegistry
+
+class Preview(PhotorealRenderer):
+    def render(self, request):
+        return {cam: paths["rgb"] for cam, paths in request.rendered.items()}
+
+with TemporaryDirectory() as tmp:
+    root = Path(tmp)
+    task = TaskRegistry().get("stack_red_on_blue")
+    scene = SceneRegistry().get(task.scene)
+    episode = EpisodeRunner().run(scene, task_plan(task), root, task=task)
+    assert episode.acceptance.accepted
+    files = render_episode(episode, root / "render", width=80, height=60)
+    request = PhotorealRequest(episode, files, root / "preview")
+    print(Preview().render(request))
+PY
+```
+
+更多示例见[使用指南](docs/USER_GUIDE.md)和[场景目录](docs/SCENE_CATALOG.md)。更新默认场景库后可执行 `nexus scene catalog` 刷新目录。
+
+## 待办清单 (TODO)
+
+- [ ] **M4 电池实验室五站去插件迁移**正在等待本地 `assets/scene-v2/` 资产。完成基线迁移和验证后，彻底移除 `nexus/plugins/battery_lab/`、根目录旧脚本与 `vendor/`。迁移前保留这些依赖。
+- [ ] 实现**多格式数据转换器**，支持 `rosbag`、`HDF5`、`RLDS`、`LeRobot v2.x` → LeRobot v3。
+- [ ] 为**真实感渲染后端**对接视频生成或神经渲染模型，实现 `PhotorealRenderer` 并检查分割一致性。
+- [ ] 完成**已下线项归档**，记录 `legacy_tabletop` 依赖缺失的 `finemanip-*` 资产。`nexus platform` 后续基于 `nexus batch` 重建。

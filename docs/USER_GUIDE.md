@@ -232,6 +232,7 @@ layout:
 | `physics.jsonl`、`acceptance.json` | 查看逐帧测量、接触力、设备观测和各项验收结果 |
 | `render/<相机名>.mp4` | 查看工作台和腕部相机 RGB 视频。可用 `--width` 和 `--height` 指定正偶数分辨率 |
 | `render/*.depth.npy`、`render/*.segmentation.npy` | 数组维度为帧数、高、宽。深度为 float32 米，分割为 int32 的 MuJoCo geom ID，背景为 -1 |
+| `render/semantics.json` | 用分割图中的非负 ID 转成字符串查表，读取 geom 名、body 名、资产 ID、类型和标签。文件名见 `render/render.json` 的 `semantics` 字段 |
 | `dataset/` | LeRobot v3.0 的 Parquet、MP4、meta、控制通道说明和文件校验清单 |
 
 动作时序见 `dataset/control-spec.json` 的 `action_timing` 字段。Panda 和 O6 载台的 `at_observation` 表示观测时刻采到的伺服目标。旧版 G2 记录的 `next_interval` 采用另一种约定，状态对应下一段 20 毫秒的控制命令，最后一个状态留在原始记录中。
@@ -252,7 +253,7 @@ layout:
 .venv/bin/nexus run --task o6_coin_cell_separator --output results/o6-cell
 ```
 
-G2/O6 的 15 阶段采集通过下方的 Route B 导入。其他 G2 工位的独立运行方式见 [运行说明](../README.md)。
+G2/O6 的 15 阶段采集通过下方的 Route B 导入。电池实验室五站仍在等待本地场景资产，迁移进度见 [待办清单](../README.md)。
 
 自定义设备使用 `@register_device("my_device")` 注册，在仪器清单填写 `device: my_device`。运行器为每个实例分别调用构造函数 `(model, data, name, info, params)`，每次物理积分后调用 `step(model, data, t)`，每次采样时将 `observe()` 返回值写入该帧的 `devices[name]`。设备不能直接改写物体的 `qpos`。
 
@@ -293,4 +294,6 @@ G2/O6 的 15 阶段采集通过下方的 Route B 导入。其他 G2 工位的独
 
 ## 8. 写实渲染扩展
 
-使用 [PhotorealRenderer](../nexus/rendering/photoreal_interface.py) 和 `@register_renderer("my_renderer")` 注册实现，导入模块后通过 `get_renderer` 取回实现类。完整示例见 [接口测试](../tests/test_data_interfaces.py)。
+使用 [PhotorealRenderer](../nexus/rendering/photoreal.py) 和 `@register_renderer("my_renderer")` 注册实现，导入模块后通过 `get_renderer` 取回实现类。完整示例见 [接口测试](../tests/test_data_interfaces.py)。
+
+用 `check_segmentation_consistency(before, after, min_iou=0.85, ignore_ids=(-1,))` 比较处理前后的同形状 geom ID 掩码。跨帧统计每个标签的交并比，任一非忽略标签低于阈值即失败。可运行的示例见 [README 第 6 节](../README.md)。

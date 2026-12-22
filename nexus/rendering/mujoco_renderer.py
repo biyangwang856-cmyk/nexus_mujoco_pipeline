@@ -8,7 +8,9 @@ import av
 import mujoco
 import numpy as np
 
+from nexus.assets.asset_registry import AssetRegistry
 from nexus.core.contracts import EpisodeBundle, check_id
+from nexus.rendering.semantics import build_semantics
 
 
 def _panel_textures(model):
@@ -116,8 +118,9 @@ def _open_renderer(model, width, height):
 
 
 def render_episode(bundle: EpisodeBundle, output: Path, width: int = 160,
-                   height: int = 120, *, rgb_only: bool = False) -> dict[str, dict[str, Path]]:
-    """Write H.264, metric depth and int32 geom IDs (-1 background) per camera."""
+                   height: int = 120, *, rgb_only: bool = False,
+                   assets: AssetRegistry | None = None) -> dict[str, dict[str, Path]]:
+    """Write camera videos and, for full renders, depth, geom IDs and scene semantics."""
     if not bundle.scene_xml or not bundle.frames or not bundle.cameras or bundle.fps <= 0:
         raise ValueError("Rendering requires a scene, frames, cameras and a positive fps")
     if width <= 0 or height <= 0 or width % 2 or height % 2:
@@ -178,5 +181,13 @@ def render_episode(bundle: EpisodeBundle, output: Path, width: int = 160,
                 "width": width, "height": height, "fps": bundle.fps, "frames": shape[0],
                 "cameras": list(cameras), "depth_unit": "m", "segmentation": "geom_id",
                 "background_id": -1}
+    if not rgb_only:
+        # Standalone MJCF recordings have no registered asset ownership.
+        scene_meta = bundle.scene_xml.with_name("scene_meta.json")
+        meta = json.loads(scene_meta.read_bytes()) if scene_meta.is_file() else {}
+        semantics = build_semantics(model, meta, assets or AssetRegistry())
+        metadata["semantics"] = "semantics.json"
+        (output / metadata["semantics"]).write_text(json.dumps(semantics, ensure_ascii=False, indent=2),
+                                                    encoding="utf-8")
     (output / "render.json").write_text(json.dumps(metadata, indent=2), encoding="utf-8")
     return result
