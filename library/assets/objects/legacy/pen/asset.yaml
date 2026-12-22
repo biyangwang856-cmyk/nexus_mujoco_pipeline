@@ -1,7 +1,0 @@
-id: pen
-kind: object
-description: benchmark_pen_021 笔 pen
-mjcf: assets/finemanip-cap_pen-v1/scene.xml
-metadata:
-  plugin: legacy_tabletop
-  role: pen

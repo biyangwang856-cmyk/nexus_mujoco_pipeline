@@ -6,7 +6,7 @@ import numpy as np
 from scipy.optimize import brentq
 from scipy.spatial.transform import Rotation
 
-from o6_hand import (
+from nexus.robots.o6_hand import (
     O6_PROFILES, O6_TCP_IN_BASE_POS, o6_actuator_names, o6_coupled_qpos,
     o6_grip_targets, o6_pad_geom_names, o6_thumb_and_opposing_contacts,
 )

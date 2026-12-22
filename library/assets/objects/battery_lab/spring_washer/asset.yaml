@@ -3,7 +3,6 @@ kind: object
 description: spring washer 弹簧垫片 垫圈
 mjcf: assets/battery-lab/advanced/cell/spring_washer.xml
 metadata:
-  plugin: battery_lab
   body: spring_washer
   sha256: 5829da54a83e04dd7a5829405fdec5318afb3ce741421382589053bbaf3606ff
 geometry: {type: lab_part, profile: rolling_resistance}

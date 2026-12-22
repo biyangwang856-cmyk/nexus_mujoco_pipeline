@@ -5,7 +5,7 @@ import mujoco as mj
 import numpy as np
 
 from nexus import ROOT
-from o6_hand import resolve_o6_assets_dir
+from nexus.robots.o6_hand import resolve_o6_assets_dir
 
 AXES = ("x", "y", "z", "yaw", "pitch", "roll")
 # Mechanical mounting rotation, wxyz. The thumb faces the index along tool X.

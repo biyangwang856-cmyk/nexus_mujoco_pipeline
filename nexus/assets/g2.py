@@ -5,7 +5,7 @@ import mujoco as mj
 
 from nexus import ROOT
 from .sources import G2, DEFAULT_SOURCE, _read_checked, validate_capture_asset
-from o6_hand import O6_TCP_IN_BASE_POS, resolve_o6_assets_dir, swap_g2_to_o6_v2
+from nexus.robots.o6_hand import O6_TCP_IN_BASE_POS, resolve_o6_assets_dir, swap_g2_to_o6_v2
 
 
 def g2_spec(asset):

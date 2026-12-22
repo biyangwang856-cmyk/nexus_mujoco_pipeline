@@ -3,7 +3,6 @@ kind: object
 description: zinc-sheet geometry 锌片
 mjcf: assets/battery-lab/advanced/cell/zinc_sheet.xml
 metadata:
-  plugin: battery_lab
   body: zinc_sheet
   sha256: 034305498f89fe8d3642b03fac71bf3775ddd835c582b1fd75364f01ec2a4d6c
 geometry: {type: lab_part}

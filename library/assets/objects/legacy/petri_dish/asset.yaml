@@ -1,7 +1,0 @@
-id: petri_dish
-kind: object
-description: 培养皿 petri dish for XPR204E sample weighing
-mjcf: assets/scene-v2/scene.xml
-metadata:
-  plugin: legacy_tabletop
-  role: dish

@@ -1,7 +1,0 @@
-id: xpr204e_balance
-kind: instrument
-description: XPR204E 分析天平 analytical balance with sliding glass door
-mjcf: assets/scene-v2/scene.xml
-metadata:
-  plugin: legacy_tabletop
-  role: balance

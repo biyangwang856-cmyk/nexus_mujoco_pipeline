@@ -3,7 +3,6 @@ kind: object
 description: 25 g inert orange cleaning practice block 清洗练习件
 mjcf: assets/battery-lab/cleaner_practice_parts.xml
 metadata:
-  plugin: battery_lab
   body: uc_block
   sha256: 9b34e3cb71f96c2ba687acfc2d6eeed07532ff5efbdd538133eb15cf073290d1
 geometry: {type: lab_part}

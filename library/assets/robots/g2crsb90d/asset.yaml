@@ -12,7 +12,6 @@ cameras:
 - left_wrist
 - right_wrist
 metadata:
-  plugin: battery_lab
   body: base_link
   sha256: c3674a0a08fe3b06a90838fa5286a585c04bd035ce255783cda211978c7967c4
 adapter: g2crsb90d

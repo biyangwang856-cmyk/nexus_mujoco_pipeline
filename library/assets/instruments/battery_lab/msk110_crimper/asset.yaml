@@ -3,7 +3,6 @@ kind: instrument
 description: MSK-110 coin-cell crimper 封口机 压合机
 mjcf: assets/battery-lab/advanced/instruments/press.xml
 metadata:
-  plugin: battery_lab
   body: press
   sha256: 9e0c328bcea90faaf33513cef450fc236dd942dfd6839be962bcfe0db6fa6db8
 geometry: {type: lab_part}

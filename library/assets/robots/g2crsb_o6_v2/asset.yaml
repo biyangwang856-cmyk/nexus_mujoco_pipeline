@@ -1,6 +1,6 @@
 id: g2crsb_o6_v2
 kind: robot
-description: G2_crsB_o6_v2 dual-arm robot with dual LinkerHand O6 dexterous hands and 12-deg dorsal wrist cameras (o6_hand.py)
+description: G2_crsB_o6_v2 dual-arm robot with dual LinkerHand O6 dexterous hands and 12-deg dorsal wrist cameras
 mjcf: assets/scene-v2/scene.xml
 capabilities:
   - manipulation
@@ -13,9 +13,7 @@ cameras:
   - left_wrist
   - right_wrist
 metadata:
-  plugin: battery_lab
-  robot_profile: pipeline/robots/g2crsb_o6_v2.json
-  o6_hand_module: o6_hand
+  robot_profile: library/assets/robots/g2crsb_o6_v2/robot_profile.json
   o6_assets_dir: assets/linkerhand_o6
   body: base_link
   sha256: c3674a0a08fe3b06a90838fa5286a585c04bd035ce255783cda211978c7967c4

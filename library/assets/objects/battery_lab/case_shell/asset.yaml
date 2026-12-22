@@ -3,7 +3,6 @@ kind: object
 description: coin-cell bottom case 壳体 电池壳
 mjcf: assets/battery-lab/advanced/cell/case_shell.xml
 metadata:
-  plugin: battery_lab
   body: case_shell
   sha256: 8081bde81ac34e54ea73926c3807e31e06ef7af71ff21bf9c0d0c886cbbf1610
 geometry: {type: lab_part, profile: open_shell}

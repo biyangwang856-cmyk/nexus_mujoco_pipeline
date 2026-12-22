@@ -259,7 +259,7 @@ PY
 
 ## 待办清单 (TODO)
 
-- [ ] **M4 电池实验室五站去插件迁移**正在等待本地 `assets/scene-v2/` 资产。完成基线迁移和验证后，彻底移除 `nexus/plugins/battery_lab/`、根目录旧脚本与 `vendor/`。迁移前保留这些依赖。
+- [ ] **M4 电池实验室五站去插件迁移**正在等待本地 `assets/scene-v2/` 资产。历史 `battery_lab` 插件、旧脚本与 `vendor/` 已从 `main` 清理，完整代码归档在 Git 标签 `pre-v3`，后续基于该标签完成迁移验收。
 - [ ] 实现**多格式数据转换器**，支持 `rosbag`、`HDF5`、`RLDS`、`LeRobot v2.x` → LeRobot v3。
 - [ ] 为**真实感渲染后端**对接视频生成或神经渲染模型，实现 `PhotorealRenderer` 并检查分割一致性。
 - [ ] 完成**已下线项归档**，记录 `legacy_tabletop` 依赖缺失的 `finemanip-*` 资产。`nexus platform` 后续基于 `nexus batch` 重建。

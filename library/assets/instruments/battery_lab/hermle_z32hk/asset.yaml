@@ -3,7 +3,6 @@ kind: instrument
 description: HERMLE Z 32 HK centrifuge with two indexed simulation wells 离心机
 mjcf: assets/battery-lab/advanced/instruments/z32hk/scene.xml
 metadata:
-  plugin: battery_lab
   body: z32hk
   sha256: 0039667b6672a7d7ec54493f761a36d5a780b52fb9a51b7f968acefaafd1bb85
   related_mjcf:
