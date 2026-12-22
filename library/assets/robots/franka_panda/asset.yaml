@@ -1,6 +1,12 @@
 id: franka_panda
 kind: robot
-description: Seven-axis Franka Emika Panda with a parallel gripper and primitive collision geometry
+description: Official MuJoCo Menagerie Franka Emika Panda 7-DOF arm with parallel gripper and full visual/collision meshes
 mjcf: panda.xml
-capabilities: [manipulation]
-cameras: [workcell, wrist]
+capabilities:
+  - manipulation
+cameras:
+  - workcell
+  - wrist
+metadata:
+  source: google-deepmind/mujoco_menagerie/franka_emika_panda
+  license: Apache-2.0

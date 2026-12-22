@@ -1,0 +1,7 @@
+id: blab_opentrons_rack
+kind: instrument
+description: Opentrons 4-in-1 50mL tube rack 离心管架
+mjcf: assets/battery-lab-full/contrainer/opentrons_4in1_rack.xml
+metadata:
+  source: SeolforFiver/battery-lab-mujoco
+  upstream_path: contrainer/opentrons_4in1_rack.xml

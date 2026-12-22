@@ -1,0 +1,7 @@
+id: blab_parts_tray
+kind: instrument
+description: Five-slot coin-cell parts tray 五格电池零件托盘
+mjcf: assets/battery-lab-full/instruments/parts_tray.xml
+metadata:
+  source: SeolforFiver/battery-lab-mujoco
+  upstream_path: instruments/parts_tray.xml

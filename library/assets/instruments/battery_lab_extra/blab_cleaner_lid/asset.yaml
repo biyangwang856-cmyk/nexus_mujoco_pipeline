@@ -1,0 +1,7 @@
+id: blab_cleaner_lid
+kind: instrument
+description: SCIENTZ ultrasonic cleaner stainless lid 超声清洗仪盖板
+mjcf: assets/battery-lab-full/instruments/cleaner_lid.xml
+metadata:
+  source: SeolforFiver/battery-lab-mujoco
+  upstream_path: instruments/cleaner_lid.xml

@@ -12,6 +12,9 @@ PANDA = Path(__file__).resolve().parents[1] / "library/assets/robots/franka_pand
 
 def _workcell(seed, *, container=False):
     root = ET.parse(PANDA)
+    compiler = root.find("compiler")
+    if compiler is not None and compiler.get("meshdir"):
+        compiler.set("meshdir", str((PANDA.parent / compiler.get("meshdir")).resolve()))
     world = root.find("worldbody")
     ET.SubElement(world, "geom", type="box", pos=".4 0 -.025", size=".6 .5 .025")
     rng = np.random.default_rng(seed)

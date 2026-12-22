@@ -116,3 +116,36 @@ def test_cell_cycle_cli_plan_only_and_discovery(tmp_path):
     listed = {item["name"] for item in json.loads(skills_res.stdout)}
     assert "o6_pick_tweezers" in listed
     assert "o6_retrieve_cell_to_table" in listed
+    assert "o6_precision_pinch_place" in listed
+    assert "o6_finger_twist_and_press" in listed
+    assert "o6_bimanual_pipette_dose" in listed
+
+
+def test_g2_o6_ultrasonic_clean_scene_and_linkerhand_assets(tmp_path):
+    assets = AssetRegistry()
+    for hand_id in ("linkerhand_o6_left", "linkerhand_o6_right"):
+        spec = assets.get(hand_id)
+        assert "dexterous_o6" in spec.capabilities
+    # Check imported battery-lab-mujoco extra assets are discoverable
+    for extra_id in ("blab_tweezers", "blab_parts_tray", "blab_reagent_100ml_clear"):
+        assert assets.get(extra_id).id == extra_id
+
+    out = tmp_path / "g2_o6_cleaner_plan"
+    res = subprocess.run(
+        [
+            PYTHON, "-m", "nexus.cli", "run",
+            "--instruction", "请调用 g2_o6_ultrasonic_clean 场景，用 G2 灵巧手 O6 清洗练习件 2 分钟",
+            "--plan-only",
+            "--output", str(out),
+        ],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    plan = json.loads(res.stdout)
+    assert plan["goal"] == "g2_o6_ultrasonic_clean"
+    assert plan["params"]["timer_minutes"] == 2
+    assert plan["steps"][0]["skill"] == "o6_precision_pinch_place"
+    assert plan["steps"][1]["skill"] == "o6_finger_twist_and_press"
+    assert plan["steps"][1]["value"] == 2

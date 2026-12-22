@@ -1,0 +1,7 @@
+id: blab_reagent_250ml_amber
+kind: object
+description: 250 mL amber reagent bottle 250毫升棕色试剂瓶
+mjcf: assets/battery-lab-full/contrainer/reagent/reagent_bottle_250.xml
+metadata:
+  source: SeolforFiver/battery-lab-mujoco
+  upstream_path: contrainer/reagent/reagent_bottle_250.xml

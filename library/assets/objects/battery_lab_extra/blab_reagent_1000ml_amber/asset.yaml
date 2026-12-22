@@ -1,0 +1,7 @@
+id: blab_reagent_1000ml_amber
+kind: object
+description: 1000 mL amber reagent bottle 1000毫升棕色试剂瓶
+mjcf: assets/battery-lab-full/contrainer/reagent/reagent_bottle_1000.xml
+metadata:
+  source: SeolforFiver/battery-lab-mujoco
+  upstream_path: contrainer/reagent/reagent_bottle_1000.xml

@@ -1,0 +1,7 @@
+id: blab_workbench
+kind: instrument
+description: Battery lab workbench table from battery-lab-mujoco 实验工作台
+mjcf: assets/battery-lab-full/instruments/workbench.xml
+metadata:
+  source: SeolforFiver/battery-lab-mujoco
+  upstream_path: instruments/workbench.xml

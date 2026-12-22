@@ -1,0 +1,7 @@
+id: blab_astra_camera
+kind: instrument
+description: Orbbec Astra RGB-D camera from battery-lab-mujoco 深度相机
+mjcf: assets/battery-lab-full/instruments/astra.xml
+metadata:
+  source: SeolforFiver/battery-lab-mujoco
+  upstream_path: instruments/astra.xml

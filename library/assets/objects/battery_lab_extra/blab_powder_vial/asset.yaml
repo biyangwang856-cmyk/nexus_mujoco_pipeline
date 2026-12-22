@@ -1,0 +1,7 @@
+id: blab_powder_vial
+kind: object
+description: Powder bottle with detachable cap 粉末瓶及瓶盖
+mjcf: assets/battery-lab-full/contrainer/powder_vial.xml
+metadata:
+  source: SeolforFiver/battery-lab-mujoco
+  upstream_path: contrainer/powder_vial.xml

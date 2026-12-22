@@ -1,0 +1,7 @@
+id: blab_tweezers
+kind: instrument
+description: Precision stainless tweezers from battery-lab-mujoco 不锈钢镊子
+mjcf: assets/battery-lab-full/instruments/tweezers.xml
+metadata:
+  source: SeolforFiver/battery-lab-mujoco
+  upstream_path: instruments/tweezers.xml

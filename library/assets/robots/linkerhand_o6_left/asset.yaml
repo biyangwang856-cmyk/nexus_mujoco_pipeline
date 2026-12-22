@@ -1,0 +1,11 @@
+id: linkerhand_o6_left
+kind: robot
+description: Official Linker Hand O6 left dexterous hand (6 active DOFs + 5 coupled DIP/IP DOFs) 灵心巧手 O6 左手
+mjcf: assets/linkerhand_o6/linkerhand_o6_left.xml
+capabilities:
+  - dexterous_o6
+cameras: []
+metadata:
+  source: linker-bot/linker-sim-assets
+  commit: d0224b8da58802fe7cb2e35dcc9771693c4543b6
+  hand: left

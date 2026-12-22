@@ -8,6 +8,7 @@ from nexus.core.contracts import SceneSpec, SkillPlan
 
 ROBOT = "g2_o6"
 GOAL = "g2_o6_cell_cycle"
+CLEANER_GOAL = "g2_o6_ultrasonic_clean"
 REQUIRED_OBJECTS = frozenset({
     "o6_tweezers",
     "o6_coin_case",
@@ -45,7 +46,13 @@ def default_steps() -> list[dict]:
 
 def _check_scene(scene: SceneSpec) -> None:
     if scene.robot != ROBOT:
-        raise ValueError(f"G2/O6 cell-cycle requires robot {ROBOT}")
+        raise ValueError(f"G2/O6 workflow requires robot {ROBOT}")
+    if scene.goal == CLEANER_GOAL:
+        if scene.placement.get("mode", "fixed") != "fixed":
+            raise ValueError("G2/O6 ultrasonic cleaner uses fixed station placement")
+        if "cleaning_part" not in scene.objects or "scientz_cleaner" not in scene.instruments:
+            raise ValueError("G2/O6 ultrasonic cleaner requires cleaning_part and scientz_cleaner")
+        return
     if scene.goal != GOAL:
         raise ValueError(f"Expected goal {GOAL}, got {scene.goal}")
     if scene.placement.get("mode", "fixed") != "fixed":
@@ -67,9 +74,20 @@ def _parse_dose_ul(instruction: str) -> float | None:
 
 
 def make_plan(scene: SceneSpec, instruction: str = "", **params) -> SkillPlan:
-    """Build and validate the locked 15-stage G2/O6 coin-cell skill plan."""
+    """Build and validate the locked 15-stage G2/O6 coin-cell or G2/O6 ultrasonic cleaner skill plan."""
     _check_scene(scene)
     values = {**deepcopy(scene.params), **params}
+    if scene.goal == CLEANER_GOAL:
+        m = re.search(r"(?<![.\d])(\d+)\s*(?:分钟|min(?:ute)?s?)", instruction, re.I)
+        if m:
+            values["timer_minutes"] = int(m.group(1))
+        steps = deepcopy(scene.steps)
+        for step in steps:
+            if step.get("skill") == "o6_finger_twist_and_press" and step.get("action") == "twist_ccw":
+                step["value"] = values.get("timer_minutes", 1)
+        plan = SkillPlan(CLEANER_GOAL, steps, values, instruction)
+        validate_plan(plan, scene)
+        return plan
     requested_dose = _parse_dose_ul(instruction)
     if requested_dose is not None:
         values["dose_ul"] = requested_dose
@@ -80,8 +98,19 @@ def make_plan(scene: SceneSpec, instruction: str = "", **params) -> SkillPlan:
 
 
 def validate_plan(plan: SkillPlan, scene: SceneSpec) -> bool:
-    """Enforce the 15-stage sequence and pinned 100 uL capture contract."""
+    """Enforce the 15-stage sequence or G2/O6 dexterous ultrasonic cleaner contract."""
     _check_scene(scene)
+    if scene.goal == CLEANER_GOAL:
+        if plan.goal != CLEANER_GOAL:
+            raise ValueError(f"Plan goal {plan.goal} does not match {CLEANER_GOAL}")
+        if re.search(r"不要|禁止|不得|别把|\bnot\b|don't", plan.instruction, re.I):
+            raise ValueError("G2/O6 ultrasonic cleaner cannot omit or negate steps")
+        minutes = plan.params.get("timer_minutes", 1)
+        if not isinstance(minutes, int) or isinstance(minutes, bool) or not 1 <= minutes <= 5:
+            raise ValueError("timer_minutes must be an integer between 1 and 5")
+        if not plan.steps:
+            raise ValueError("G2/O6 ultrasonic cleaner requires dexterous O6 skill steps")
+        return True
     if plan.goal != GOAL:
         raise ValueError(f"Plan goal {plan.goal} does not match {GOAL}")
     if re.search(r"不要|禁止|不得|别把|\bnot\b|don't", plan.instruction, re.I):

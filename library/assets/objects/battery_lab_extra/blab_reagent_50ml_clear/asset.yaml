@@ -1,0 +1,7 @@
+id: blab_reagent_50ml_clear
+kind: object
+description: 50 mL clear reagent bottle 50毫升透明试剂瓶
+mjcf: assets/battery-lab-full/contrainer/reagent/reagent_bottle_50_clear.xml
+metadata:
+  source: SeolforFiver/battery-lab-mujoco
+  upstream_path: contrainer/reagent/reagent_bottle_50_clear.xml

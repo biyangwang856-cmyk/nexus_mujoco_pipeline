@@ -1,0 +1,7 @@
+id: blab_sample_vial
+kind: object
+description: Glass sample vial 玻璃样品瓶
+mjcf: assets/battery-lab-full/contrainer/vial.xml
+metadata:
+  source: SeolforFiver/battery-lab-mujoco
+  upstream_path: contrainer/vial.xml

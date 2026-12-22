@@ -1,0 +1,7 @@
+id: blab_reagent_250ml_clear
+kind: object
+description: 250 mL clear reagent bottle 250毫升透明试剂瓶
+mjcf: assets/battery-lab-full/contrainer/reagent/reagent_bottle_250_clear.xml
+metadata:
+  source: SeolforFiver/battery-lab-mujoco
+  upstream_path: contrainer/reagent/reagent_bottle_250_clear.xml

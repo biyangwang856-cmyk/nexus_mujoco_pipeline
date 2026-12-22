@@ -162,7 +162,8 @@ def test_mesh_submission_build_is_portable(tmp_path):
     shutil.rmtree(source)
     moved = xml.parent.rename(tmp_path / "moved") / "scene.xml"
     assert str(tmp_path) not in moved.read_text()
-    assert mujoco.MjModel.from_xml_path(str(moved)).nmesh == 1
+    reloaded = mujoco.MjModel.from_xml_path(str(moved))
+    assert reloaded.nmesh >= 1 and reloaded.mesh("demo_demo").id >= 0
 
 
 def test_bad_include_cannot_replace_working_asset(tmp_path):
