@@ -28,6 +28,7 @@ def _arm_fixture():
     return ET.tostring(root)
 
 
+@pytest.mark.assets("linkerhand_o6")
 def test_g2_arm_ik_uses_correct_side_and_scratch_data(tmp_path, monkeypatch):
     from nexus.assets import g2
     source = tmp_path / "scene.xml"

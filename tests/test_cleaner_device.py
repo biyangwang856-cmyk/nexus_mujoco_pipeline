@@ -5,6 +5,8 @@ import mujoco as mj
 import numpy as np
 import pytest
 
+pytestmark = pytest.mark.assets("battery-lab")
+
 from nexus.assets.assembly import attach
 from nexus.assets.asset_registry import AssetRegistry
 from nexus.core.contracts import TaskSpec

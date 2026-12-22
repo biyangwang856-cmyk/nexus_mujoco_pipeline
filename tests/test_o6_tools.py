@@ -149,6 +149,7 @@ class _Paths:
         pass
 
 
+@pytest.mark.assets("battery-lab", "linkerhand_o6")
 @pytest.mark.parametrize("phase", ["aspirate", "dispense"])
 def test_dose_path_scales_with_requested_volume_on_the_real_pipette(phase):
     from nexus.assets.o6_carrier import carrier_spec
@@ -175,6 +176,7 @@ def test_dose_path_scales_with_requested_volume_on_the_real_pipette(phase):
     np.testing.assert_array_equal(start, data.qpos)
 
 
+@pytest.mark.assets("battery-lab", "battery-lab-full")
 def test_tweezer_paths_use_relocated_asset_sites_and_leave_passive_joints_untouched(tweezer_meta):
     scene = mj.MjSpec.from_file("assets/battery-lab-full/instruments/tweezers.xml")
     scene.body("tweezers").pos = [.13, .21, .07]
@@ -204,6 +206,7 @@ def test_tweezer_paths_use_relocated_asset_sites_and_leave_passive_joints_untouc
     np.testing.assert_array_equal(initial, data.qpos)
 
 
+@pytest.mark.assets("battery-lab", "battery-lab-full", "linkerhand_o6")
 @pytest.mark.parametrize("relocate", [False, True])
 def test_carrier_physically_cycles_unpowered_msk110(tmp_path, relocate):
     from nexus.robots.g2_o6 import G2O6Adapter
@@ -240,6 +243,7 @@ def test_carrier_physically_cycles_unpowered_msk110(tmp_path, relocate):
     assert abs(loaded[-1] - loaded[0]) < .1
 
 
+@pytest.mark.assets("battery-lab-full", "linkerhand_o6")
 def test_actual_carrier_lifts_passive_tweezers(tmp_path):
     from nexus.core.contracts import SceneSpec, SkillPlan
     from nexus.runtime.runner import EpisodeRunner

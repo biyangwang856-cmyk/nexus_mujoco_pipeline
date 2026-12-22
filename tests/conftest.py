@@ -1,5 +1,27 @@
 """Physical metadata shared by tool execution and evidence tests."""
+import os
+
 import pytest
+
+from nexus import ROOT
+
+
+def pytest_configure(config):
+    config.addinivalue_line("markers", "assets(*bundles): requires external bundles under assets/")
+
+
+@pytest.hookimpl(tryfirst=True)
+def pytest_runtest_setup(item):
+    """Skip tests whose external bundles are absent. NEXUS_REQUIRE_ASSETS=1 turns this into a failure."""
+    missing = sorted({bundle for marker in item.iter_markers("assets") for bundle in marker.args
+                      if not (ROOT / "assets" / bundle).is_dir()})
+    if not missing:
+        return
+    message = "Missing external asset bundles: " + ", ".join(f"assets/{b}" for b in missing) + \
+        " (see README section 3)"
+    if os.environ.get("NEXUS_REQUIRE_ASSETS") == "1":
+        pytest.fail(message, pytrace=False)
+    pytest.skip(message)
 
 
 @pytest.fixture

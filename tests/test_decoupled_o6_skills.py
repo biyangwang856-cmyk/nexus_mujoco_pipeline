@@ -182,10 +182,12 @@ def _check_export(output, frames):
 
 
 @pytest.mark.parametrize(("scene_id", "instruction", "obj", "target"), [
-    ("o6_coin_cell_stage", "请调用 o6_coin_cell_stage 场景，用灵巧手 O6 拿镊子把第一片隔膜夹起来放进电池外壳里面，然后把镊子放回支架",
-     "separator", "case_shell"),
-    ("o6_cleaner_stage", "请调用 o6_cleaner_stage 场景，用灵巧手 O6 把清洗练习件放进超声清洗仪网篮并拧动定时旋钮",
-     "cleaning_part", "uc_basket"),
+    pytest.param("o6_coin_cell_stage", "请调用 o6_coin_cell_stage 场景，用灵巧手 O6 拿镊子把第一片隔膜夹起来放进电池外壳里面，然后把镊子放回支架",
+                 "separator", "case_shell",
+                 marks=pytest.mark.assets("battery-lab", "battery-lab-full", "linkerhand_o6")),
+    pytest.param("o6_cleaner_stage", "请调用 o6_cleaner_stage 场景，用灵巧手 O6 把清洗练习件放进超声清洗仪网篮并拧动定时旋钮",
+                 "cleaning_part", "uc_basket",
+                 marks=pytest.mark.assets("battery-lab", "linkerhand_o6")),
 ], ids=["cell", "cleaner"])
 def test_instruction_only_o6_replay_and_export(tmp_path, scene_id, instruction, obj, target, monkeypatch, capsys):
     manifest = Path("library/scenes") / scene_id / "scene.yaml"
@@ -228,6 +230,7 @@ def test_instruction_only_o6_replay_and_export(tmp_path, scene_id, instruction, 
     _check_export(tmp_path, frames)
 
 
+@pytest.mark.assets("battery-lab", "battery-lab-full", "linkerhand_o6")
 @pytest.mark.parametrize("wafer", ["graphite_layer", "zinc_sheet", "spring_washer"])
 def test_other_wafers_seat_on_equipped_stage(tmp_path, wafer):
     scene = SceneRegistry().get("o6_coin_cell_stage")
@@ -249,6 +252,7 @@ def test_other_wafers_seat_on_equipped_stage(tmp_path, wafer):
         assert np.linalg.norm(delta[:2]) + radius <= .009 and abs(delta[2]) < .0016
 
 
+@pytest.mark.assets("battery-lab", "battery-lab-full", "linkerhand_o6")
 def test_tweezer_verification_rejects_rim_and_late_displacement(tmp_path):
     from nexus.core.skill_registry import EpisodeEvidence
     from nexus.skills.o6_tools import O6TweezerMicroManipulate
@@ -284,6 +288,7 @@ def test_tweezer_verification_rejects_rim_and_late_displacement(tmp_path):
     assert not verify(evidence, **params)
 
 
+@pytest.mark.assets("battery-lab", "battery-lab-full", "linkerhand_o6")
 def test_renamed_tweezers_retain_grasp_transfer_and_parking_evidence(tmp_path):
     task = TaskRegistry().get("o6_coin_cell_separator")
     scene = SceneRegistry().get(task.scene)

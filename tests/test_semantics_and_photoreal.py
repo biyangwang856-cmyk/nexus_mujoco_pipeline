@@ -20,6 +20,7 @@ from nexus.rendering.semantics import build_semantics
 from nexus.scenes.compiler import SceneCompiler
 
 
+@pytest.mark.assets("battery-lab")
 def test_render_resolves_every_geom_including_instances_and_child_bodies(tmp_path):
     assets = AssetRegistry()
     xml, meta = SceneCompiler(assets).compile("franka_cleaner_stage", tmp_path)

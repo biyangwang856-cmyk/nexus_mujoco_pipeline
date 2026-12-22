@@ -19,6 +19,7 @@ def test_unreachable_grasp_rejected_even_when_object_settles(tmp_path):
         SceneCompiler().compile(replace(scene, layout={"positions": positions}), tmp_path)
 
 
+@pytest.mark.assets("battery-lab")
 @pytest.mark.parametrize("site", ["uc_basket_zone", "uc_contact_right"])
 def test_unreachable_site_or_control_rejected_from_actual_xml(tmp_path, site):
     xml, meta = SceneCompiler().compile("franka_cleaner_stage", tmp_path)
@@ -47,6 +48,7 @@ def test_random_region_limits_unsatisfiable_clearance_to_fifty_attempts(tmp_path
         SceneCompiler().compile(replace(scene, layout=layout), tmp_path)
 
 
+@pytest.mark.assets("battery-lab", "linkerhand_o6")
 def test_two_instrument_instances_have_distinct_physical_addresses(tmp_path):
     scene = SceneRegistry().get("o6_cleaner_stage")
     baths = [{"asset": "scientz_cleaner", "name": name} for name in ("first", "second")]

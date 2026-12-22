@@ -37,9 +37,12 @@ def test_both_stack_directions_on_identical_scene(tmp_path):
 
 
 @pytest.mark.parametrize(("task", "scene"), [
-    ("franka_ultrasonic_clean", "franka_cleaner_stage"),
-    ("o6_ultrasonic_clean", "o6_cleaner_stage"),
-    ("o6_coin_cell_separator", "o6_coin_cell_stage"),
+    pytest.param("franka_ultrasonic_clean", "franka_cleaner_stage",
+                 marks=pytest.mark.assets("battery-lab")),
+    pytest.param("o6_ultrasonic_clean", "o6_cleaner_stage",
+                 marks=pytest.mark.assets("battery-lab", "linkerhand_o6")),
+    pytest.param("o6_coin_cell_separator", "o6_coin_cell_stage",
+                 marks=pytest.mark.assets("battery-lab", "battery-lab-full", "linkerhand_o6")),
 ])
 def test_registered_lab_tasks(tmp_path, task, scene):
     result, report = run_task(task, tmp_path)

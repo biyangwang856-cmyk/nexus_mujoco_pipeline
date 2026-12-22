@@ -283,7 +283,8 @@ nexus_mujoco_pipeline/
 ## 10. 测试
 
 ```bash
-pytest -q                                              # 缺少的资产包对应的测试会报错，先按第 3 节准备
+pytest -q                                              # 缺少的外部资产包对应测试会自动跳过（实际运行命令仍会报错）
+NEXUS_REQUIRE_ASSETS=1 pytest -q                       # 强制要求所有外部资产齐全，缺少即失败
 CELL_CYCLE_SOURCE=assets/cell-cycle pytest -q          # 额外启用真机采集回放测试
 ```
 

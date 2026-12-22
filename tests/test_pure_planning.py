@@ -253,7 +253,10 @@ def test_missing_check_parameters_fail_before_execution(assets):
                       assets.get(task.robot).capabilities, task)
 
 
-@pytest.mark.parametrize("instruments", [["blab_tweezers"], ["scientz_cleaner", "msk110_crimper"]])
+@pytest.mark.parametrize("instruments", [
+    pytest.param(["blab_tweezers"], marks=pytest.mark.assets("battery-lab-full")),
+    pytest.param(["scientz_cleaner", "msk110_crimper"], marks=pytest.mark.assets("battery-lab")),
+])
 def test_synthesized_instruments_pass_admission(tmp_path, assets, instruments):
     from nexus.scenes.compiler import SceneCompiler
 
