@@ -1,0 +1,14 @@
+id: g2_o6_v2_centrifuge
+description: G2_crsB_o6_v2 双灵巧手完成 HERMLE Z 32 HK 离心机取放管、DEMO-01 离心、取管回架并结尾闭盖
+robot: g2crsb_o6_v2
+objects:
+  - sample_tube
+instruments:
+  - hermle_z32hk
+placement:
+  mode: fixed
+goal: centrifuge_tube
+plugin: battery_lab
+params:
+  tube_slot: 1
+  cycle_program: DEMO-01

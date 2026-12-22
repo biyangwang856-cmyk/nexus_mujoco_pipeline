@@ -1,0 +1,7 @@
+id: sample_vial_weigh
+kind: object
+description: 给倒样称重用的样品瓶 sample vial with 1.25 g inert grains
+mjcf: assets/scene-v2/scene.xml
+metadata:
+  plugin: legacy_tabletop
+  role: vial

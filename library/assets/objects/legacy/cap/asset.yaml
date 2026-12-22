@@ -1,0 +1,7 @@
+id: cap
+kind: object
+description: benchmark_cap_w002 笔帽 hollow fitted pen cap
+mjcf: assets/finemanip-cap_pen-v1/scene.xml
+metadata:
+  plugin: legacy_tabletop
+  role: cap

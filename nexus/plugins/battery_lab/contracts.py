@@ -74,7 +74,7 @@ def _requested(instruction: str) -> dict:
 
 
 def _goals(scene: SceneSpec) -> tuple[str, ...]:
-    require(scene.robot == ROBOT, f"Battery workcells require {ROBOT}")
+    require(scene.robot in (ROBOT, "g2crsb_o6", "g2crsb_o6_v2"), f"Battery workcells require {ROBOT} or g2crsb_o6_v2")
     require(scene.goal == SHARED or scene.goal in STATIONS, "Unknown battery work order")
     require(scene.placement.get("mode", "fixed") == "fixed", "G2 stations use calibrated fixed placement")
     goals = tuple(STATIONS) if scene.goal == SHARED else (scene.goal,)
@@ -135,7 +135,7 @@ def legacy_plans(plan: SkillPlan, scene: SceneSpec) -> list[dict]:
             count += len(PIPETTE_REST)
         steps = plan.steps[offset:offset + count]
         require(len(steps) == count, "Incomplete stage in shared workflow")
-        stage = validate(dict(supported=True, robot_id=ROBOT, count=1, repeat=False,
+        stage = validate(dict(supported=True, robot_id=scene.robot, count=1, repeat=False,
                               distinct_scenes=False, goal=goal, steps=steps, **fields), [goal])
         check_lab_instruction(stage, plan.instruction, require)
         for key in STATIONS[goal][2]:

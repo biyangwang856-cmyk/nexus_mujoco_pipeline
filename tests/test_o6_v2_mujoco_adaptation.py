@@ -396,8 +396,7 @@ def _import_with_mujoco_stub(module_name):
     stub.mj_contactForce = lambda *_a, **_k: None
     stub.mj_step = lambda *_a, **_k: None
     stub.mj_resetData = lambda *_a, **_k: None
-    patches = {"mujoco": stub} if "mujoco" not in sys.modules else {}
-    with mock.patch.dict(sys.modules, patches):
+    with mock.patch.dict(sys.modules, {"mujoco": stub}):
         if module_name in sys.modules:
             return importlib.reload(sys.modules[module_name])
         return importlib.import_module(module_name)

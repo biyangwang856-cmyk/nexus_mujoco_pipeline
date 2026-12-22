@@ -1,0 +1,7 @@
+id: phone
+kind: object
+description: benchmark_phone_000 手机 smartphone
+mjcf: assets/finemanip-phone_in_box-v2/scene.xml
+metadata:
+  plugin: legacy_tabletop
+  role: phone
