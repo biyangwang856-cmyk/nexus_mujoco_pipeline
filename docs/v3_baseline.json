@@ -1,0 +1,134 @@
+{
+  "tag": "pre-v3",
+  "base_commit": "669c9c6f23964b7e4322eb1d8a5c4938064f3033",
+  "branch": "refactor/v3-plug-and-play",
+  "pytest": {
+    "command": "CELL_CYCLE_SOURCE=assets/cell-cycle .venv/bin/pytest -q",
+    "passed": 210,
+    "skipped": 0,
+    "failed": 0,
+    "subtests_passed": 28
+  },
+  "assets_present": [
+    "battery-lab",
+    "battery-lab-full",
+    "cell-cycle",
+    "linkerhand_o6"
+  ],
+  "assets_missing": [
+    "scene-v2",
+    "finemanip-phone_in_box-v2",
+    "finemanip-cap_pen-v1"
+  ],
+  "recorded_acceptances": {
+    "franka_red_blue_stack": {
+      "accepted": true,
+      "checks": {
+        "sync": true,
+        "1_grasp": true,
+        "2_lift": true,
+        "3_place_on": true,
+        "4_retreat": true,
+        "bilateral_grasp": true,
+        "lifted": true,
+        "above": true,
+        "stack_contact": true,
+        "released": true,
+        "stable": true
+      },
+      "details": {
+        "frames": 357,
+        "spans": [
+          [
+            10,
+            139
+          ],
+          [
+            139,
+            184
+          ],
+          [
+            184,
+            292
+          ],
+          [
+            292,
+            337
+          ]
+        ]
+      }
+    },
+    "franka_ultrasonic_clean": {
+      "accepted": true,
+      "checks": {
+        "bilateral_grasp": true,
+        "lifted_over_rim": true,
+        "in_basket_xy": true,
+        "in_basket_z": true,
+        "supported_by_basket": true,
+        "released": true,
+        "stable": true
+      },
+      "details": {
+        "frames": 407,
+        "final_part_xyz": [
+          0.501926895377399,
+          0.18001683517618008,
+          0.19088161345630977
+        ],
+        "basket_xyz": [
+          0.5,
+          0.18,
+          0.166
+        ]
+      }
+    },
+    "o6_cleaner_stage": {
+      "accepted": true,
+      "checks": {
+        "sync": true,
+        "1_o6_precision_pinch_place": true,
+        "2_o6_finger_twist_and_press": true
+      },
+      "details": {
+        "frames": 560,
+        "spans": [
+          [
+            10,
+            280
+          ],
+          [
+            280,
+            540
+          ]
+        ]
+      }
+    },
+    "o6_coin_cell_stage": {
+      "accepted": true,
+      "checks": {
+        "sync": true,
+        "1_o6_tweezer_grasp_park": true,
+        "2_o6_tweezer_micro_manipulate": true,
+        "3_o6_tweezer_grasp_park": true
+      },
+      "details": {
+        "frames": 570,
+        "spans": [
+          [
+            10,
+            162
+          ],
+          [
+            162,
+            410
+          ],
+          [
+            410,
+            550
+          ]
+        ]
+      }
+    }
+  }
+}
