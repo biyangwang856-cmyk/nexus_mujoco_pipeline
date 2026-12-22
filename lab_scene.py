@@ -121,7 +121,7 @@ def fit_gripper_extensions(root, base):
                       rgba=".72 .44 .15 1",contype="2",conaffinity="1",mass="0",friction="1.7 .030 .002")
 
 
-def build_lab_scene(root, assets, goal, *, directory=None, task_plan=None):
+def build_lab_scene(root, assets, goal, *, directory=None, task_plan=None, use_o6=False):
     world = root.find("worldbody")
     for body in list(world.findall("body")):
         if body.get("name") != "base_link":
@@ -137,7 +137,7 @@ def build_lab_scene(root, assets, goal, *, directory=None, task_plan=None):
     if goal not in INPUTS:
         from advanced_lab_scene import configure_advanced
 
-        return configure_advanced(root,sources,assets/"scene-v2"/"scene.xml",directory,goal,task_plan)
+        return configure_advanced(root,sources,assets/"scene-v2"/"scene.xml",directory,goal,task_plan,use_o6=use_o6)
     provenance = {}
     for name in INPUTS[goal]:
         path = sources / name

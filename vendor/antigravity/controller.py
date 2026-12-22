@@ -124,7 +124,7 @@ class Controller:
 
     @staticmethod
     def right_arm_body(name):
-        return ("arm_r_" in name or name.startswith("gripper_r_")) and name != "arm_r_end_link"
+        return ("arm_r_" in name or name.startswith("gripper_r_") or name.startswith("rh_")) and name != "arm_r_end_link"
 
     def forbidden_robot_contacts(self, data, allowed):
         for _i, con, names, bodies in self.plant.contacts(data):

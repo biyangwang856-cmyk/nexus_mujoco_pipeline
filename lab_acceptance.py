@@ -82,15 +82,18 @@ def verify_advanced(rows, plan, trace):
 
     if plan["goal"] == "centrifuge_tube":
         first_open, second_open = [frames for _,frames in records("open_lid")]
-        closed = records("close_lid")[0][1]
+        close_records = [frames for _,frames in records("close_lid")]
+        closed = close_records[0]
+        final_closed = close_records[1] if len(close_records) > 1 else None
         loaded, returned = [frames for _,frames in records("place_held")]
         running = [r for r in rows if r["rotor_running"]]
         final = rows[-25:]
         turn = abs(rows[-1]["rotor_rad"]-rows[0]["rotor_rad"])
         speed = max(abs(r["rotor_speed_rad_s"]) for r in rows)
+        lid_phases = (first_open, closed, second_open, *((final_closed,) if final_closed is not None else ()))
         checks = {
             "physical_panel_operations": all(any(r["lid_key_n"]>.05 for r in phase)
-                   for phase in (first_open,closed,second_open))
+                   for phase in lid_phases)
                    and any(r["start_key_n"]>.05 for r in records("start_centrifuge")[0][1]),
             "selected_indexed_well": all(r["tube_slot"] == plan["tube_slot"] and r["tube_seated"]
                                         and not any(r["grips"]["sample_tube"].values()) for r in loaded[-15:]),
@@ -101,6 +104,8 @@ def verify_advanced(rows, plan, trace):
             "tube_released_in_rack": all(r["tube_in_rack"] and not any(r["grips"]["sample_tube"].values())
                                         for r in [*returned[-10:],*final]),
         }
+        if final_closed is not None or plan.get("close_lid_at_end"):
+            checks["lid_closed_at_verdict"] = bool(final_closed is not None and all(r["lid_rad"]<=.045 for r in final))
         return checks, {"tube_slot":plan["tube_slot"],"program":plan["cycle_program"],"rotor_turns":turn/(2*np.pi),
                         "max_simulated_rpm":speed*60/(2*np.pi),
                         "max_running_bore_offset_m":max((r["well_radial_m"] for r in running),default=None),
@@ -133,11 +138,21 @@ def verify_advanced(rows, plan, trace):
             supported &= -.00014 < gap < .0006 and not touching(final,name,"press_nest_floor")
         placed.append(name)
     max_load = max(r["press_n"] for r in pump)
+    use_o6 = str(plan.get("robot_id") or "") in {"g2crsb_o6", "g2crsb_o6_v2"}
+    if use_o6:
+        pickup_ok = all(
+            any(any(r["grips"][step["object"]].values()) for r in phase)
+            and any(phase[-1]["grips"][step["object"]].values())
+            and phase[-1]["suction_part"] is None
+            for step, phase in records("grasp")
+        )
+    else:
+        pickup_ok = all(any(seal["part"] == step["object"] and seal["load_n"] > .00015
+            and phase[0]["t"] - .02 <= seal["time_s"] <= phase[-1]["t"] for seal in phase[-1]["suction_seals"])
+            and phase[-1]["suction_part"] == step["object"] for step,phase in records("grasp"))
     checks = {
         "work_order_physically_placed": recorded == order and supported,
-        "actual_pickup_contacts": all(any(seal["part"] == step["object"] and seal["load_n"] > .00015
-            and phase[0]["t"] - .02 <= seal["time_s"] <= phase[-1]["t"] for seal in phase[-1]["suction_seals"])
-            and phase[-1]["suction_part"] == step["object"] for step,phase in records("grasp")),
+        "actual_pickup_contacts": pickup_ok,
         "loaded_stack_transferred_under_die": transfer[-1]["shuttle_m"]>.127 and transfer[-1]["stack_on_fixture"]
             and transfer[-1]["shuttle_latched"]
             and any(r["shuttle_hand_n"]>.1 for r in transfer),

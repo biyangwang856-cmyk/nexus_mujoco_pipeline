@@ -14,6 +14,7 @@ from grasp_helpers import close_until_contact
 from lab_scene import FLOOR
 from lab_vacuum import VacuumPlant, vacuum_grasp
 from motion_planner import _plan_birrt
+from o6_hand import is_o6_hand_body, is_o6_model, o6_coupled_qpos, o6_finger_loads, o6_pad_geom_names
 from push_candidates import finger_vertices
 
 OBJECTS = {"ultrasonic_clean": ["cleaning_part"], "xs205_weigh": ["weighing_part"],
@@ -90,6 +91,8 @@ class LabPlant(VacuumPlant, ManipulationPlant):
         return (side == "r" and self.suction is not None and self.suction[0] == name) or self.loaded_grip(name, side)
 
     def finger_loads(self, object_body, side):
+        if is_o6_model(self.actuator_names):
+            return o6_finger_loads(self, object_body, side)
         force = np.empty(6)
         fingers = [0., 0.]
         for i, contact, names, bodies in self.contacts():
@@ -104,7 +107,7 @@ class LabPlant(VacuumPlant, ManipulationPlant):
         force = np.zeros(6)
         total = 0.
         for i, contact, _, bodies in self.contacts():
-            if body in bodies and any(name.startswith("gripper_") for name in bodies) and contact.efc_address >= 0:
+            if body in bodies and any(name.startswith("gripper_") or is_o6_hand_body(name) for name in bodies) and contact.efc_address >= 0:
                 mujoco.mj_contactForce(self.model, self.data, i, force)
                 total += force[0]
         return float(total)
@@ -179,6 +182,7 @@ class LabSkills(ManipulationController):
         super().__init__(plant, seed)
         self.initial = None
         self.basket_grasp = None
+        self._o6_active_profile = None
 
     def grasp_options(self, name):
         center, rot = self.plant.pose(name)
@@ -207,8 +211,7 @@ class LabSkills(ManipulationController):
                     scratch.qpos[:] = self.data.qpos
                     scratch.qpos[list(self.nodes.values())] = q
                     for amount in (.3, .4, .5, .6, .7, .8, .9, 1.):
-                        for joint, value in self.plant.grip(amount, self.side).items():
-                            scratch.joint(joint).qpos[0] = value
+                        self._set_scratch_grip(scratch, amount)
                         mujoco.mj_forward(self.model, scratch)
                         if self.forbidden(scratch, (name,)):
                             break
@@ -219,6 +222,8 @@ class LabSkills(ManipulationController):
                     break
 
     def pad_name(self, index):
+        if is_o6_model(self.plant.actuator_names):
+            return o6_pad_geom_names(self.side)[index - 1]
         if self.plant.goal == "xs205_weigh" and self.side == "r":
             return f"lab_extension_{index}"
         return f"pad_gripper_{self.side}_support_link{index}"
@@ -232,7 +237,41 @@ class LabSkills(ManipulationController):
         try:
             self.along(position + UP * .065, rotation)
         except StageFailure:
-            self.along(position + np.array([-.040, -.060, .025]), rotation)
+            if is_o6_model(self.plant.actuator_names):
+                # Fully widen thumb + index + middle (keeping ring/pinky tucked above the rack plate)
+                # so no fingertip snags the 2.5 mm overhanging cap lip while lifting straight off the seated tube.
+                from o6_hand import side_prefix
+                pfx = side_prefix(self.side)
+                cur_yaw = float(self.plant.q(f"{pfx}thumb_cmc_yaw"))
+                cur_tp = float(self.plant.q(f"{pfx}thumb_cmc_pitch"))
+                cur_ix = float(self.plant.q(f"{pfx}index_mcp_pitch"))
+                cur_mi = float(self.plant.q(f"{pfx}middle_mcp_pitch"))
+                for frac in np.linspace(0.0, 1.0, 6)[1:]:
+                    self.tick({
+                        f"{pfx}thumb_cmc_yaw": cur_yaw * (1.0 - frac),
+                        f"{pfx}thumb_cmc_pitch": cur_tp * (1.0 - frac),
+                        f"{pfx}index_mcp_pitch": cur_ix * (1.0 - frac),
+                        f"{pfx}middle_mcp_pitch": cur_mi * (1.0 - frac),
+                    }, repeat=3)
+                self.tick(repeat=8)
+                for delta, allow in (
+                    (np.array([0., -.045 if self.side == "r" else .045, .020]), ("sample_tube",)),
+                    (UP * .095, ("sample_tube",)),
+                    (np.array([-.040, -.060 if self.side == "r" else .060, .055]), ("sample_tube",)),
+                ):
+                    try:
+                        self.along(position + delta, rotation, allowed=allow, distance_step=.012, position_tolerance=.012)
+                        break
+                    except StageFailure:
+                        continue
+                p_after, r_after = self.tcp()
+                try:
+                    self.along(p_after + UP * .085, r_after, allowed=("sample_tube",), distance_step=.014, position_tolerance=.014)
+                except StageFailure:
+                    pass
+                self.tick(self.plant.grip(0.0, self.side), repeat=12)
+            else:
+                self.along(position + np.array([-.040, -.060 if self.side == "r" else .060, .025]), rotation)
         self.park_right_arm()
 
     def grasp(self, name):
@@ -295,14 +334,19 @@ class LabSkills(ManipulationController):
                         self.tick(self.plant.grip(0.,self.side),repeat=10)
         for point, rotation, _, _ in self.grasp_options(name):
             try:
-                approach = rotation[:,2]
-                self.along(point-approach*approach_distance, rotation, direct=True)
-                self.along(point, rotation, allowed=(name,), distance_step=.014, position_tolerance=.005)
+                approach = -UP if (is_o6_model(self.plant.actuator_names) and name == "sample_tube") else rotation[:,2]
+                if is_o6_model(self.plant.actuator_names) and name == "sample_tube" and getattr(self, "_o6_grasp_seed", None) is not None:
+                    self.plan_free_tool(point - approach * approach_distance, rotation, (), seed=self._o6_grasp_seed)
+                else:
+                    self.along(point-approach*approach_distance, rotation, direct=True)
+                pos_tol = .010 if (is_o6_model(self.plant.actuator_names) and name == "sample_tube") else .005
+                self.along(point, rotation, allowed=(name,), distance_step=.014, position_tolerance=pos_tol)
                 self.close_grasp(name)
                 return
             except StageFailure as exc:
                 self.events.append({"phase":self.stage,"grasp_candidate_rejected":str(exc)})
-                self.tick(self.plant.grip(0.,self.side),repeat=10)
+                open_c = 0.15 if (is_o6_model(self.plant.actuator_names) and name == "sample_tube") else (0.05 if is_o6_model(self.plant.actuator_names) else 0.)
+                self.tick(self._grip_targets(open_c, profile=self._o6_grasp_profile(name)),repeat=15)
         if name=="cleaning_part" and self.plant.simulation is not None:
             self.held.pop(self.side,None)
             self.retract_lab()
@@ -331,13 +375,41 @@ class LabSkills(ManipulationController):
                 self.events.append({"phase":self.stage,"workpiece_suction_rejected":str(exc)})
         return False
 
-    def close_grasp(self,name,starting_closure=0.):
-        hold_margin = {"cleaning_part": .23, "sample_tube": .28}.get(name, .15)
-        close_until_contact(lambda amount: self.tick(self.plant.grip(amount,self.side),repeat=4),
-            self.grip_fraction,starting_closure,1.,1.,n_steps=28,settle_s=0,stall_steps=5,
+    def close_grasp(self,name,starting_closure=0.,*,profile=None):
+        profile = profile or self._o6_grasp_profile(name)
+        read_grip = self.grip_fraction
+        if is_o6_model(self.plant.actuator_names):
+            self._o6_active_profile = profile
+            # Verified O6 centrifuge grasps:
+            # - tube_wrap (rack pick): trigger at 2.5 N bilateral load + 0.16 hold margin (~0.86-0.90)
+            # - well_pinch (vertical top-down well extract): trigger at 2.5 N + 0.24 hold margin (~0.77)
+            if profile in ("well_pinch", "well_pinch_tucked"):
+                from o6_hand import O6_PRIMITIVES, side_prefix
+                idx_j = f"{side_prefix(self.side)}index_mcp_pitch"
+                lo_i, hi_i = O6_PRIMITIVES["well_pinch_open"][2], O6_PRIMITIVES["well_pinch_close"][2]
+                read_grip = lambda: float(np.clip((self.plant.q(idx_j) - lo_i) / (hi_i - lo_i), 0.0, 1.0))
+                hold_margin = 0.24
+                threshold = 2.5
+            else:
+                hold_margin = {"cleaning_part": .22, "sample_tube": .16}.get(name, .20)
+                threshold = 2.5
+            starting_closure = max(starting_closure, 0.15 if profile in ("well_pinch", "well_pinch_tucked") else 0.05)
+            read_force = lambda: float(min(self.plant.finger_loads(name, self.side)))
+        else:
+            hold_margin = {"cleaning_part": .23, "sample_tube": .28}.get(name, .15)
+            read_force = lambda: float(self.plant.loaded_grip(name, self.side))
+            threshold = .5
+        close_until_contact(lambda amount: self.tick(self._grip_targets(amount, profile=profile),repeat=4),
+            read_grip,starting_closure,1.,1.,n_steps=28,settle_s=0,stall_steps=5,
             hold_extra_frac=hold_margin,
-            read_force_fn=lambda:float(self.plant.loaded_grip(name,self.side)),force_threshold=.5)
+            read_force_fn=read_force,force_threshold=threshold)
         self.tick(repeat=15)
+        if is_o6_model(self.plant.actuator_names) and profile in ("well_pinch", "well_pinch_tucked"):
+            from o6_hand import o6_grip_targets
+            t85 = o6_grip_targets(0.85, side=self.side, profile=profile)
+            c0 = {k: float(self.plant.data.ctrl[self.plant.names[k]]) for k in t85}
+            for alpha in np.linspace(0.0, 1.0, 6)[1:]:
+                self.tick({k: max(c0[k], c0[k] * (1.0 - alpha) + t85[k] * alpha) for k in t85}, repeat=3)
         if not self.plant.loaded_grip(name,self.side):
             raise StageFailure(f"Object {name} did not sustain two-finger contact")
         self.hold_transform(name)
@@ -347,9 +419,25 @@ class LabSkills(ManipulationController):
         if self.plant.holds(name,self.side):
             return True
         center, _ = self.plant.pose(name)
-        for fraction in (.035, .075, .12):
-            self.tick(self.plant.grip(self.grip_fraction()+fraction,self.side),repeat=5)
-            if np.linalg.norm(self.plant.body(name).xpos-center) > .004:
+        profile = self._o6_active_profile or self._o6_grasp_profile(name)
+        steps = (.06, .12, .18) if is_o6_model(self.plant.actuator_names) else (.035, .075, .12)
+        base = self.grip_fraction()
+        if is_o6_model(self.plant.actuator_names):
+            from o6_hand import O6_PRIMITIVES, side_prefix
+            idx_act = f"{side_prefix(self.side)}index_mcp_pitch"
+            if profile in ("well_pinch", "well_pinch_tucked"):
+                lo_i, hi_i = O6_PRIMITIVES["well_pinch_open"][2], O6_PRIMITIVES["well_pinch_close"][2]
+                cmd_frac = float(np.clip((self.plant.data.ctrl[self.plant.names[idx_act]] - lo_i) / (hi_i - lo_i), 0.0, 1.0))
+                meas_frac = float(np.clip((self.plant.q(idx_act) - lo_i) / (hi_i - lo_i), 0.0, 1.0))
+                base = max(meas_frac, cmd_frac)
+            else:
+                hi = O6_PRIMITIVES["pinch_close"][2]
+                cmd_frac = float(np.clip(self.plant.data.ctrl[self.plant.names[idx_act]] / hi, 0.0, 1.0))
+                base = max(base, cmd_frac)
+        max_shift = .018 if is_o6_model(self.plant.actuator_names) else .004
+        for fraction in steps:
+            self.tick(self._grip_targets(min(1.0, base + fraction), profile=profile), repeat=5)
+            if np.linalg.norm(self.plant.body(name).xpos-center) > max_shift:
                 return False
             if self.plant.loaded_grip(name,self.side):
                 self.hold_transform(name)
@@ -379,6 +467,35 @@ class LabSkills(ManipulationController):
 
     def release(self):
         if self.plant.suction is None:
+            if is_o6_model(self.plant.actuator_names):
+                held = self.held.get(self.side)
+                profile = self._o6_active_profile or self._o6_grasp_profile(held[0] if held else None)
+                from o6_hand import O6_PRIMITIVES, side_prefix
+                idx_act = f"{side_prefix(self.side)}index_mcp_pitch"
+                if profile in ("well_pinch", "well_pinch_tucked"):
+                    lo_i, hi_i = O6_PRIMITIVES["well_pinch_open"][2], O6_PRIMITIVES["well_pinch_close"][2]
+                    cmd_frac = float(np.clip((self.plant.data.ctrl[self.plant.names[idx_act]] - lo_i) / (hi_i - lo_i), 0.0, 1.0))
+                    meas_frac = float(np.clip((self.plant.q(idx_act) - lo_i) / (hi_i - lo_i), 0.0, 1.0))
+                    start = max(0.05, min(1.0, max(meas_frac, cmd_frac)))
+                else:
+                    hi = O6_PRIMITIVES["pinch_close"][2]
+                    cmd_frac = float(np.clip(self.plant.data.ctrl[self.plant.names[idx_act]] / hi, 0.0, 1.0))
+                    start = max(0.05, min(1.0, max(self.grip_fraction(), cmd_frac)))
+                end = 0.02 if profile in ("tube_wrap", "well_pinch", "well_pinch_tucked") else 0.0
+                for amount in np.linspace(start, end, 10):
+                    self.tick(self._grip_targets(amount, profile=profile), repeat=3)
+                if profile in ("well_pinch", "well_pinch_tucked"):
+                    # Uncurl ring/pinky and relax thumb yaw smoothly (natural open hand release) so no finger
+                    # hooks the 34 mm overhanging cap rim and the tube settles cleanly onto the seat.
+                    pfx = side_prefix(self.side)
+                    t_open = self.plant.grip(0.0, self.side, profile="open")
+                    c_cur = {k: float(self.plant.data.ctrl[self.plant.names[k]]) for k in t_open}
+                    for alpha in np.linspace(0.0, 1.0, 8)[1:]:
+                        self.tick({k: c_cur[k] * (1.0 - alpha) + t_open[k] * alpha for k in t_open}, repeat=2)
+                self.held.pop(self.side, None)
+                self._o6_active_profile = None
+                self.tick(repeat=18)
+                return
             return super().release()
         self.plant.stop_suction()
         self.held.pop(self.side,None)
@@ -427,9 +544,14 @@ class LabSkills(ManipulationController):
         slow = stop_when is not None or (self.plant.goal=="pipette_transfer" and self.plant.suction is not None)
         return self.control_joint_path(path, max_increment=.005 if slow else .013, stop_when=stop_when)
 
-    def plan_free_tool(self, goal, rotation, allowed, *, seed=None, stop_when=None):
+    def plan_free_tool(self, goal, rotation, allowed, *, seed=None, stop_when=None, max_joint_delta=None):
         start = self.curr_q() if seed is None else seed
         for candidate, _ in self.ik(goal, rotation, start, 22):
+            if max_joint_delta is not None:
+                if float(np.max(np.abs(candidate - start))) > max_joint_delta:
+                    continue
+                if self.passage_ok(start, candidate, allowed) is not None:
+                    continue
             try:
                 if self.transfer_joints(candidate,allowed,stop_when=stop_when):
                     return
@@ -538,45 +660,76 @@ class LabSkills(ManipulationController):
                 self.plan_free_tool(goal,rotation,(name,*allowed))
         raise StageFailure(f"Measured workpiece {name} did not reach {target.round(4).tolist()}")
 
-    def pad_clouds(self, closure, pad_names=None):
-        if pad_names is None and self.side == "r" and self.plant.goal != "xs205_weigh":
+    def _o6_grasp_profile(self, name=None):
+        if name == "sample_tube" or (name is None and self.plant.goal == "centrifuge_tube"):
+            return "well_pinch_tucked"
+        return "pinch_3finger"
+
+    def _grip_targets(self, closure, *, profile=None):
+        if is_o6_model(self.plant.actuator_names):
+            return self.plant.grip(closure, self.side, profile=profile or self._o6_grasp_profile())
+        return self.plant.grip(closure, self.side)
+
+    def _set_scratch_grip(self, scratch, closure, *, profile=None):
+        targets = self._grip_targets(closure, profile=profile)
+        if is_o6_model(self.plant.actuator_names):
+            targets = o6_coupled_qpos(targets, self.side)
+        present = set(self.plant.joint_names)
+        for key, value in targets.items():
+            if key in present:
+                scratch.joint(key).qpos[0] = value
+
+    def pad_clouds(self, closure, pad_names=None, *, profile=None):
+        if (not is_o6_model(self.plant.actuator_names)
+                and pad_names is None and self.side == "r" and self.plant.goal != "xs205_weigh"):
             return finger_vertices(self, closure)
         scratch = self.plant.scratch
         scratch.qpos[:] = self.data.qpos
-        for key, value in self.plant.grip(closure, self.side).items():
-            scratch.joint(key).qpos[0] = value
+        self._set_scratch_grip(scratch, closure, profile=profile)
         mujoco.mj_forward(self.model, scratch)
         tool = scratch.site(f"tcp_{self.side}")
         clouds = []
-        for name in pad_names or (self.pad_name(1),self.pad_name(2)):
+        for name in pad_names or (self.pad_name(1), self.pad_name(2)):
             geom = self.model.geom(name)
-            if geom.type[0] == int(mujoco.mjtGeom.mjGEOM_CAPSULE):
+            gtype = int(geom.type[0])
+            if gtype == int(mujoco.mjtGeom.mjGEOM_CAPSULE):
                 radius, half_len = geom.size[:2]
-                directions = np.asarray([(x,y,z) for x in (-1,0,1) for y in (-1,0,1) for z in (-1,0,1) if (x,y,z)!=(0,0,0)])
-                sphere = directions / np.linalg.norm(directions,axis=1)[:,None] * radius
-                vertices = np.concatenate((sphere+[0,0,half_len],sphere-[0,0,half_len]))
-            elif geom.type[0] == int(mujoco.mjtGeom.mjGEOM_CYLINDER):
-                radius,half_len = geom.size[:2]
-                phi = np.linspace(0,2*np.pi,16,endpoint=False)
-                xy = radius*np.column_stack((np.cos(phi),np.sin(phi)))
-                vertices = np.vstack([np.column_stack((xy,np.full(len(xy),z))) for z in (-half_len,half_len)])
-            else:
+                directions = np.asarray([(x, y, z) for x in (-1, 0, 1) for y in (-1, 0, 1) for z in (-1, 0, 1) if (x, y, z) != (0, 0, 0)])
+                sphere = directions / np.linalg.norm(directions, axis=1)[:, None] * radius
+                vertices = np.concatenate((sphere + [0, 0, half_len], sphere - [0, 0, half_len]))
+            elif gtype == int(mujoco.mjtGeom.mjGEOM_CYLINDER):
+                radius, half_len = geom.size[:2]
+                phi = np.linspace(0, 2 * np.pi, 16, endpoint=False)
+                xy = radius * np.column_stack((np.cos(phi), np.sin(phi)))
+                vertices = np.vstack([np.column_stack((xy, np.full(len(xy), z))) for z in (-half_len, half_len)])
+            elif gtype == int(mujoco.mjtGeom.mjGEOM_BOX):
+                hx, hy, hz = geom.size[:3]
+                vertices = np.asarray([(sx * hx, sy * hy, sz * hz) for sx in (-1, 1) for sy in (-1, 1) for sz in (-1, 1)], dtype=float)
+            elif gtype == int(mujoco.mjtGeom.mjGEOM_MESH):
                 mesh = self.model.mesh(int(geom.dataid[0]))
                 pos = int(mesh.vertadr[0])
-                vertices = self.model.mesh_vert[pos:pos+int(mesh.vertnum[0])]
-            world = vertices @ scratch.geom(geom.id).xmat.reshape(3,3).T + scratch.geom(geom.id).xpos
-            clouds.append((world-tool.xpos) @ tool.xmat.reshape(3,3))
+                vertices = self.model.mesh_vert[pos:pos + int(mesh.vertnum[0])]
+            else:
+                raise ValueError(f"Unsupported pad geom type {gtype} for {name}")
+            world = vertices @ scratch.geom(geom.id).xmat.reshape(3, 3).T + scratch.geom(geom.id).xpos
+            clouds.append((world - tool.xpos) @ tool.xmat.reshape(3, 3))
         return clouds
 
     def engage(self, name, sites, push, fronts, closure=.86, *, stand_off=.0025, max_gap=None, pad_names=None,
-               stop_when=None, rolls=(0., np.pi/2, -np.pi/2, np.pi, np.pi/4, -np.pi/4)):
+               stop_when=None, rolls=(0., np.pi/2, -np.pi/2, np.pi, np.pi/4, -np.pi/4), profile=None,
+               approach_distance=.045):
         """Reach a position a few mm before the control surface, using actual pad hulls."""
-        self.tick(self.plant.grip(closure, self.side), repeat=12)
-        supports = self.pad_clouds(closure,pad_names)
-        pad_names = pad_names or (self.pad_name(1),self.pad_name(2))
+        self.tick(self._grip_targets(closure, profile=profile), repeat=12)
+        supports = self.pad_clouds(closure, pad_names, profile=profile)
+        pad_names = pad_names or (self.pad_name(1), self.pad_name(2))
         geom = self.model.geom(name)
         body = self.model.body(self.model.geom_bodyid[geom.id]).name
         gap_limit = max_gap if max_gap is not None else (.0065 if self.plant.goal == "ultrasonic_clean" else .0055)
+        ik_seed = (
+            self.parked[self.side]
+            if is_o6_model(self.plant.actuator_names) and hasattr(self, "parked") and self.side in self.parked
+            else self.curr_q()
+        )
         ik_candidates = gap_candidates = clear_candidates = 0
         rejected = None
         for facing in fronts:
@@ -586,19 +739,18 @@ class LabSkills(ManipulationController):
                 if np.linalg.norm(np.cross(jaw, facing)) < .3:
                     jaw = np.array([0.,1.,0.])
                 rotation = orientation(facing, jaw)
-                for pad_name, support in zip(pad_names,supports,strict=True):
+                for pad_name, support in zip(pad_names, supports, strict=True):
                     cloud = support @ rotation.T
                     projected = cloud @ push
                     offset = cloud[projected > projected.max() - .0017].mean(axis=0)
                     for contact in sites:
                         point = np.asarray(contact) - offset - push * stand_off
-                        for q, _ in self.ik(point, rotation, self.curr_q(), 3):
+                        for q, _ in self.ik(point, rotation, ik_seed, 3):
                             ik_candidates += 1
                             scratch = self.plant.scratch
                             scratch.qpos[:] = self.data.qpos
                             scratch.qpos[list(self.nodes.values())] = q
-                            for key, value in self.plant.grip(closure, self.side).items():
-                                scratch.joint(key).qpos[0] = value
+                            self._set_scratch_grip(scratch, closure, profile=profile)
                             mujoco.mj_forward(self.model, scratch)
                             gap = mujoco.mj_geomDistance(self.model, scratch,
                                 self.model.geom(pad_name).id, geom.id, .1, None)
@@ -611,7 +763,7 @@ class LabSkills(ManipulationController):
                                 continue
                             clear_candidates += 1
                             try:
-                                approach = point - facing * .045 + UP * .006
+                                approach = point - facing * approach_distance + UP * .006
                                 try:
                                     self.along(approach, rotation, direct=True,
                                                max_joint_step=.004 if stop_when is not None else .018,

@@ -6,6 +6,8 @@ from pathlib import Path
 import mujoco
 import numpy as np
 
+from o6_hand import is_o6_model, o6_grip_targets, o6_loaded_grip
+
 
 FINGERS = {
     "l": (31, 32, 33, 34, 35, 36),
@@ -39,7 +41,10 @@ class Plant:
     def reset(self, posture=None):
         mujoco.mj_resetData(self.model, self.data)
         if posture:
+            present = set(self.joint_names)
             for name, value in posture.items():
+                if name not in present:
+                    continue
                 i = self.model.joint(name).qposadr[0]
                 self.data.qpos[i] = value
         for name in self.actuator_names:
@@ -89,8 +94,10 @@ class Plant:
             return None
         return (self.load_n() - self.tare_n) / abs(self.model.opt.gravity[2]) * 1000
 
-    def grip(self, closure, side="r"):
-        """Command the G2 four-bar drives in the ratio from the joint limits."""
+    def grip(self, closure, side="r", profile="pinch_3finger"):
+        """Command either the G2 four-bar 90D drives or LinkerHand O6 active joints."""
+        if is_o6_model(self.actuator_names):
+            return o6_grip_targets(closure, side=side, profile=profile)
         closure = float(np.clip(closure, 0, 1))
         targets = {}
         for prefix in FINGERS[side]:
@@ -121,6 +128,8 @@ class Plant:
             yield index, con, names, bodies
 
     def loaded_grip(self, object_body, side):
+        if is_o6_model(self.actuator_names):
+            return o6_loaded_grip(self, object_body, side)
         touched = set()
         for i, contact, _geoms, bodies in self.contacts():
             if object_body not in bodies or contact.efc_address < 0:

@@ -7,6 +7,7 @@ import urllib.parse
 from lab_contracts import LAB_ASSETS, LAB_GOALS, LAB_PROMPT, LAB_SKILLS, LAB_STEPS, check_lab_instruction, validate_lab
 
 ROBOT = "g2crsb90d"
+SUPPORTED_ROBOTS = ("g2crsb90d", "g2crsb_o6", "g2crsb_o6_v2")
 ASSETS = {
     **LAB_ASSETS,
     "phone": "benchmark_phone_000 手机 smartphone",
@@ -65,7 +66,7 @@ def validate(plan, allowed_goals):
         require(isinstance(missing, list) and missing and all(isinstance(x, str) and x for x in missing),
                 "Provide concrete missing objects or capabilities")
         raise Unsupported(code, missing)
-    require(plan.get("supported") is True and plan.get("robot_id") == ROBOT, "Only the G2 adapter is registered")
+    require(plan.get("supported") is True and plan.get("robot_id") in SUPPORTED_ROBOTS, "Only registered G2 adapters are supported")
     goal = plan.get("goal")
     require(isinstance(goal, str) and goal in allowed_goals, "Goal is unavailable in this job")
     steps = plan.get("steps")
@@ -149,7 +150,7 @@ def validate(plan, allowed_goals):
     return plan
 
 
-def model_plan(api, instruction, allowed_goals, evidence, repair=None):
+def model_plan(api, instruction, allowed_goals, evidence, repair=None, *, robot_id=ROBOT):
     base = urllib.parse.urlsplit(api.config["base_url"])
     if base.scheme != "https" or not base.hostname or base.username or base.password or base.query or base.fragment:
         raise ValueError("Qwen endpoint must be an HTTPS API base URL")
@@ -172,8 +173,8 @@ def model_plan(api, instruction, allowed_goals, evidence, repair=None):
         retrieval = json.loads((evidence / "asset-search.json").read_text(encoding="utf-8"))
     context = dict(goals=goals, assets=candidates, retrieval=retrieval, skill_fields=SKILLS, failure=repair,
                    lab_skills={goal: LAB_STEPS[goal] for goal in goals if goal in LAB_STEPS})
-    prompt = """Translate this user request into a JSON plan for physical MuJoCo manipulation.
-Use supported, robot_id=g2crsb90d, goal, count (1 unless specified), distinct_scenes, repeat, and steps.
+    prompt = ("""Translate this user request into a JSON plan for physical MuJoCo manipulation.
+Use supported, robot_id=__ROBOT_ID__, goal, count (1 unless specified), distinct_scenes, repeat, and steps.
 Each step contains skill and exactly its listed fields at the same level, e.g. {"skill":"grasp","object":"phone","arm":"right"}. Arms are left or right. Use only listed assets and goals.
 For a gap return supported=false, code (ASSET_NOT_FOUND, SKILL_NOT_REGISTERED, ROBOT_UNSUPPORTED or GOAL_UNVERIFIABLE), missing (specific names).
 Select steps for the requested goal, never joint controls or coordinates. Preserve all explicit intent. The only modeled weighing sample is inert 1.25 g.
@@ -183,7 +184,7 @@ cap_pen: grasp and lift pen with right and cap with left; move_held pen to prese
 Either arm's grasp/lift may come first. The pen must be physically presented before insertion.
 weigh_sample: tare; slide_door (right,open); grasp_vial (right); pour_and_return (right, includes opening entry, pouring, withdrawal and return); slide_door (right,closed); retreat_arms; reverse_base.
 Repeated trajectories need explicit user request; distinct_scenes must be true if the user requires different scenes.
-""" + (LAB_PROMPT if context["lab_skills"] else "") + "\nContext: " + json.dumps(context, ensure_ascii=False)
+""".replace("__ROBOT_ID__", str(robot_id))) + (LAB_PROMPT if context["lab_skills"] else "") + "\nContext: " + json.dumps(context, ensure_ascii=False)
     response, receipt = api.request("chat/completions", {"model": "qwen-plus", "response_format": {"type": "json_object"},
         "enable_thinking": False, "temperature": 0, "messages": [{"role": "system", "content": prompt},
         {"role": "user", "content": instruction}]})

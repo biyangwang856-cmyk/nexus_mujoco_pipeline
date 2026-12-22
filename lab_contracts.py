@@ -61,6 +61,8 @@ LAB_STEPS = {
     "assemble_crimp_cell": crimp_steps(DEFAULT_PARTS),
 }
 PIPETTE_REST = ["place_held pipette pipette_rest", "retreat"]
+CENTRIFUGE_CLOSE_END = ["close_lid", "retreat"]
+O6_BIMANUAL_CENTRIFUGE_SKILLS = {"open_lid", "close_lid", "start_centrifuge", "retreat"}
 WORK_WITH_ARM = {"grasp", "lift", "place_held", "retreat", "slide_door", "set_timer", "confirm_timer",
                  "start_cleaner", "install_tip", "aspirate", "dispense", "open_lid", "close_lid",
                  "start_centrifuge", "transfer_cell", "pump_press"}
@@ -73,6 +75,9 @@ def validate_lab(candidate, result, steps, fields, require):
     if goal == "pipette_transfer" and len(steps) == len(expected) + len(PIPETTE_REST):
         expected = [*expected, *PIPETTE_REST]
     if goal == "centrifuge_tube":
+        if len(steps) == len(expected) + len(CENTRIFUGE_CLOSE_END):
+            expected = [*expected, *CENTRIFUGE_CLOSE_END]
+            result["close_lid_at_end"] = True
         slot = candidate.get("tube_slot")
         if slot is None:
             slots = [re.fullmatch(r"(?:z32_)?(?:rotor_)?well_([12])",str(step.get("target","")))
@@ -100,7 +105,12 @@ def validate_lab(candidate, result, steps, fields, require):
             step = {"skill": skill}
         require(step.get("skill") == skill and set(step) == {"skill", *fields[skill]}, f"Expected {label}")
         if skill in WORK_WITH_ARM:
-            require(step["arm"] == "right", "This lab fixture is calibrated for the G2 right arm")
+            if (goal == "centrifuge_tube"
+                    and result.get("robot_id") in {"g2crsb_o6", "g2crsb_o6_v2"}
+                    and skill in O6_BIMANUAL_CENTRIFUGE_SKILLS):
+                require(step["arm"] in ("left", "right"), "Invalid arm for G2 O6 centrifuge skill")
+            else:
+                require(step["arm"] == "right", "This lab fixture is calibrated for the G2 right arm")
         if "object" in step:
             require(step["object"] == roles.pop(0), f"Invalid object role for {skill}")
         if "target" in step:
