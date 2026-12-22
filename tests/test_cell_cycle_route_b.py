@@ -6,7 +6,6 @@ from dataclasses import asdict, replace
 import subprocess
 import sys
 
-import pytest
 
 from nexus import ROOT
 from nexus.planning.llm import FakeLLM
@@ -15,65 +14,24 @@ from nexus.tasks.task_registry import TaskRegistry
 from nexus.assets.asset_registry import AssetRegistry
 from nexus.scenes.scene_registry import SceneRegistry
 from nexus.core.skill_registry import SkillRegistry
-from nexus.data.ingest_interface import IngestRequest, get_ingester
-from nexus.core.contracts import SkillPlan, TaskSpec
-from nexus.plugins.cell_cycle.contracts import REQUIRED_INSTRUMENTS, REQUIRED_OBJECTS, STAGE_SPECS, default_steps
+from cell_cycle.trajectory import ACTUATORS, STATE
 
 PYTHON = sys.executable
 
 
-def test_cell_cycle_assets_registered():
+def test_recording_is_an_inventory_without_stage_skills():
     assets = AssetRegistry()
-    robot = assets.get("g2_o6")
-    assert robot.kind == "robot"
-    assert "cell_cycle" in robot.capabilities
-    assert "dexterous_o6" in robot.capabilities
-    assert robot.cameras == ("workcell", "left_wrist", "right_wrist")
-    for obj_id in REQUIRED_OBJECTS:
-        spec = assets.get(obj_id)
-        assert spec.kind == "object"
-        assert spec.metadata.get("plugin") == "cell_cycle"
-    for inst_id in REQUIRED_INSTRUMENTS:
-        spec = assets.get(inst_id)
-        assert spec.kind == "instrument"
-        assert spec.metadata.get("plugin") == "cell_cycle"
-
-
-def test_cell_cycle_15_skills_registered_and_cataloged():
-    assets = AssetRegistry()
-    skills = SkillRegistry()
-    catalog = {entry["name"]: entry for entry in skills.to_llm_catalog(assets.get("g2_o6").capabilities)}
-    for name, _, _ in STAGE_SPECS:
-        assert name in catalog
-        assert "cell_cycle" in catalog[name]["capabilities"]
-
-
-def test_cell_cycle_scene_and_plan_validation():
-    assets = AssetRegistry()
-    skills = SkillRegistry()
     scene = SceneRegistry().get("g2_o6_cell_cycle")
-    assert scene.robot == "g2_o6"
-    assert not {"goal", "params", "steps", "plugin"} & asdict(scene).keys()
-    assert {e.asset for e in scene.objects} == REQUIRED_OBJECTS
-    assert {e.asset for e in scene.instruments} == REQUIRED_INSTRUMENTS
-    task = TaskSpec("capture_order", "Validate the recorded operations", scene.robot,
-                    scene.id, goal=["o6_stage_15_done"])
-    plan = SkillPlan(task.id, default_steps(), "file", goal=task.goal)
-    assert len(plan.steps) == 15
-    capabilities = assets.get(scene.robot).capabilities
-    assert skills.validate_plan(plan, scene, assets, capabilities, task=task)
-    partial = plan.steps[:-1]
-    wrong_dose = [{**s, "dose_ul": 50} if "dose_ul" in s else s for s in plan.steps]
-    for steps in (partial, wrong_dose, plan.steps[::-1]):
-        with pytest.raises(ValueError):
-            skills.validate_plan(replace(plan, steps=steps), scene, assets, capabilities, task=task)
-
-
-def test_cell_cycle_ingester_registered(tmp_path):
-    cls = get_ingester("cell_cycle_recording")
-    ingester = cls()
-    with pytest.raises(FileNotFoundError, match="Missing licensed G2/O6 cell-cycle bundle"):
-        ingester.ingest(IngestRequest(source=tmp_path / "missing", robot="g2_o6", instruction="test"))
+    robot = assets.get(scene.robot)
+    assert robot.state_names == STATE and robot.action_names == ACTUATORS
+    assert robot.cameras == ("workcell", "left_wrist", "right_wrist")
+    assert "cell_cycle" not in robot.capabilities
+    assert all("cell_cycle" not in skill.capabilities for skill in SkillRegistry().list())
+    assert len(scene.objects) == 6 and len(scene.instruments) == 2
+    for entry in scene.entities:
+        spec = assets.get(entry.asset)
+        assert spec.kind == ("object" if entry in scene.objects else "instrument")
+        assert "plugin" not in spec.metadata
 
 
 def test_cell_cycle_cli_discovers_environment_without_replay_steps():

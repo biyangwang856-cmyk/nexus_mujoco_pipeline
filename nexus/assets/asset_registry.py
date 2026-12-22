@@ -151,11 +151,11 @@ class AssetRegistry:
 
     def validate(self, asset: str | AssetSpec) -> dict:
         spec = self.get(asset) if isinstance(asset, str) else asset
+        if "manifest" in spec.metadata:
+            return validate_capture_asset(spec)
         if plugin := spec.metadata.get("plugin"):
             if plugin == "battery_lab":
                 return validate_lab_asset(spec)
-            if plugin == "cell_cycle":
-                return validate_capture_asset(spec)
             raise ValidationError(f"Unsupported asset source: {plugin}")
         model_spec = load_model_spec(spec)
         model = model_spec.compile()

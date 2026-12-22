@@ -92,16 +92,19 @@ def _run_slot(batch: _Batch, slot: int):
         except (SceneGateError, PhysicalFailure) as failure:
             return (dict(slot=slot, seed=seed + batch.retries, retries_used=batch.retries,
                          status="failed", failure_reason=str(failure)), None)
-        rendered = render_episode(episode, directory, batch.width, batch.height, rgb_only=True)
-        # Keep contact logs, qpos histories and scene resources out of the process queue.
-        numeric = [{k: frame[k] for k in ("time", "state", "action")} for frame in episode.frames]
-        result = replace(episode, frames=numeric, scene_xml=None)
+        result = render_result(episode, directory, batch.width, batch.height)
         used = episode.lineage.seed
-        return dict(slot=slot, seed=used, retries_used=used - seed, status="accepted"), (result, rendered)
+        return dict(slot=slot, seed=used, retries_used=used - seed, status="accepted"), result
 
 
-def _results(batch, episodes, workers, extensions):
-    run = partial(_run_slot, batch)
+def render_result(episode, directory, width, height):
+    """Keep contacts, full model histories and resources out of the worker queue."""
+    rendered = render_episode(episode, directory, width, height, rgb_only=True)
+    numeric = [{key: frame[key] for key in ("time", "state", "action")} for frame in episode.frames]
+    return replace(episode, frames=numeric, scene_xml=None), rendered
+
+
+def ordered_results(run, episodes, workers, extensions):
     if workers == 1:
         load_extensions(extensions)
         yield from map(run, range(episodes))
@@ -134,7 +137,7 @@ def run_batch(task: TaskSpec, scene: SceneSpec, plan: SkillPlan, output: Path, *
     accepted = 0
     with TemporaryDirectory(dir=output) as temp, ExitStack() as stack:
         batch = _Batch(task, scene, plan, assets, base, Path(temp), seed, retries, width, height)
-        for row, result in _results(batch, episodes, workers, extensions):
+        for row, result in ordered_results(partial(_run_slot, batch), episodes, workers, extensions):
             rows.append(row)
             if result is None:
                 failures[row["failure_reason"]] += 1

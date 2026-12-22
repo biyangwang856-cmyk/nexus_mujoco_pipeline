@@ -9,7 +9,7 @@ import numpy as np
 
 from nexus.assets.asset_registry import AssetRegistry, load_model_spec
 from nexus.assets.assembly import attach, restore_native_names
-from nexus.batch.randomization import apply_randomization
+from nexus.batch.randomization import apply_randomization, restore_randomization
 from nexus.core.contracts import SceneSpec
 from nexus.core.errors import SceneGateError, ValidationError
 from .gates import SceneGates
@@ -56,7 +56,7 @@ class SceneCompiler:
         self.assets = assets or AssetRegistry()
 
     def compile(self, scene: SceneSpec | str, output: Path, seed: int = 0,
-                *, randomization: dict | None = None) -> tuple[Path, dict]:
+                *, randomization: dict | None = None, recorded: dict | None = None) -> tuple[Path, dict]:
         if isinstance(scene, str):
             scene = SceneRegistry().get(scene)
         output = Path(output)
@@ -97,14 +97,21 @@ class SceneCompiler:
                     instrument_supports={i["body"]: i["support"] for i in instruments.values() if "support" in i})
         rng = np.random.default_rng(seed)
         xml = output / "scene.xml"
-        meta["randomization"] = apply_randomization(root, xml, objects, randomization or {}, seed)
+        if recorded:
+            restore_randomization(root, xml, recorded)
+            meta["randomization"] = recorded
+        else:
+            meta["randomization"] = apply_randomization(root, xml, objects, randomization or {}, seed)
         attempts = 50 if scene.layout.get("mode") == "random_region" else 1
         for attempt in range(1, attempts + 1):
             try:
                 place(scene.layout, objects, instruments, surface_z, rng, seed)
                 # MjSpec serializes at limited precision. Keep the exact sampled coordinates for replay.
                 for info in (objects | instruments).values():
-                    root.find(f".//body[@name='{info['body']}']").set("pos", _vec(info["pos"]))
+                    body = root.find(f".//body[@name='{info['body']}']")
+                    body.set("pos", _vec(info["pos"]))
+                    if "quat" in info:
+                        body.set("quat", _vec(info["quat"]))
                 for name, info in objects.items():
                     if "support" in info:
                         stand_z = surface_z + supports[name]["height"] / 2

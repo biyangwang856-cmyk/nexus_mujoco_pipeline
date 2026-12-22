@@ -6,13 +6,11 @@ capabilities:
   - manipulation
   - dual_arm
   - dexterous_o6
-  - cell_cycle
 cameras:
   - workcell
   - left_wrist
   - right_wrist
 metadata:
-  plugin: cell_cycle
   manifest: cell_cycle/source.sha256
   sha256: 54202bc2789d978966c457657e80093963dffef46445635a1e2d87be5920117d
   timeline_sha256: 83cb3a1a7902c2335b7e146eae46de33f409837dfdde1c1d736670b258840a54
@@ -22,6 +20,9 @@ tags: [dual_arm, dexterous_hand]
 attributes: {arm_dof: 7, hand_dof: 6}
 workspace: {reference: mobile_base}
 state_names:
+  - base_x
+  - base_y
+  - base_yaw
   - idx21_arm_l_joint1
   - idx22_arm_l_joint2
   - idx23_arm_l_joint3
@@ -36,22 +37,32 @@ state_names:
   - idx65_arm_r_joint5
   - idx66_arm_r_joint6
   - idx67_arm_r_joint7
-  - base_x
-  - base_y
-  - base_yaw
   - lh_thumb_cmc_yaw
   - lh_thumb_cmc_pitch
   - lh_index_mcp_pitch
   - lh_middle_mcp_pitch
   - lh_ring_mcp_pitch
   - lh_pinky_mcp_pitch
+  - lh_thumb_ip
+  - lh_index_dip
+  - lh_middle_dip
+  - lh_ring_dip
+  - lh_pinky_dip
   - rh_thumb_cmc_yaw
   - rh_thumb_cmc_pitch
   - rh_index_mcp_pitch
   - rh_middle_mcp_pitch
   - rh_ring_mcp_pitch
   - rh_pinky_mcp_pitch
+  - rh_thumb_ip
+  - rh_index_dip
+  - rh_middle_dip
+  - rh_ring_dip
+  - rh_pinky_dip
 action_names:
+  - base_x_target
+  - base_y_target
+  - base_yaw_target
   - idx21_arm_l_joint1_target
   - idx22_arm_l_joint2_target
   - idx23_arm_l_joint3_target
@@ -66,9 +77,6 @@ action_names:
   - idx65_arm_r_joint5_target
   - idx66_arm_r_joint6_target
   - idx67_arm_r_joint7_target
-  - base_x_target
-  - base_y_target
-  - base_yaw_target
   - lh_thumb_cmc_yaw_act
   - lh_thumb_cmc_pitch_act
   - lh_index_mcp_pitch_act

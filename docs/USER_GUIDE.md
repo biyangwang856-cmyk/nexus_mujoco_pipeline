@@ -252,18 +252,45 @@ layout:
 .venv/bin/nexus run --task o6_coin_cell_separator --output results/o6-cell
 ```
 
-`battery_*` 和 `g2_o6_*` 在 M1 仅保留环境清单。G2 工位的完整执行和采集回放使用原有独立脚本，详见 [旧版运行说明](../README.md)。
+G2/O6 的 15 阶段采集通过下方的 Route B 导入。其他 G2 工位的独立运行方式见 [运行说明](../README.md)。
 
 自定义设备使用 `@register_device("my_device")` 注册，在仪器清单填写 `device: my_device`。运行器为每个实例分别调用构造函数 `(model, data, name, info, params)`，每次物理积分后调用 `step(model, data, t)`，每次采样时将 `observe()` 返回值写入该帧的 `devices[name]`。设备不能直接改写物体的 `qpos`。
 
 技能声明了效果时，必须实现物理验证。首次调用 `verify` 时，`evidence.frames` 为该步的记录。复验目标时，`evidence.settled` 还包含回合末尾的 15 帧。任务可在 `checks` 中列出额外检查名，对应 `@register_check("my_check")` 注册的 `check(evidence, task) -> bool`。额外检查可以读取整个回合的记录。可用 `@register_check("my_check", required_params=("limit",))` 声明检查所需的任务参数，缺少参数时计划校验会报错。参考[设备实现](../nexus/devices/ultrasonic_cleaner.py)和[计时验收](../nexus/checks/cleaner.py)。
 
-## 7. 团队扩展接口
+## 7. Route B 导入、复跑与轨迹增强
 
-| 方向 | 实现与注册 |
-|---|---|
-| 真机或外部轨迹导入 | [TrajectoryIngester](../nexus/data/ingest_interface.py) 与 `@register_ingester("my_log")` |
-| 物体位姿驱动的轨迹增强 | [TrajectoryAugmenter](../nexus/data/augment_interface.py) 与 `@register_augmenter("my_augmenter")`，可重写 `diversity` |
-| 写实渲染 | [PhotorealRenderer](../nexus/rendering/photoreal_interface.py) 与 `@register_renderer("my_renderer")` |
+以下示例使用第 1 节的批量数据。也可将输入目录换成符合 [v3 读取器](../nexus/data/reader.py) 约定的用户数据集。`--scene` 和 `--task` 均支持库 ID 或 YAML 路径。
 
-注册名采用与资产 ID 相同的字符规则。导入实现模块后，分别用 `get_ingester`、`get_augmenter`、`get_renderer` 取回实现类并实例化。完整示例见 [接口测试](../tests/test_data_interfaces.py)。提交前在仓库根目录执行 `.venv/bin/pytest -q`。
+```bash
+.venv/bin/nexus ingest results/stack-batch/dataset --robot franka_panda \
+  --scene franka_tabletop_cubes --task stack_red_on_blue --output results/replay
+.venv/bin/nexus augment results/replay --samples 50 --workers 2 --seed 0 \
+  --width 160 --height 120 --output results/augmented
+```
+
+导入时先校验数据集，再按机器人清单逐项核对 `observation.state` 和 `action` 的通道顺序。当前读取器要求每个回合独占数值分片和各路视频分片。外部数据可省略 Nexus 血缘列和日志。没有 `control-spec.json` 时，动作按 `at_observation` 处理，每条命令保持一个采样周期后记录状态。`next_interval` 在执行命令前采样。
+
+初始位姿可通过 `--poses episodes_poses.json` 提供。文件顶层为按回合排列的列表或以回合编号为键的映射。每个物体使用世界坐标，单位为米，四元数顺序为 `qw,qx,qy,qz`。以下为一个回合。
+
+```json
+{"0":{"red_cube":[0.43,-0.13,0.02],"blue_cube":[0.44,0.13,0.02,1,0,0,0]}}
+```
+
+也可使用固定场景的 `layout.positions`。随机布局需要逐回合位姿或同一场景的 Nexus 种子。导入结果包含 `ingested.json`、每回合的 `physics.jsonl` 和积分初态，以及 `replay_report.json`。省略任务时仅验收物理复跑和记录一致性。指定任务后还会检查技能、目标和任务声明的检查项。
+
+增强从通过复跑验收的示范中检测夹持和松开，按新物体位姿变换末端轨迹，再求解逆运动学并执行物理仿真。每个样本使用一个连续种子。只有通过验收的样本写入 `dataset/`，两个血缘记录中的 `parent_episode_id` 均指向源回合。`augment_report.json` 列出各样本的位姿、检查结果和失败原因。
+
+### 导入 G2/O6 完整采集
+
+```bash
+.venv/bin/python -m cell_cycle.route_b assets/cell-cycle --output results/cell-import
+```
+
+[转换器](../cell_cycle/route_b.py) 核验 167 个文件，生成 `dataset/` 和 `ingested/replay_report.json`。数据集保留原始观测与全景视频，使用 39 个状态通道、29 个机器人动作通道和 50 Hz 采样。子帧文件保留 250 Hz 命令和浮点精度差值，包括末尾 4 毫秒。复跑仍需访问原始目录中的场景与证据。
+
+`acceptance_scope=physics_replay` 表示本机复跑验收。`replay_fidelity` 逐条比较转换后的控制与原始控制在两套本机模型上的积分结果。`source_qpos_exact` 标明是否与采集平台保存的位置完全一致，`source_physical_acceptance` 保留原有物理审计结论。该记录未通过严格装配验收，仅写入 `validation` 分区。专用工位的完整录制用于复跑，不参与通用物体布局增强。详见 [工位说明](cell-cycle.md)。
+
+## 8. 写实渲染扩展
+
+使用 [PhotorealRenderer](../nexus/rendering/photoreal_interface.py) 和 `@register_renderer("my_renderer")` 注册实现，导入模块后通过 `get_renderer` 取回实现类。完整示例见 [接口测试](../tests/test_data_interfaces.py)。

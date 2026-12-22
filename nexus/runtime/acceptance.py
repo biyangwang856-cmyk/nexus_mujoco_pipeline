@@ -7,9 +7,9 @@ from nexus.core.skill_registry import EpisodeEvidence, SkillRegistry
 
 
 def verify_episode(task: TaskSpec | None, plan: SkillPlan, frames: list[dict], meta: dict,
-                   spans: list[tuple[int, int]], skills: SkillRegistry) -> AcceptanceReport:
+                   spans: list[tuple[int, int]], skills: SkillRegistry, *, fps: int = 50) -> AcceptanceReport:
     times = [f["time"] for f in frames]
-    checks = {"sync": bool(len(times) > 1 and np.allclose(np.diff(times), .02, rtol=0, atol=1e-8))}
+    checks = {"sync": bool(len(times) > 1 and np.allclose(np.diff(times), 1 / fps, rtol=0, atol=1e-8))}
     goals = set(task.goal if task else plan.goal)
     tail = frames[-15:]
     verified = set()

@@ -11,6 +11,10 @@ class RobotAdapter(ABC):
     camera_names: tuple[str, ...]
     capabilities: tuple[str, ...]
     tcp_position: Sequence[float]
+    arm_actuators: list[int]
+    gripper_actuators: list[int]
+    # Positive for a tool that engages as its command increases (e.g. suction).
+    closing_sign = -1
     finger_bodies: tuple[str, ...] = ()
     thumb_bodies: tuple[str, ...] = ()
     opposing_bodies: tuple[str, ...] = ()

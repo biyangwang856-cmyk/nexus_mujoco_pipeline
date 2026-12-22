@@ -89,17 +89,10 @@ class ManualPress:
             self.maximum = max(self.maximum, self.circuit.pressure)
 
 
-def _integrate(source, f, checks):
-    t, q, ctrl, steps, stage = [
-        f[k] for k in ("t", "qpos", "ctrl", "solver_steps", "stage")
-    ]
-    n = len(ctrl)
-    press_start = int(f["press_start"])
-    pump_start = int(f["pump_start"])
+def start_station(source, f):
+    """Load the single permitted integration checkpoint at time zero."""
+    q, ctrl = f["qpos"], f["ctrl"]
     m = build_model(source, retainer=True)
-    # The inner contact ring becomes load-bearing only after lid seating.
-    ring = [m.geom(f"inner_liner_{j:02d}").id for j in range(32)]
-    m.geom_contype[ring] = m.geom_conaffinity[ring] = 0
     d = mj.MjData(m)
     if f["initial_state"].shape != (mj.mj_stateSize(m, STATE),):
         raise ValueError("Wrong initial state size")
@@ -111,6 +104,67 @@ def _integrate(source, f, checks):
     mj.mj_setState(m, d, f["initial_state"], STATE)
     if d.time or d.xfrc_applied.any() or d.qfrc_applied.any():
         raise ValueError("Unexpected time or applied force in initial state")
+    return m, d
+
+
+def advance_station(m, d, f, ctrl):
+    """Yield after each native command. Callers own all reference comparisons."""
+    steps = f["solver_steps"]
+    press_start = int(f["press_start"])
+    pump_start = int(f["pump_start"])
+    local_press_time = np.r_[0, np.cumsum(steps[press_start:])] * f["dt"]
+    update = f["blade_update"]
+    drive = None
+    # The inner contact ring becomes load-bearing only after lid seating.
+    ring = [m.geom(f"inner_liner_{j:02d}").id for j in range(32)]
+    m.geom_contype[ring] = m.geom_conaffinity[ring] = 0
+    for i in range(len(ctrl)):
+        if update[0] <= i < update[1]:
+            blade_law(m, smooth(((i - int(update[0])) * 0.004 - 0.06) / 0.30))
+        if i == press_start:
+            m.geom_contype[ring] = m.geom_conaffinity[ring] = 1
+        if i >= press_start:
+            elapsed = float(local_press_time[i - press_start])
+            ramp = float(f["ramp"])
+            if elapsed < max(ramp, 0.004) + 0.004:
+                blade_law(
+                    m,
+                    smooth(min(1.0, (i - press_start) * 0.004 / ramp)) if ramp else 1.0,
+                    float(f["roll"]),
+                )
+        d.ctrl[:] = ctrl[i]
+        if i >= pump_start:
+            if drive is None:
+                drive = ManualPress(m, d)
+            drive.step(m, d, int(steps[i]))
+        else:
+            mj.mj_step(m, d, nstep=int(steps[i]))
+        active = np.flatnonzero(d.qfrc_applied)
+        if (
+            d.warning.number.any()
+            or d.xfrc_applied.any()
+            or not np.isfinite(d.qvel).all()
+            or not np.isfinite(d.qfrc_applied).all()
+            or (
+                len(active)
+                and (drive is None or not np.isin(active, drive.allowed).all())
+            )
+        ):
+            raise RuntimeError(
+                f"Warning, external force or non-finite dynamics at control {i}"
+            )
+        yield drive
+
+
+def _integrate(source, f, checks):
+    t, q, ctrl, steps, stage = [
+        f[k] for k in ("t", "qpos", "ctrl", "solver_steps", "stage")
+    ]
+    n = len(ctrl)
+    press_start = int(f["press_start"])
+    pump_start = int(f["pump_start"])
+    m, d = start_station(source, f)
+    commands = advance_station(m, d, f, ctrl)
     joint_names = (
         "press_pump_hinge",
         "press_ram_slide",
@@ -119,9 +173,7 @@ def _integrate(source, f, checks):
     )
     press_joints = m.jnt_qposadr[[m.joint(k).id for k in joint_names]]
     trace = f["trace"]
-    local_press_time = np.r_[0, np.cumsum(steps[press_start:])] * f["dt"]
     ends = dict(zip(f["state_rows"], f["boundary_states"], strict=True))
-    update = f["blade_update"]
     rows, bounds = [], []
     worst = 0.0
     drive = None
@@ -164,40 +216,7 @@ def _integrate(source, f, checks):
             print(f"Stage {sn:02d} at {t[i]:.4f} s", flush=True)
             rows.append({"stage": sn, "time_s": float(t[i]), "first_control": i})
             last = sn
-        if update[0] <= i < update[1]:
-            blade_law(m, smooth(((i - int(update[0])) * 0.004 - 0.06) / 0.30))
-        if i == press_start:
-            m.geom_contype[ring] = m.geom_conaffinity[ring] = 1
-        if i >= press_start:
-            elapsed = float(local_press_time[i - press_start])
-            ramp = float(f["ramp"])
-            if elapsed < max(ramp, 0.004) + 0.004:
-                blade_law(
-                    m,
-                    smooth(min(1.0, (i - press_start) * 0.004 / ramp)) if ramp else 1.0,
-                    float(f["roll"]),
-                )
-        d.ctrl[:] = ctrl[i]
-        if i >= pump_start:
-            if drive is None:
-                drive = ManualPress(m, d)
-            drive.step(m, d, int(steps[i]))
-        else:
-            mj.mj_step(m, d, nstep=int(steps[i]))
-        active = np.flatnonzero(d.qfrc_applied)
-        if (
-            d.warning.number.any()
-            or d.xfrc_applied.any()
-            or not np.isfinite(d.qvel).all()
-            or not np.isfinite(d.qfrc_applied).all()
-            or (
-                len(active)
-                and (drive is None or not np.isin(active, drive.allowed).all())
-            )
-        ):
-            raise RuntimeError(
-                f"Warning, external force or non-finite dynamics at control {i}"
-            )
+        drive = next(commands)
     if not errors:
         if not np.array_equal(drive.rest, f["plastic"]):
             errors.append(

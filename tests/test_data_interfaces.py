@@ -84,20 +84,11 @@ def test_rejected_or_desynchronized_episodes_are_not_published(tmp_path, episode
     assert not root.exists()
 
 
-def test_ingest_plugin_and_legacy_shards_round_trip(tmp_path, episode, rendered):
-    from nexus.data.ingest_interface import (
-        IngestRequest, IngestResult, TrajectoryIngester, get_ingester, register_ingester,
-    )
+def test_recorded_shards_round_trip(tmp_path, episode, rendered):
+    from nexus.data.exporter import export_episode
     from nexus.data.reader import verify_dataset
 
-    @register_ingester("single-camera")
-    class CameraLog(TrajectoryIngester):
-        def ingest(self, request):
-            return IngestResult(episode, {"top": request.source})
-
-    req = IngestRequest(source=rendered["top"]["rgb"], robot=episode.robot,
-                        instruction=episode.instruction)
-    root = get_ingester("single-camera")().export(req, tmp_path / "dataset")
+    root = export_episode(episode, rendered, tmp_path / "dataset")
     info = verify_dataset(root)
     assert info["features"]["observation.state"]["names"] == ["x"]
     assert info["features"]["action"]["names"] == ["target_x"]
@@ -153,38 +144,21 @@ def test_readback_decodes_published_clips(tmp_path, episode, rendered):
 
 
 def test_extension_hooks_dispatch_and_reject_invalid_providers(tmp_path, episode, rendered):
-    from nexus.data.augment_interface import (
-        AugmentRequest, ObjectPose, TrajectoryAugmenter, get_augmenter, register_augmenter,
-    )
     from nexus.rendering.photoreal_interface import (
         PhotorealRenderer, PhotorealRequest, get_renderer, register_renderer,
     )
-
-    @register_augmenter("translate")
-    class Translate(TrajectoryAugmenter):
-        def augment(self, request):
-            x = request.object_poses["cube"].position[0]
-            return [replace(request.episode, frames=[dict(f, qpos=[f["qpos"][0] + x])
-                                                     for f in request.episode.frames])]
-
-        def diversity(self, episodes):
-            return {"initial_x_range": np.ptp([ep.frames[0]["qpos"][0] for ep in episodes])}
 
     @register_renderer("preview")
     class Preview(PhotorealRenderer):
         def render(self, request):
             return {camera: files["rgb"] for camera, files in request.rendered.items()}
 
-    augmenter = get_augmenter("translate")()
-    request = AugmentRequest(episode, {"cube": ObjectPose(position=(0.15, 0, 0))})
-    shifted, = augmenter.augment(request)
-    assert augmenter.diversity([episode, shifted]) == {"initial_x_range": 0.15}
     preview = get_renderer("preview")().render(PhotorealRequest(episode, rendered, tmp_path))
     assert preview["top"].is_file()
     with pytest.raises(ValueError):
-        register_augmenter("translate")(Translate)
+        register_renderer("preview")(Preview)
     with pytest.raises(TypeError):
-        register_renderer("bad")(Translate)
+        register_renderer("bad")(object)
     with pytest.raises(TypeError):
         register_renderer("abstract")(PhotorealRenderer)
     with pytest.raises(KeyError):

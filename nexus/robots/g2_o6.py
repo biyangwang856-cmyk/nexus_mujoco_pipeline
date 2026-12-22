@@ -46,6 +46,7 @@ def _arm_ik(model, data, site, ids, position, orientation):
 class G2O6Adapter(RobotAdapter):
     workspace = {"region_xy": [[.2, .7], [-.3, .3]]}
     capabilities = ("manipulation", "dexterous_o6")
+    closing_sign = 1
 
     @classmethod
     def initialize(cls, model, data):
@@ -87,6 +88,20 @@ class G2O6Adapter(RobotAdapter):
         self.finger_bodies = self.thumb_bodies + self.opposing_bodies
         self.initialize(model, data)
 
+    @classmethod
+    def open_recording(cls, dataset, actions, states, fps):
+        from cell_cycle.route_b import StationRecording
+
+        return StationRecording(dataset, actions, states, fps)
+
+    @property
+    def arm_actuators(self):
+        return self.arms["right"]
+
+    @property
+    def gripper_actuators(self):
+        return self.fingers["right"]
+
     def _base(self, hand, data=None):
         if hand not in self.arms:
             raise ValidationError(f"No {hand} O6 hand on this robot")
@@ -101,7 +116,10 @@ class G2O6Adapter(RobotAdapter):
         return self.palm_pose()[0]
 
     def observe(self, sample):
-        return {"tcp": self.palm_pose(data=sample)[0].tolist()}
+        pos, quat = self.palm_pose(data=sample)
+        joints = self.model.actuator_trnid[self.gripper_actuators, 0]
+        return {"tcp": pos.tolist(), "ee_quat": quat.tolist(),
+                "finger_opening": sample.qpos[self.model.jnt_qposadr[joints]].tolist()}
 
     def contacts(self):
         for i, contact in enumerate(self.data.contact):

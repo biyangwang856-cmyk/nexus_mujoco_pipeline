@@ -13,3 +13,4 @@ instruments:
 - o6_pipette_r3
 layout:
   mode: fixed
+  recording: true

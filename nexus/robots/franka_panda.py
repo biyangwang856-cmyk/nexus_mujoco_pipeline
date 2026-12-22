@@ -43,6 +43,8 @@ class FrankaPandaAdapter(RobotAdapter):
         self._limits = model.jnt_range[joints].T
         self._arm = [model.actuator(name).id for name in _SERVOS]
         self._grip = [model.actuator(name).id for name in _GRIP]
+        self.arm_actuators = self._arm
+        self.gripper_actuators = self._grip
         self._pads = [model.geom(name).id for name in ("panda_leftpad", "panda_rightpad")]
         self.initialize(model, data)
 
@@ -51,7 +53,9 @@ class FrankaPandaAdapter(RobotAdapter):
         return self.data.site_xpos[self._tcp].copy()
 
     def observe(self, sample: mujoco.MjData) -> dict:
-        return {"tcp": sample.site_xpos[self._tcp].tolist(),
+        quat = np.empty(4)
+        mujoco.mju_mat2Quat(quat, sample.site_xmat[self._tcp])
+        return {"tcp": sample.site_xpos[self._tcp].tolist(), "ee_quat": quat.tolist(),
                 "finger_opening": [float(sample.joint(name).qpos[0]) for name in _FINGERS]}
 
     def ik(self, pos: Sequence[float], quat: Sequence[float] | None = None) -> np.ndarray:

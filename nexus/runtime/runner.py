@@ -46,6 +46,9 @@ def _observe(model, data, robot, phase, state_indices):
     joints = {model.joint(i).name or f"joint_{i}": i for i, kind in enumerate(model.jnt_type)
               if kind in _SCALAR_JOINTS}
     state = sample.actuator_length if state_indices is None else sample.qpos[state_indices]
+    measurements = robot.observe(sample)
+    if "tcp" in measurements:
+        measurements["ee_pos"] = measurements["tcp"]
     return dict(
         time=sample.time, phase=phase, qpos=sample.qpos.tolist(), ctrl=sample.ctrl.tolist(),
         state=state.tolist(), action=sample.ctrl.tolist(), contacts=contacts,
@@ -58,7 +61,7 @@ def _observe(model, data, robot, phase, state_indices):
         joint_bodies={name: body_names[model.jnt_bodyid[i]] for name, i in joints.items()},
         joint_ranges={name: model.jnt_range[i].tolist() for name, i in joints.items() if model.jnt_limited[i]},
         finger_bodies=tuple(robot.finger_bodies), thumb_bodies=tuple(robot.thumb_bodies),
-        opposing_bodies=tuple(robot.opposing_bodies), **robot.observe(sample),
+        opposing_bodies=tuple(robot.opposing_bodies), **measurements,
     )
 
 
@@ -88,6 +91,9 @@ class EpisodeRunner:
             raise ValidationError("Physics timestep must divide the 50 Hz recording period")
         action_names = tuple(model.actuator(i).name or f"actuator_{i}" for i in range(model.nu))
         indices, state_names = _state_channels(model, action_names)
+        if asset.state_names:
+            indices = model.jnt_qposadr[[model.joint(name).id for name in asset.state_names]]
+        actions = [model.actuator(name).id for name in asset.action_names]
         devices = {name: DEVICES.get(info["device"])(model, data, name, info, plan.params)
                    for name, info in meta["instruments"].items() if info.get("device")}
         frames, spans, controls = [], [], []
@@ -101,6 +107,8 @@ class EpisodeRunner:
                 if np.any(data.warning.number) or not np.isfinite(data.qpos).all():
                     raise PhysicalFailure(f"Unstable simulation in {phase}")
                 frame = _observe(model, data, robot, phase, indices)
+                if actions:
+                    frame["action"] = data.ctrl[actions].tolist()
                 frame["devices"] = {name: device.observe() for name, device in devices.items()}
                 frames.append(frame)
 

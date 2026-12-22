@@ -67,6 +67,19 @@ def _parser():
     run.add_argument("--scene", help="Registered scene for an offline task")
     run.add_argument("--save-scene", action="store_true", help="Register a newly composed scene")
     run.add_argument("--plan-only", action="store_true")
+    ingest = commands.add_parser("ingest", help="Replay a verified v3 dataset in MuJoCo")
+    ingest.add_argument("dataset_dir", type=Path)
+    ingest.add_argument("--robot", required=True)
+    ingest.add_argument("--scene", required=True)
+    ingest.add_argument("--poses", type=Path)
+    ingest.add_argument("--task")
+    ingest.add_argument("--output", type=Path, required=True)
+    augment = commands.add_parser("augment", help="Retarget accepted demonstrations")
+    augment.add_argument("ingested_dir", type=Path)
+    augment.add_argument("--samples", type=int, required=True)
+    augment.add_argument("--workers", type=int, default=1)
+    augment.add_argument("--width", type=int, default=640)
+    augment.add_argument("--height", type=int, default=480)
     batch = commands.add_parser("batch", help="Collect physically accepted episodes into one v3 dataset")
     batch.add_argument("--task", required=True, help="Offline task ID or path to task YAML")
     batch.set_defaults(scene=None, save_scene=False)
@@ -80,7 +93,7 @@ def _parser():
         command.add_argument("--retries", type=int, default=0, help="Additional seeds per episode slot")
     build = scene.add_parser("build", help="Compile and verify the scene")
     build.add_argument("scene")
-    for command in (run, batch, build):
+    for command in (run, batch, build, augment):
         command.add_argument("--seed", type=int, default=0)
         command.add_argument("--output", type=Path, required=True)
     return parser
@@ -167,6 +180,19 @@ def dispatch(args):
             return asdict(skills.get(args.name).spec)
         return skills.to_llm_catalog(assets.get(args.robot).capabilities if args.robot else None)
     scenes = SceneRegistry(args.library / "scenes")
+    if args.command == "ingest":
+        from nexus.data.ingest import ingest_dataset
+
+        scene = scenes.create_from_spec(args.scene) if Path(args.scene).is_file() else scenes.get(args.scene)
+        task = TaskRegistry(args.library / "tasks").resolve(args.task) if args.task else None
+        return ingest_dataset(args.dataset_dir, args.robot, scene, args.output, poses_path=args.poses,
+                              task=task, assets=assets)
+    if args.command == "augment":
+        from nexus.data.augment import augment_ingested
+
+        return augment_ingested(args.ingested_dir, args.output, samples=args.samples, seed=args.seed,
+                                workers=args.workers, width=args.width, height=args.height,
+                                assets=assets, extensions=args.extensions)
     compiler = SceneCompiler(assets)
     if args.command in ("run", "batch"):
         return _run(args, scenes, skills, compiler)

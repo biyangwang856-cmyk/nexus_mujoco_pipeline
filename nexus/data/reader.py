@@ -1,4 +1,5 @@
 """Read and verify Nexus v3.0 datasets directly with Arrow and PyAV."""
+from contextlib import nullcontext
 from dataclasses import fields
 import json
 from pathlib import Path
@@ -80,7 +81,11 @@ def _numeric(path, schema, length, fps, index, offset, task):
 
 def _episodes(root, count, size, features):
     schema = v3.episode_schema(features)
-    with (root / "meta/nexus_lineage.jsonl").open(encoding="utf-8") as log:
+    lineage = root / "meta/nexus_lineage.jsonl"
+    if not lineage.is_file():
+        # Plain LeRobot episodes have neither Nexus columns nor a lineage log.
+        schema = pa.schema([field for field in schema if not field.name.startswith("nexus/")])
+    with (lineage.open(encoding="utf-8") if lineage.is_file() else nullcontext()) as log:
         for chunk, start in enumerate(range(0, count, size)):
             path = v3.shard(root, v3.EPISODE_PATH, chunk, 0)
             metadata = pq.read_table(path)
@@ -89,11 +94,14 @@ def _episodes(root, count, size, features):
             if len(metadata) != min(size, count - start):
                 raise ValueError(f"Incorrect episode rows in {path}")
             for file, row in enumerate(metadata.to_pylist()):
+                if log is None:
+                    yield chunk, file, row, None
+                    continue
                 line = log.readline()
                 if not line:
                     raise ValueError("Missing lineage record")
                 yield chunk, file, row, json.loads(line)
-        if log.readline():
+        if log is not None and log.readline():
             raise ValueError("Extra lineage records")
 
 
@@ -101,7 +109,8 @@ def _read(root: Path, include_data: bool) -> dict:
     info = json.loads((root / "meta/info.json").read_bytes())
     count, size, fps = info["total_episodes"], info["chunks_size"], info["fps"]
     if (info["codebase_version"] != v3.DATASET_FORMAT or info["data_path"] != v3.DATA_PATH
-            or info["video_path"] != v3.VIDEO_PATH or info["splits"] != {"train": f"0:{count}"}
+            or info["video_path"] != v3.VIDEO_PATH
+            or info["splits"] not in ({"train": f"0:{count}"}, {"validation": f"0:{count}"})
             or min(count, size, fps, info["total_tasks"], info["total_frames"]) <= 0):
         raise ValueError("Invalid LeRobot v3.0 dataset info")
     features = info["features"]
@@ -124,7 +133,8 @@ def _read(root: Path, include_data: bool) -> dict:
             raise ValueError(f"Invalid task for episode {index}")
         instruction, = row["tasks"]
         seen.add(instruction)
-        _check_lineage(row, record, instruction, index)
+        if record is not None:
+            _check_lineage(row, record, instruction, index)
         path = v3.shard(root, v3.DATA_PATH, chunk, file)
         table = _numeric(path, schema, length, fps, index, offset, task_ids[instruction])
         stats = v3.numeric_stats(table)
@@ -156,8 +166,10 @@ def _read(root: Path, include_data: bool) -> dict:
     stats = json.loads((root / "meta/stats.json").read_bytes())
     if stats != statistics.result():
         raise ValueError("Dataset stats disagree with decoded episodes")
-    if json.loads((root / v3.MANIFEST).read_bytes()) != v3.manifest(root):
-        raise ValueError("Dataset files do not match the manifest")
+    manifest = root / v3.MANIFEST
+    if (root / "meta/nexus_lineage.jsonl").exists() or manifest.exists():
+        if json.loads(manifest.read_bytes()) != v3.manifest(root):
+            raise ValueError("Dataset files do not match the manifest")
     result = dict(info=info, tasks=tasks, episodes=episodes, stats=stats, lineage=lineage)
     if include_data:
         result["data"] = pa.concat_tables(tables)

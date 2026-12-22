@@ -48,9 +48,10 @@ def _numeric(bundle: EpisodeBundle, episode: int, task: int, offset: int) -> tup
 class LeRobotV3Writer:
     """Use as a context manager. Each episode owns one numeric file and one file per camera."""
 
-    def __init__(self, output: Path, chunks_size: int = v3.CHUNK_SIZE):
+    def __init__(self, output: Path, chunks_size: int = v3.CHUNK_SIZE, *, split: str = "train"):
         if chunks_size < 1:
             raise ValueError("chunks_size must be positive")
+        self.split = split
         self.output = Path(output)
         self.chunks_size = chunks_size
         self.tasks = {}
@@ -153,7 +154,7 @@ class LeRobotV3Writer:
             "total_episodes": count, "total_frames": self.frames, "total_tasks": len(self.tasks),
             "chunks_size": self.chunks_size, "data_files_size_in_mb": v3.DATA_SIZE_MB,
             "video_files_size_in_mb": v3.VIDEO_SIZE_MB, "fps": self.fps,
-            "splits": {"train": f"0:{count}"}, "data_path": v3.DATA_PATH,
+            "splits": {self.split: f"0:{count}"}, "data_path": v3.DATA_PATH,
             "video_path": v3.VIDEO_PATH, "features": self.features,
         })
         v3.write_json(self.root / v3.MANIFEST, v3.manifest(self.root))
