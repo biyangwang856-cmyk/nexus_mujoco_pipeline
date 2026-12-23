@@ -6,3 +6,4 @@ metadata:
   manifest: cell_cycle/source.sha256
   sha256: 54202bc2789d978966c457657e80093963dffef46445635a1e2d87be5920117d
   role: separator
+  body: white_disc

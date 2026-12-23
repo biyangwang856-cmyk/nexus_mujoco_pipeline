@@ -13,57 +13,57 @@
 | *(待生成预览图：运行 `nexus asset catalog --render`)* | **`g2crsb90d`** | 仓库内置 | G2 CRSB90D mobile dual-arm robot with calibrated lab tooling<br>**能力**：`manipulation`、`battery_lab`、`dual_arm`、`vacuum` |
 | *(待生成预览图：运行 `nexus asset catalog --render`)* | **`g2crsb_o6_v2`** | 仓库内置 | G2_crsB_o6_v2 dual-arm robot with dual LinkerHand O6 dexterous hands and 12-deg dorsal wrist cameras<br>**能力**：`manipulation`、`battery_lab`、`dual_arm`、`dexterous_o6`、`dorsal_wrist_camera_12deg` |
 | ![linkerhand_o6_arm](asset_previews/linkerhand_o6_arm.png) | **`linkerhand_o6_arm`** | `assets/linkerhand_o6/linkerhand_o6_right.xml` | Six-axis wrist carrier with official Linker Hand O6 right hand 灵巧手<br>**能力**：`manipulation`、`dexterous_o6` |
-| *(待生成预览图：运行 `nexus asset catalog --render`)* | **`linkerhand_o6_left`** | `linker-bot/linker-sim-assets` | Official Linker Hand O6 left dexterous hand (6 active DOFs + 5 coupled DIP/IP DOFs) 灵心巧手 O6 左手<br>**能力**：`dexterous_o6` |
-| *(待生成预览图：运行 `nexus asset catalog --render`)* | **`linkerhand_o6_right`** | `linker-bot/linker-sim-assets` | Official Linker Hand O6 right dexterous hand (6 active DOFs + 5 coupled DIP/IP DOFs) 灵心巧手 O6 右手<br>**能力**：`dexterous_o6` |
+| ![linkerhand_o6_left](asset_previews/linkerhand_o6_left.png) | **`linkerhand_o6_left`** | `linker-bot/linker-sim-assets` | Official Linker Hand O6 left dexterous hand (6 active DOFs + 5 coupled DIP/IP DOFs) 灵心巧手 O6 左手<br>**能力**：`dexterous_o6` |
+| ![linkerhand_o6_right](asset_previews/linkerhand_o6_right.png) | **`linkerhand_o6_right`** | `linker-bot/linker-sim-assets` | Official Linker Hand O6 right dexterous hand (6 active DOFs + 5 coupled DIP/IP DOFs) 灵心巧手 O6 右手<br>**能力**：`dexterous_o6` |
 
 ## 物体（Objects）（33）
 
 | 预览图 | 资产 ID | 来源 | 说明 / 尺寸 / 控件 |
 | :---: | :--- | :--- | :--- |
-| *(待生成预览图：运行 `nexus asset catalog --render`)* | **`blab_cleaner_beaker_samples`** | `SeolforFiver/battery-lab-mujoco` | Glass beaker with seven metal sample discs 含七片金属样件烧杯 |
-| *(待生成预览图：运行 `nexus asset catalog --render`)* | **`blab_powder_vial`** | `SeolforFiver/battery-lab-mujoco` | Powder bottle with detachable cap 粉末瓶及瓶盖 |
-| *(待生成预览图：运行 `nexus asset catalog --render`)* | **`blab_reagent_1000ml_amber`** | `SeolforFiver/battery-lab-mujoco` | 1000 mL amber reagent bottle 1000毫升棕色试剂瓶 |
-| *(待生成预览图：运行 `nexus asset catalog --render`)* | **`blab_reagent_1000ml_clear`** | `SeolforFiver/battery-lab-mujoco` | 1000 mL clear reagent bottle 1000毫升透明试剂瓶 |
-| *(待生成预览图：运行 `nexus asset catalog --render`)* | **`blab_reagent_100ml_amber`** | `SeolforFiver/battery-lab-mujoco` | 100 mL amber reagent bottle 100毫升棕色试剂瓶 |
-| *(待生成预览图：运行 `nexus asset catalog --render`)* | **`blab_reagent_100ml_clear`** | `SeolforFiver/battery-lab-mujoco` | 100 mL clear reagent bottle 100毫升透明试剂瓶 |
-| *(待生成预览图：运行 `nexus asset catalog --render`)* | **`blab_reagent_250ml_amber`** | `SeolforFiver/battery-lab-mujoco` | 250 mL amber reagent bottle 250毫升棕色试剂瓶 |
-| *(待生成预览图：运行 `nexus asset catalog --render`)* | **`blab_reagent_250ml_clear`** | `SeolforFiver/battery-lab-mujoco` | 250 mL clear reagent bottle 250毫升透明试剂瓶 |
-| *(待生成预览图：运行 `nexus asset catalog --render`)* | **`blab_reagent_25ml_amber`** | `SeolforFiver/battery-lab-mujoco` | 25 mL amber reagent bottle 25毫升棕色试剂瓶 |
-| *(待生成预览图：运行 `nexus asset catalog --render`)* | **`blab_reagent_25ml_clear`** | `SeolforFiver/battery-lab-mujoco` | 25 mL clear reagent bottle 25毫升透明试剂瓶 |
-| *(待生成预览图：运行 `nexus asset catalog --render`)* | **`blab_reagent_500ml_amber`** | `SeolforFiver/battery-lab-mujoco` | 500 mL amber reagent bottle 500毫升棕色试剂瓶 |
-| *(待生成预览图：运行 `nexus asset catalog --render`)* | **`blab_reagent_500ml_clear`** | `SeolforFiver/battery-lab-mujoco` | 500 mL clear reagent bottle 500毫升透明试剂瓶 |
-| *(待生成预览图：运行 `nexus asset catalog --render`)* | **`blab_reagent_50ml_amber`** | `SeolforFiver/battery-lab-mujoco` | 50 mL amber reagent bottle 50毫升棕色试剂瓶 |
-| *(待生成预览图：运行 `nexus asset catalog --render`)* | **`blab_reagent_50ml_clear`** | `SeolforFiver/battery-lab-mujoco` | 50 mL clear reagent bottle 50毫升透明试剂瓶 |
-| *(待生成预览图：运行 `nexus asset catalog --render`)* | **`blab_sample_vial`** | `SeolforFiver/battery-lab-mujoco` | Glass sample vial 玻璃样品瓶 |
+| ![blab_cleaner_beaker_samples](asset_previews/blab_cleaner_beaker_samples.png) | **`blab_cleaner_beaker_samples`** | `SeolforFiver/battery-lab-mujoco` | Glass beaker with seven metal sample discs 含七片金属样件烧杯 |
+| ![blab_powder_vial](asset_previews/blab_powder_vial.png) | **`blab_powder_vial`** | `SeolforFiver/battery-lab-mujoco` | Powder bottle with detachable cap 粉末瓶及瓶盖 |
+| ![blab_reagent_1000ml_amber](asset_previews/blab_reagent_1000ml_amber.png) | **`blab_reagent_1000ml_amber`** | `SeolforFiver/battery-lab-mujoco` | 1000 mL amber reagent bottle 1000毫升棕色试剂瓶 |
+| ![blab_reagent_1000ml_clear](asset_previews/blab_reagent_1000ml_clear.png) | **`blab_reagent_1000ml_clear`** | `SeolforFiver/battery-lab-mujoco` | 1000 mL clear reagent bottle 1000毫升透明试剂瓶 |
+| ![blab_reagent_100ml_amber](asset_previews/blab_reagent_100ml_amber.png) | **`blab_reagent_100ml_amber`** | `SeolforFiver/battery-lab-mujoco` | 100 mL amber reagent bottle 100毫升棕色试剂瓶 |
+| ![blab_reagent_100ml_clear](asset_previews/blab_reagent_100ml_clear.png) | **`blab_reagent_100ml_clear`** | `SeolforFiver/battery-lab-mujoco` | 100 mL clear reagent bottle 100毫升透明试剂瓶 |
+| ![blab_reagent_250ml_amber](asset_previews/blab_reagent_250ml_amber.png) | **`blab_reagent_250ml_amber`** | `SeolforFiver/battery-lab-mujoco` | 250 mL amber reagent bottle 250毫升棕色试剂瓶 |
+| ![blab_reagent_250ml_clear](asset_previews/blab_reagent_250ml_clear.png) | **`blab_reagent_250ml_clear`** | `SeolforFiver/battery-lab-mujoco` | 250 mL clear reagent bottle 250毫升透明试剂瓶 |
+| ![blab_reagent_25ml_amber](asset_previews/blab_reagent_25ml_amber.png) | **`blab_reagent_25ml_amber`** | `SeolforFiver/battery-lab-mujoco` | 25 mL amber reagent bottle 25毫升棕色试剂瓶 |
+| ![blab_reagent_25ml_clear](asset_previews/blab_reagent_25ml_clear.png) | **`blab_reagent_25ml_clear`** | `SeolforFiver/battery-lab-mujoco` | 25 mL clear reagent bottle 25毫升透明试剂瓶 |
+| ![blab_reagent_500ml_amber](asset_previews/blab_reagent_500ml_amber.png) | **`blab_reagent_500ml_amber`** | `SeolforFiver/battery-lab-mujoco` | 500 mL amber reagent bottle 500毫升棕色试剂瓶 |
+| ![blab_reagent_500ml_clear](asset_previews/blab_reagent_500ml_clear.png) | **`blab_reagent_500ml_clear`** | `SeolforFiver/battery-lab-mujoco` | 500 mL clear reagent bottle 500毫升透明试剂瓶 |
+| ![blab_reagent_50ml_amber](asset_previews/blab_reagent_50ml_amber.png) | **`blab_reagent_50ml_amber`** | `SeolforFiver/battery-lab-mujoco` | 50 mL amber reagent bottle 50毫升棕色试剂瓶 |
+| ![blab_reagent_50ml_clear](asset_previews/blab_reagent_50ml_clear.png) | **`blab_reagent_50ml_clear`** | `SeolforFiver/battery-lab-mujoco` | 50 mL clear reagent bottle 50毫升透明试剂瓶 |
+| ![blab_sample_vial](asset_previews/blab_sample_vial.png) | **`blab_sample_vial`** | `SeolforFiver/battery-lab-mujoco` | Glass sample vial 玻璃样品瓶 |
 | ![blue_cube](asset_previews/blue_cube.png) | **`blue_cube`** | 内置基本几何体 | 4 cm blue cube 蓝色方块<br>**交互点**：`grip_point` |
 | ![case_shell](asset_previews/case_shell.png) | **`case_shell`** | `battery-lab` | coin-cell bottom case 壳体 电池壳<br>**交互点**：`grip_point` |
 | ![cleaning_block_36mm](asset_previews/cleaning_block_36mm.png) | **`cleaning_block_36mm`** | 内置基本几何体 | 25 g orange practice block for parallel grippers 大号清洗练习件<br>**交互点**：`grip_point` |
 | ![cleaning_part](asset_previews/cleaning_part.png) | **`cleaning_part`** | `battery-lab` | 25 g inert orange cleaning practice block 清洗练习件<br>**交互点**：`grip_point` |
 | ![graphite_layer](asset_previews/graphite_layer.png) | **`graphite_layer`** | `battery-lab` | graphite-layer geometry 石墨片 石墨层<br>**交互点**：`grip_point` |
-| *(待生成预览图：运行 `nexus asset catalog --render`)* | **`o6_cell_cap`** | `cell-cycle` | Coin-cell top cap seated and leveled prior to crimping 扣式电池顶盖 |
-| *(待生成预览图：运行 `nexus asset catalog --render`)* | **`o6_coin_case`** | `cell-cycle` | Coin-cell bottom case for the G2/O6 15-stage assembly 扣式电池底壳 |
-| *(待生成预览图：运行 `nexus asset catalog --render`)* | **`o6_four_slot_jig`** | `cell-cycle` | Four-slot coin-cell assembly fixture box 四槽夹盒 |
-| *(待生成预览图：运行 `nexus asset catalog --render`)* | **`o6_metal_spacer`** | `cell-cycle` | Coin-cell metal spacer stacked onto the separator 扣式电池金属垫片 |
-| *(待生成预览图：运行 `nexus asset catalog --render`)* | **`o6_separator`** | `cell-cycle` | Coin-cell separator placed and fine-aligned with tweezers 扣式电池隔膜 |
-| *(待生成预览图：运行 `nexus asset catalog --render`)* | **`o6_tweezers`** | `cell-cycle` | Precision tweezers operated by the right Linker O6 dexterous hand 精密镊子 |
-| *(待生成预览图：运行 `nexus asset catalog --render`)* | **`pipette_tip`** | `battery-lab` | detached matching press-fit pipette tip 吸头 枪头 |
+| ![o6_cell_cap](asset_previews/o6_cell_cap.png) | **`o6_cell_cap`** | `cell-cycle` | Coin-cell top cap seated and leveled prior to crimping 扣式电池顶盖 |
+| ![o6_coin_case](asset_previews/o6_coin_case.png) | **`o6_coin_case`** | `cell-cycle` | Coin-cell bottom case for the G2/O6 15-stage assembly 扣式电池底壳 |
+| ![o6_four_slot_jig](asset_previews/o6_four_slot_jig.png) | **`o6_four_slot_jig`** | `cell-cycle` | Four-slot coin-cell assembly fixture box 四槽夹盒 |
+| ![o6_metal_spacer](asset_previews/o6_metal_spacer.png) | **`o6_metal_spacer`** | `cell-cycle` | Coin-cell metal spacer stacked onto the separator 扣式电池金属垫片 |
+| ![o6_separator](asset_previews/o6_separator.png) | **`o6_separator`** | `cell-cycle` | Coin-cell separator placed and fine-aligned with tweezers 扣式电池隔膜 |
+| ![o6_tweezers](asset_previews/o6_tweezers.png) | **`o6_tweezers`** | `cell-cycle` | Precision tweezers operated by the right Linker O6 dexterous hand 精密镊子 |
+| ![pipette_tip](asset_previews/pipette_tip.png) | **`pipette_tip`** | `battery-lab` | detached matching press-fit pipette tip 吸头 枪头 |
 | ![red_cube](asset_previews/red_cube.png) | **`red_cube`** | 内置基本几何体 | 4 cm red cube 红色方块<br>**交互点**：`grip_point` |
-| *(待生成预览图：运行 `nexus asset catalog --render`)* | **`sample_tube`** | `battery-lab` | capped 50 ml Falcon inert test tube 离心管 |
+| ![sample_tube](asset_previews/sample_tube.png) | **`sample_tube`** | `battery-lab` | capped 50 ml Falcon inert test tube 离心管 |
 | ![separator](asset_previews/separator.png) | **`separator`** | `battery-lab` | separator geometry 隔膜<br>**交互点**：`grip_point` |
 | ![spring_washer](asset_previews/spring_washer.png) | **`spring_washer`** | `battery-lab` | spring washer 弹簧垫片 垫圈<br>**交互点**：`grip_point` |
-| *(待生成预览图：运行 `nexus asset catalog --render`)* | **`weighing_part`** | `battery-lab` | inert 25 g test sample in the XS205 workcell 称重样品 |
+| ![weighing_part](asset_previews/weighing_part.png) | **`weighing_part`** | `battery-lab` | inert 25 g test sample in the XS205 workcell 称重样品 |
 | ![zinc_sheet](asset_previews/zinc_sheet.png) | **`zinc_sheet`** | `battery-lab` | zinc-sheet geometry 锌片<br>**交互点**：`grip_point` |
 
 ## 仪器（Instruments）（216）
 
 | 预览图 | 资产 ID | 来源 | 说明 / 尺寸 / 控件 |
 | :---: | :--- | :--- | :--- |
-| *(待生成预览图：运行 `nexus asset catalog --render`)* | **`blab_astra_camera`** | `SeolforFiver/battery-lab-mujoco` | Orbbec Astra RGB-D camera from battery-lab-mujoco 深度相机 |
-| *(待生成预览图：运行 `nexus asset catalog --render`)* | **`blab_cleaner_lid`** | `SeolforFiver/battery-lab-mujoco` | SCIENTZ ultrasonic cleaner stainless lid 超声清洗仪盖板 |
-| *(待生成预览图：运行 `nexus asset catalog --render`)* | **`blab_opentrons_rack`** | `SeolforFiver/battery-lab-mujoco` | Opentrons 4-in-1 50mL tube rack 离心管架 |
-| *(待生成预览图：运行 `nexus asset catalog --render`)* | **`blab_parts_tray`** | `SeolforFiver/battery-lab-mujoco` | Five-slot coin-cell parts tray 五格电池零件托盘 |
+| ![blab_astra_camera](asset_previews/blab_astra_camera.png) | **`blab_astra_camera`** | `SeolforFiver/battery-lab-mujoco` | Orbbec Astra RGB-D camera from battery-lab-mujoco 深度相机 |
+| ![blab_cleaner_lid](asset_previews/blab_cleaner_lid.png) | **`blab_cleaner_lid`** | `SeolforFiver/battery-lab-mujoco` | SCIENTZ ultrasonic cleaner stainless lid 超声清洗仪盖板 |
+| ![blab_opentrons_rack](asset_previews/blab_opentrons_rack.png) | **`blab_opentrons_rack`** | `SeolforFiver/battery-lab-mujoco` | Opentrons 4-in-1 50mL tube rack 离心管架 |
+| ![blab_parts_tray](asset_previews/blab_parts_tray.png) | **`blab_parts_tray`** | `SeolforFiver/battery-lab-mujoco` | Five-slot coin-cell parts tray 五格电池零件托盘 |
 | ![blab_tweezers](asset_previews/blab_tweezers.png) | **`blab_tweezers`** | `SeolforFiver/battery-lab-mujoco` | Precision stainless tweezers from battery-lab-mujoco 不锈钢镊子<br>**控件**：`tw_close`<br>**交互点**：`grip_point`、`tw_tip_a`、`tw_tip_b` |
-| *(待生成预览图：运行 `nexus asset catalog --render`)* | **`blab_workbench`** | `SeolforFiver/battery-lab-mujoco` | Battery lab workbench table from battery-lab-mujoco 实验工作台 |
+| ![blab_workbench](asset_previews/blab_workbench.png) | **`blab_workbench`** | `SeolforFiver/battery-lab-mujoco` | Battery lab workbench table from battery-lab-mujoco 实验工作台 |
 | ![chemlab_agilent_1260infinity](asset_previews/chemlab_agilent_1260infinity.png) | **`chemlab_agilent_1260infinity`** | `MBZUAI/ChemLab-Assets` | Supercritical fluid chromatograph (SFC) (Agilent 1260 Infinity III SFC) — Agilent 1260 Infinity III SFC 超临界流体色谱系统<br>**尺寸**：0.695 × 0.494 × 1.061 m<br>**控件**：`drawer_1`、`drawer_2`、`drawer_3`、`drawer_4`、`sampler_door` 等 6 项 |
 | ![chemlab_agilent_1290infinity](asset_previews/chemlab_agilent_1290infinity.png) | **`chemlab_agilent_1290infinity`** | `MBZUAI/ChemLab-Assets` | GPC/SEC system (Agilent 1290 Infinity II GPC/SEC) — Agilent 1290 Infinity II GPC/SEC 凝胶渗透体积排阻色谱系统<br>**尺寸**：0.436 × 0.481 × 0.900 m<br>**控件**：`sampler_door`、`sample_drawer`、`column_cover` |
 | ![chemlab_agilent_7890b_ssl_fid](asset_previews/chemlab_agilent_7890b_ssl_fid.png) | **`chemlab_agilent_7890b_ssl_fid`** | `MBZUAI/ChemLab-Assets` | Gas chromatograph (S/SL inlet + FID) (Agilent 7890B) — Agilent 7890B 气相色谱仪（分流/不分流进样口 + FID）<br>**尺寸**：0.580 × 0.545 × 0.490 m<br>**控件**：`oven_door`、`detector_cover`、`start_key`、`stop_key`、`power_switch` |
@@ -267,10 +267,10 @@
 | ![chemlab_ziath_dp5_mirage_2023](asset_previews/chemlab_ziath_dp5_mirage_2023.png) | **`chemlab_ziath_dp5_mirage_2023`** | `MBZUAI/ChemLab-Assets` | 2D-barcode rack reader (Azenta Ziath DP5 Mirage) — 样品管二维条码读架仪<br>**尺寸**：0.208 × 0.135 × 0.121 m<br>**控件**：`rack_lift` |
 | ![chemlab_zwick_hit5p](asset_previews/chemlab_zwick_hit5p.png) | **`chemlab_zwick_hit5p`** | `MBZUAI/ChemLab-Assets` | Pendulum impact tester (ZwickRoell HIT5P) — ZwickRoell HIT5P 摆锤冲击试验机<br>**尺寸**：0.680 × 0.429 × 0.684 m<br>**控件**：`pendulum`、`latch`、`shield`、`power_switch` |
 | ![chemlab_zwick_mflow](asset_previews/chemlab_zwick_mflow.png) | **`chemlab_zwick_mflow`** | `MBZUAI/ChemLab-Assets` | Melt flow indexer (ZwickRoell Mflow) — ZwickRoell Mflow 熔体流动速率仪<br>**尺寸**：0.479 × 0.524 × 0.548 m<br>**控件**：`cutter`、`piston`、`sensor_arm`、`power_switch` |
-| *(待生成预览图：运行 `nexus asset catalog --render`)* | **`crystalgen_pipette`** | `battery-lab` | Crystalgen R3 10–100 microliter manual pipette 移液枪 |
-| *(待生成预览图：运行 `nexus asset catalog --render`)* | **`hermle_z32hk`** | `battery-lab` | HERMLE Z 32 HK centrifuge with two indexed simulation wells 离心机 |
+| ![crystalgen_pipette](asset_previews/crystalgen_pipette.png) | **`crystalgen_pipette`** | `battery-lab` | Crystalgen R3 10–100 microliter manual pipette 移液枪 |
+| ![hermle_z32hk](asset_previews/hermle_z32hk.png) | **`hermle_z32hk`** | `battery-lab` | HERMLE Z 32 HK centrifuge with two indexed simulation wells 离心机 |
 | ![msk110_crimper](asset_previews/msk110_crimper.png) | **`msk110_crimper`** | `battery-lab` | MSK-110 coin-cell crimper 封口机 压合机<br>**控件**：`press_valve`、`press_handle`<br>**交互点**：`press_place`、`press_pickup` |
-| *(待生成预览图：运行 `nexus asset catalog --render`)* | **`o6_msk110_press`** | `cell-cycle` | MSK-110 manual hydraulic coin-cell crimper with relief valve 扣式电池手动液压封口机 |
-| *(待生成预览图：运行 `nexus asset catalog --render`)* | **`o6_pipette_r3`** | `cell-cycle` | Crystalgen R3 pipette with fitted tip for 100 uL electrolyte dosing 移液枪与吸头 |
+| ![o6_msk110_press](asset_previews/o6_msk110_press.png) | **`o6_msk110_press`** | `cell-cycle` | MSK-110 manual hydraulic coin-cell crimper with relief valve 扣式电池手动液压封口机 |
+| ![o6_pipette_r3](asset_previews/o6_pipette_r3.png) | **`o6_pipette_r3`** | `cell-cycle` | Crystalgen R3 pipette with fitted tip for 100 uL electrolyte dosing 移液枪与吸头 |
 | ![scientz_cleaner](asset_previews/scientz_cleaner.png) | **`scientz_cleaner`** | `battery-lab` | SCIENTZ SB-5200DTD ultrasonic bath with physical dial and basket 超声清洗仪<br>**控件**：`uc_cap_right`、`uc_cap_left`<br>**交互点**：`uc_basket`、`uc_loading_site` |
-| *(待生成预览图：运行 `nexus asset catalog --render`)* | **`xs205_balance`** | `battery-lab` | XS205 analytical balance with sliding right glass door 分析天平 |
+| ![xs205_balance](asset_previews/xs205_balance.png) | **`xs205_balance`** | `battery-lab` | XS205 analytical balance with sliding right glass door 分析天平 |

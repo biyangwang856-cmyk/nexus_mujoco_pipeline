@@ -55,19 +55,50 @@ def _preview_cell(asset: AssetSpec, preview_dir: Path, catalog_path: Path) -> st
     return "*(待生成预览图：运行 `nexus asset catalog --render`)*"
 
 
-def render_asset_preview(asset: AssetSpec, out_path: Path, width: int = 320, height: int = 240) -> Path:
-    """Render a compact isometric MuJoCo preview PNG for a registered asset."""
+def _preview_spec(asset: AssetSpec) -> mj.MjSpec:
     from .asset_registry import load_model_spec
 
-    spec = load_model_spec(asset)
-    # Add studio lighting if none exists
-    spec.worldbody.add_light(pos=[1.5, -1.5, 2.5], dir=[-0.4, 0.4, -1.0], diffuse=[0.85, 0.85, 0.85])
-    spec.worldbody.add_light(pos=[-1.5, 1.0, 1.8], dir=[0.5, -0.3, -0.8], diffuse=[0.45, 0.45, 0.48])
+    try:
+        return load_model_spec(asset)
+    except (ValueError, FileNotFoundError):
+        if asset.mjcf:
+            path = (ROOT / asset.mjcf).resolve()
+            if path.is_file():
+                return mj.MjSpec.from_file(str(path))
+        raise
+
+
+def _subtree_geoms(model: mj.MjModel, body_name: str | None) -> np.ndarray:
+    if not body_name:
+        return np.arange(model.ngeom)
+    try:
+        root_id = model.body(body_name).id
+    except KeyError:
+        return np.arange(model.ngeom)
+    # Collect all bodies in the subtree of root_id
+    in_tree = {root_id}
+    for bid in range(1, model.nbody):
+        cur = bid
+        while cur > 0:
+            if cur in in_tree:
+                in_tree.add(bid)
+                break
+            cur = int(model.body_parentid[cur])
+    selected = np.array([g for g in range(model.ngeom) if int(model.geom_bodyid[g]) in in_tree], dtype=int)
+    return selected if len(selected) else np.arange(model.ngeom)
+
+
+def render_asset_preview(asset: AssetSpec, out_path: Path, width: int = 320, height: int = 240) -> Path:
+    """Render a compact isometric MuJoCo preview PNG for a registered asset."""
+    spec = _preview_spec(asset)
+    if not spec.lights:
+        spec.worldbody.add_light(pos=[1.5, -1.5, 2.5], dir=[-0.4, 0.4, -1.0], diffuse=[0.85, 0.85, 0.85])
+        spec.worldbody.add_light(pos=[-1.5, 1.0, 1.8], dir=[0.5, -0.3, -0.8], diffuse=[0.45, 0.45, 0.48])
     model = spec.compile()
     data = mj.MjData(model)
     mj.mj_forward(model, data)
 
-    geoms = np.arange(model.ngeom)
+    geoms = _subtree_geoms(model, asset.metadata.get("body"))
     if len(geoms):
         rot = data.geom_xmat[geoms].reshape(-1, 3, 3)
         aabb = model.geom_aabb[geoms]
@@ -80,7 +111,7 @@ def render_asset_preview(asset: AssetSpec, out_path: Path, width: int = 320, hei
     else:
         center = np.zeros(3)
         radius = 0.25
-    radius = max(radius, 0.03)
+    radius = max(radius, 0.025)
 
     cam = mj.MjvCamera()
     cam.type = mj.mjtCamera.mjCAMERA_FREE
