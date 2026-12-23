@@ -1,0 +1,59 @@
+id: chemlab_elma_elmasonics60h
+kind: instrument
+description: Ultrasonic cleaning bath (Elma Elmasonic S60H) — Elma Elmasonic S60H原版超声清洗槽
+geometry:
+  type: chemlab
+tags:
+- basic
+- bath
+- chem-013
+- chemlab
+- cleaning
+- elma
+- handling
+- metrology
+- sample
+- ultrasonic
+attributes:
+  chem_id: CHEM-013
+  maker: Elma
+  model: Elmasonic S60H
+  domain_name: Basic Metrology & Sample Handling
+  panel_ui: none
+  n_joints: 8
+  size_m:
+  - 0.365
+  - 0.2104
+  - 0.2727
+footprint:
+  half_size:
+  - 0.1825
+  - 0.1052
+placement:
+  support: table
+controls:
+  knob_drain:
+    body: knob_drain
+    joint: knob_drain_joint
+    joints:
+    - knob_drain_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.5708
+  cover:
+    body: cover
+    joint: cover_joint
+    joints:
+    - cover_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.3
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: elma_elmasonics60h
+  chem_id: CHEM-013
+  urdf: assets/chemlab/assets/expansion_batch03/t4_measure/elma_elmasonics60h/model.urdf
+  contract: assets/chemlab/assets/expansion_batch03/t4_measure/elma_elmasonics60h/asset.contract.json

@@ -56,6 +56,7 @@ nexus run --task stack_red_on_blue --width 160 --height 120 --output results/fir
 | `assets/battery-lab/` | 超声清洗仪、电池零件、压封机等仪器模型 | 团队内部资产包，向维护者索取后解压到此 |
 | `assets/battery-lab-full/` | 镊子等实验室扩展仪器 | 公开仓库，见下方命令 |
 | `assets/linkerhand_o6/` | 灵心巧手 O6 官方左右手模型 | 公开仓库，见下方命令 |
+| `assets/chemlab/` | [MBZUAI/ChemLab-Assets](https://huggingface.co/datasets/MBZUAI/ChemLab-Assets) 203 种化学实验仪器（URDF + OBJ + Contract，CC BY-NC 4.0） | Hugging Face 公开数据集，用 `nexus asset import-chemlab` 按需拉取并注册 |
 | `assets/cell-cycle/` | G2+O6 扣式电池 15 阶段真机采集（167 个文件） | 团队内部资产包，仅路线 B 示例需要 |
 | `assets/scene-v2/` | G2 CRS-B 90D 机器人模型 | 团队内部资产包，目前缺失（见文末待办） |
 
@@ -69,6 +70,12 @@ cp -R "$tmp/blab/src/battery_lab/assets" assets/battery-lab-full
 git clone -q https://github.com/linker-bot/linker-sim-assets.git "$tmp/linker"
 git -C "$tmp/linker" checkout -q d0224b8da58802fe7cb2e35dcc9771693c4543b6
 cp -R "$tmp/linker/src/linker_robot_assets/assets/components/hands/linkerhand_o6" assets/linkerhand_o6
+```
+
+从 Hugging Face 按需拉取并注册 MBZUAI/ChemLab-Assets 仪器（支持任意 203 种仪器的 slug 或 CHEM ID）：
+
+```bash
+nexus asset import-chemlab --fetch --ids mt_xpr204e ika_plate_rctdigital elma_elmasonics60h metrohm_914 mt_mp70 ohaus_px224e --overwrite
 ```
 
 缺少资产时命令会直接报错并指出缺的文件路径，不会静默跳过。

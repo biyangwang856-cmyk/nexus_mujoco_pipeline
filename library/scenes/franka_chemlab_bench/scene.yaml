@@ -1,0 +1,21 @@
+id: franka_chemlab_bench
+description: Franka Panda 化学实验工作台，配有 MBZUAI ChemLab-Assets 分析天平（XPR204E）、磁力加热搅拌器（IKA Plate RCT）和样品方块
+robot: franka_panda
+objects:
+  - red_cube
+instruments:
+  - chemlab_mt_xpr204e
+  - chemlab_ika_plate_rctdigital
+layout:
+  mode: fixed
+  positions:
+    red_cube: [0.38, -0.02]
+    chemlab_mt_xpr204e: [0.50, 0.30, 0.0]
+    chemlab_ika_plate_rctdigital: [0.46, -0.25, 0.0]
+  camera:
+    eye: [1.18, -0.52, 0.62]
+    look: [0.44, 0.02, 0.16]
+    fovy: 40
+cameras:
+  - workcell
+  - wrist

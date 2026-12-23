@@ -1,0 +1,71 @@
+id: chemlab_metrohm_914
+kind: instrument
+description: pH / DO / conductivity meter (Metrohm 914 pH/DO/Conductometer) — CHEM-005
+  多参数电化学水质测定仪 — Metrohm 914 pH/DO/Conductometer
+geometry:
+  type: chemlab
+tags:
+- basic
+- chem-005
+- chemlab
+- conductivity
+- do
+- handling
+- meter
+- metrohm
+- metrology
+- ph
+- sample
+- text_menu
+attributes:
+  chem_id: CHEM-005
+  maker: Metrohm
+  model: 914 pH/DO/Conductometer
+  domain_name: Basic Metrology & Sample Handling
+  panel_ui: text_menu
+  n_joints: 3
+  size_m:
+  - 0.2062
+  - 0.208
+  - 0.0551
+footprint:
+  half_size:
+  - 0.1031
+  - 0.104
+placement:
+  support: table
+controls:
+  key_onoff:
+    body: key_onoff
+    joint: key_onoff_joint
+    joints:
+    - key_onoff_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0015
+  key_cal:
+    body: key_cal
+    joint: key_cal_joint
+    joints:
+    - key_cal_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0015
+  key_back:
+    body: key_back
+    joint: key_back_joint
+    joints:
+    - key_back_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0015
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: metrohm_914
+  chem_id: CHEM-005
+  urdf: assets/chemlab/assets/basic40_batch02/t4_measure/metrohm_914/model.urdf
+  contract: assets/chemlab/assets/basic40_batch02/t4_measure/metrohm_914/asset.contract.json

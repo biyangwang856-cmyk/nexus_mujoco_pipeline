@@ -14,7 +14,7 @@ def _references(targets, prefix, root, name):
         ref = dict(target)
         if "body" in ref:
             ref["body"] = name if ref["body"] == root else prefix + ref["body"]
-        for field in ("site", "rim_geom"):
+        for field in ("site", "rim_geom", "joint"):
             if field in ref:
                 ref[field] = prefix + ref[field]
         if "joints" in ref:

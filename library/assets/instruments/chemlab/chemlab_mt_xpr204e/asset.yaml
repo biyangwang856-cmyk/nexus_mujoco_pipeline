@@ -1,0 +1,70 @@
+id: chemlab_mt_xpr204e
+kind: instrument
+description: Analytical balance (METTLER TOLEDO XPR204E) — CHEM-001 分析天平（METTLER TOLEDO
+  XPR204E）
+geometry:
+  type: chemlab
+tags:
+- analytical
+- balance
+- basic
+- chem-001
+- chemlab
+- handling
+- metrology
+- mettler
+- sample
+- toledo
+- touchscreen
+attributes:
+  chem_id: CHEM-001
+  maker: METTLER TOLEDO
+  model: XPR204E
+  domain_name: Basic Metrology & Sample Handling
+  panel_ui: touchscreen
+  n_joints: 12
+  size_m:
+  - 0.209
+  - 0.4604
+  - 0.339
+footprint:
+  half_size:
+  - 0.1045
+  - 0.2302
+placement:
+  support: table
+controls:
+  door_left:
+    body: door_left
+    joint: door_left_joint
+    joints:
+    - door_left_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.109
+  door_right:
+    body: door_right
+    joint: door_right_joint
+    joints:
+    - door_right_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.109
+  door_top:
+    body: door_top
+    joint: door_top_joint
+    joints:
+    - door_top_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.109
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: mt_xpr204e
+  chem_id: CHEM-001
+  urdf: assets/chemlab/assets/basic40_batch02/t4_measure/mt_xpr204e/model.urdf
+  contract: assets/chemlab/assets/basic40_batch02/t4_measure/mt_xpr204e/asset.contract.json

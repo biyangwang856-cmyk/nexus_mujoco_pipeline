@@ -1,0 +1,115 @@
+id: chemlab_ika_plate_rctdigital
+kind: instrument
+description: Magnetic hotplate stirrer (IKA Plate RCT digital) — 磁力加热搅拌器IKA Plate
+  (RCT digital)（25004601，附PT1000）
+geometry:
+  type: chemlab
+tags:
+- basic
+- chem-008
+- chemlab
+- handling
+- hotplate
+- ika
+- magnetic
+- metrology
+- sample
+- stirrer
+- text_menu
+attributes:
+  chem_id: CHEM-008
+  maker: IKA
+  model: Plate RCT digital
+  domain_name: Basic Metrology & Sample Handling
+  panel_ui: text_menu
+  n_joints: 8
+  size_m:
+  - 0.16
+  - 0.27
+  - 0.0849
+footprint:
+  half_size:
+  - 0.08
+  - 0.135
+placement:
+  support: table
+controls:
+  temp_push_key:
+    body: temp_push_key
+    joint: temp_push_key_joint
+    joints:
+    - temp_push_key_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0015
+  knob_temperature:
+    body: knob_temperature
+    joint: knob_temperature_joint
+    joints:
+    - knob_temperature_joint
+    type: hinge
+    range:
+    - 0.0
+    - 19.4779
+  speed_push_key:
+    body: speed_push_key
+    joint: speed_push_key_joint
+    joints:
+    - speed_push_key_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0015
+  knob_speed:
+    body: knob_speed
+    joint: knob_speed_joint
+    joints:
+    - knob_speed_joint
+    type: hinge
+    range:
+    - 0.0
+    - 18.8496
+  menu_key:
+    body: menu_key
+    joint: menu_key_joint
+    joints:
+    - menu_key_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0006
+  timer_key:
+    body: timer_key
+    joint: timer_key_joint
+    joints:
+    - timer_key_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0006
+  lock_key:
+    body: lock_key
+    joint: lock_key_joint
+    joints:
+    - lock_key_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0006
+  power_switch:
+    body: power_switch
+    joint: power_switch_joint
+    joints:
+    - power_switch_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.003
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: ika_plate_rctdigital
+  chem_id: CHEM-008
+  urdf: assets/chemlab/assets/expansion_batch05/t4_measure/ika_plate_rctdigital/model.urdf
+  contract: assets/chemlab/assets/expansion_batch05/t4_measure/ika_plate_rctdigital/asset.contract.json

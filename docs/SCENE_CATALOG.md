@@ -2,7 +2,7 @@
 
 > **维护约定**：本手册记录 `library/scenes/` 中全部已注册场景。每次通过 `nexus scene save` 或 `SceneRegistry.save()` 注册新场景时，系统会自动刷新本文件；也可随时运行 `.venv/bin/python -m nexus.cli scene catalog` 重新生成。
 
-当前已注册场景总数：**14**
+当前已注册场景总数：**15**
 
 | 场景全景图 | 场景代号 | 包含资产（机器人 / 仪器 / 物体） |
 | :---: | :--- | :--- |
@@ -12,6 +12,7 @@
 | ![battery_shared_bench](scene_previews/battery_shared_bench.png) | **`battery_shared_bench`**<br>Shared G2 bench with five stations for cleaning, weighing, pipetting, centrifugation and crimping. | **机器人**：`g2crsb90d`<br>**仪器**：`scientz_cleaner`、`xs205_balance`、`crystalgen_pipette`、`hermle_z32hk`、`msk110_crimper`<br>**物体**：`cleaning_part`、`weighing_part`、`pipette_tip`、`sample_tube`、`case_shell`、`graphite_layer`、`separator`、`zinc_sheet`、`spring_washer` |
 | ![battery_ultrasonic_clean](scene_previews/battery_ultrasonic_clean.png) | **`battery_ultrasonic_clean`**<br>G2 workcell with a SCIENTZ ultrasonic bath and practice block. | **机器人**：`g2crsb90d`<br>**仪器**：`scientz_cleaner`<br>**物体**：`cleaning_part` |
 | ![battery_xs205_weigh](scene_previews/battery_xs205_weigh.png) | **`battery_xs205_weigh`**<br>G2 workcell with an XS205 balance and weighing sample. | **机器人**：`g2crsb90d`<br>**仪器**：`xs205_balance`<br>**物体**：`weighing_part` |
+| ![franka_chemlab_bench](scene_previews/franka_chemlab_bench.png) | **`franka_chemlab_bench`**<br>Franka Panda 化学实验工作台，配有 MBZUAI ChemLab-Assets 分析天平（XPR204E）、磁力加热搅拌器（IKA Plate RCT）和样品方块 | **机器人**：`franka_panda`<br>**仪器**：`chemlab_mt_xpr204e`、`chemlab_ika_plate_rctdigital`<br>**物体**：`red_cube` |
 | ![franka_cleaner_stage](scene_previews/franka_cleaner_stage.png) | **`franka_cleaner_stage`**<br>Franka Panda, SCIENTZ SB-5200DTD cleaner and a 25 g practice block. | **机器人**：`franka_panda`<br>**仪器**：`scientz_cleaner`<br>**物体**：`cleaning_block_36mm`（实例 `cleaning_part`） |
 | ![franka_tabletop_cubes](scene_previews/franka_tabletop_cubes.png) | **`franka_tabletop_cubes`**<br>Franka Panda workcell with two free cubes on a table. | **机器人**：`franka_panda`<br>**物体**：`red_cube`、`blue_cube` |
 | ![g2_o6_cell_cycle](scene_previews/g2_o6_cell_cycle.png) | **`g2_o6_cell_cycle`**<br>G2 双臂与双 Linker O6 灵巧手工作台，配有扣式电池零件、四槽夹具、移液器和压封机 | **机器人**：`g2_o6`<br>**仪器**：`o6_msk110_press`、`o6_pipette_r3`<br>**物体**：`o6_tweezers`、`o6_coin_case`、`o6_separator`、`o6_metal_spacer`、`o6_cell_cap`、`o6_four_slot_jig` |

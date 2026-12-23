@@ -1,0 +1,104 @@
+id: chemlab_ohaus_px224e
+kind: instrument
+description: Analytical balance (OHAUS Pioneer PX224/E) — OHAUS Pioneer PX224/E 分析天平（外校型，220
+  g × 0.1 mg）
+geometry:
+  type: chemlab
+tags:
+- analytical
+- balance
+- basic
+- chemlab
+- handling
+- metrology
+- ohaus
+- sample
+- text_menu
+attributes:
+  chem_id: ''
+  maker: OHAUS
+  model: Pioneer PX224/E
+  domain_name: Basic Metrology & Sample Handling
+  panel_ui: text_menu
+  n_joints: 16
+  size_m:
+  - 0.209
+  - 0.3285
+  - 0.309
+footprint:
+  half_size:
+  - 0.1045
+  - 0.1643
+placement:
+  support: table
+controls:
+  button_zero:
+    body: button_zero
+    joint: button_zero_joint
+    joints:
+    - button_zero_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0008
+  button_print:
+    body: button_print
+    joint: button_print_joint
+    joints:
+    - button_print_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0008
+  button_function:
+    body: button_function
+    joint: button_function_joint
+    joints:
+    - button_function_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0008
+  button_tare:
+    body: button_tare
+    joint: button_tare_joint
+    joints:
+    - button_tare_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0008
+  door_left:
+    body: door_left
+    joint: door_left_joint
+    joints:
+    - door_left_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.109
+  door_right:
+    body: door_right
+    joint: door_right_joint
+    joints:
+    - door_right_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.109
+  door_top:
+    body: door_top
+    joint: door_top_joint
+    joints:
+    - door_top_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.109
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: ohaus_px224e
+  chem_id: ''
+  urdf: assets/chemlab/assets/PX224E/PX224E.urdf
+  contract: assets/chemlab/assets/PX224E/asset.contract.json

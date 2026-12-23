@@ -53,6 +53,9 @@ def load_model_spec(asset: AssetSpec, *, support: dict | None = None) -> mj.MjSp
     if asset.geometry.get("type") == "o6_carrier":
         from .o6_carrier import carrier_spec
         return carrier_spec()
+    if asset.geometry.get("type") == "chemlab":
+        from .chemlab import chemlab_spec
+        return chemlab_spec(asset)
     if asset.geometry.get("type") == "primitive":
         return mj.MjSpec.from_string(primitive_xml(asset))
     if not asset.mjcf or not asset.source_dir:

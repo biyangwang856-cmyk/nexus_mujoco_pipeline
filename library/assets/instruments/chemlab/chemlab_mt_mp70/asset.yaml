@@ -1,0 +1,44 @@
+id: chemlab_mt_mp70
+kind: instrument
+description: Automatic melting-point system (METTLER TOLEDO MP70) — METTLER TOLEDO
+  MP70自动熔点仪
+geometry:
+  type: chemlab
+tags:
+- automatic
+- basic
+- chem-006
+- chemlab
+- handling
+- melting-point
+- metrology
+- mettler
+- sample
+- system
+- toledo
+- touchscreen
+attributes:
+  chem_id: CHEM-006
+  maker: METTLER TOLEDO
+  model: MP70
+  domain_name: Basic Metrology & Sample Handling
+  panel_ui: touchscreen
+  n_joints: 4
+  size_m:
+  - 0.1806
+  - 0.3519
+  - 0.19
+footprint:
+  half_size:
+  - 0.0903
+  - 0.1759
+placement:
+  support: table
+controls: {}
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: mt_mp70
+  chem_id: CHEM-006
+  urdf: assets/chemlab/assets/expansion_batch03/t4_measure/mt_mp70/model.urdf
+  contract: assets/chemlab/assets/expansion_batch03/t4_measure/mt_mp70/asset.contract.json

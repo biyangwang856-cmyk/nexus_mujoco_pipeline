@@ -43,6 +43,11 @@ def _parser():
     register = asset.add_parser("register")
     register.add_argument("source", type=Path)
     register.add_argument("--overwrite", action="store_true")
+    imp_chem = asset.add_parser("import-chemlab", help="Convert and register MBZUAI/ChemLab-Assets instruments")
+    imp_chem.add_argument("--source", type=Path, default=ROOT / "assets/chemlab")
+    imp_chem.add_argument("--ids", nargs="*", help="Instrument slugs or CHEM IDs (default: all downloaded)")
+    imp_chem.add_argument("--fetch", action="store_true", help="Download selected --ids from Hugging Face")
+    imp_chem.add_argument("--overwrite", action="store_true")
     skill = commands.add_parser("skill").add_subparsers(dest="op", required=True)
     skill.add_parser("list").add_argument("--robot")
     skill.add_parser("show").add_argument("name")
@@ -170,6 +175,10 @@ def dispatch(args):
             return assets.validate(AssetSpec.load(source) if source.is_file() else args.id)
         if args.op == "register":
             return asdict(assets.register(args.source, args.overwrite))
+        if args.op == "import-chemlab":
+            from nexus.assets.chemlab import import_chemlab_assets
+            return import_chemlab_assets(args.source, args.library / "assets",
+                                         ids=args.ids, fetch=args.fetch, overwrite=args.overwrite)
         if args.op == "show":
             return asdict(assets.get(args.id))
         return [{"id": a.id, "kind": a.kind, "description": a.description}
