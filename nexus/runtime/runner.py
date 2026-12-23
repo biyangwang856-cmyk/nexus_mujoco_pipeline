@@ -38,13 +38,32 @@ def _observe(model, data, robot, phase, state_indices):
     body_names = [model.body(i).name for i in range(model.nbody)]
     wrench = np.empty(6)
     contacts = []
+    min_contact_dist = 0.0
+    worst_penetration_pair = None
     for i, contact in enumerate(sample.contact):
         mj.mj_contactForce(model, sample, i, wrench)
         names = [body_names[model.geom_bodyid[g]] if model.geom_bodyid[g] else model.geom(g).name
                  for g in contact.geom]
         contacts.append((*names, float(wrench[0])))
+        if contact.dist < min_contact_dist:
+            min_contact_dist = float(contact.dist)
+            worst_penetration_pair = list(names)
     joints = {model.joint(i).name or f"joint_{i}": i for i, kind in enumerate(model.jnt_type)
               if kind in _SCALAR_JOINTS}
+    joint_vals = {name: float(sample.qpos[model.jnt_qposadr[i]]) for name, i in joints.items()}
+    joint_ranges = {name: model.jnt_range[i].tolist() for name, i in joints.items() if model.jnt_limited[i]}
+    joint_limit_excess = 0.0
+    for name, (lo, hi) in joint_ranges.items():
+        val = joint_vals[name]
+        if val < lo:
+            joint_limit_excess = max(joint_limit_excess, float(lo - val))
+        elif val > hi:
+            joint_limit_excess = max(joint_limit_excess, float(val - hi))
+    external_force_max = float(max(
+        np.max(np.abs(sample.qfrc_applied)) if sample.qfrc_applied.size else 0.0,
+        np.max(np.abs(sample.xfrc_applied)) if sample.xfrc_applied.size else 0.0,
+    ))
+    warnings_count = int(np.sum(sample.warning.number))
     state = sample.actuator_length if state_indices is None else sample.qpos[state_indices]
     measurements = robot.observe(sample)
     if "tcp" in measurements:
@@ -52,14 +71,17 @@ def _observe(model, data, robot, phase, state_indices):
     return dict(
         time=sample.time, phase=phase, qpos=sample.qpos.tolist(), ctrl=sample.ctrl.tolist(),
         state=state.tolist(), action=sample.ctrl.tolist(), contacts=contacts,
+        min_contact_dist=min_contact_dist, max_penetration_m=max(0.0, -min_contact_dist),
+        worst_penetration_pair=worst_penetration_pair, warnings=warnings_count,
+        external_force_max=external_force_max, joint_limit_excess=joint_limit_excess,
         positions={name: sample.xpos[i].tolist() for i, name in enumerate(body_names) if name},
         orientations={name: sample.xquat[i].tolist() for i, name in enumerate(body_names) if name},
         sites={name: sample.site_xpos[i].tolist() for i in range(model.nsite) if (name := model.site(i).name)},
-        joints={name: float(sample.qpos[model.jnt_qposadr[i]]) for name, i in joints.items()},
+        joints=joint_vals,
         joint_axes={name: sample.xaxis[i].tolist() for name, i in joints.items()},
         joint_types={name: _SCALAR_JOINTS[model.jnt_type[i]] for name, i in joints.items()},
         joint_bodies={name: body_names[model.jnt_bodyid[i]] for name, i in joints.items()},
-        joint_ranges={name: model.jnt_range[i].tolist() for name, i in joints.items() if model.jnt_limited[i]},
+        joint_ranges=joint_ranges,
         finger_bodies=tuple(robot.finger_bodies), thumb_bodies=tuple(robot.thumb_bodies),
         opposing_bodies=tuple(robot.opposing_bodies), **measurements,
     )

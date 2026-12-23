@@ -247,6 +247,31 @@ class Lineage:
 
 
 @dataclass(frozen=True)
+class GateCheck:
+    name: str
+    stage: str
+    passed: bool
+    severity: Literal["blocker", "warning"] = "blocker"
+    message: str = ""
+    metrics: dict[str, Any] = field(default_factory=dict)
+    hint: str = ""
+
+
+@dataclass(frozen=True)
+class SceneGateReport:
+    passed: bool
+    checks: dict[str, bool]
+    gates: tuple[GateCheck, ...] = ()
+    metrics: dict[str, Any] = field(default_factory=dict)
+
+    def blockers(self) -> list[GateCheck]:
+        return [g for g in self.gates if g.severity == "blocker" and not g.passed]
+
+    def warnings(self) -> list[GateCheck]:
+        return [g for g in self.gates if g.severity == "warning" and not g.passed]
+
+
+@dataclass(frozen=True)
 class AcceptanceReport:
     accepted: bool
     checks: dict[str, bool]
