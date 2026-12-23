@@ -64,12 +64,31 @@ def _obj_has_valid_mesh(obj_path: Path) -> bool:
     return False
 
 
+def _flatten_multi_object_obj(obj_path: Path) -> Path:
+    """Ensure MuJoCo loads every face of multi-object ChemLab OBJ files."""
+    if not obj_path.is_file():
+        return obj_path
+    lines = obj_path.read_text(encoding="utf-8", errors="ignore").splitlines()
+    obj_markers = sum(1 for l in lines if l.startswith(("o ", "g ", "usemtl ")))
+    if obj_markers <= 1:
+        return obj_path
+    flat = obj_path.with_suffix(".mj.obj")
+    if flat.is_file() and flat.stat().st_mtime >= obj_path.stat().st_mtime:
+        return flat
+    kept = [l for l in lines if not l.startswith(("o ", "g ", "mtllib ", "usemtl "))]
+    flat.write_text("\n".join(kept) + "\n", encoding="utf-8")
+    return flat
+
+
 def _patch_urdf(urdf_path: Path) -> tuple[str, dict[str, tuple[float, float, float, float]], list[str]]:
     """Patch a ChemLab URDF so MuJoCo compiles all visual meshes, joints, and valid inertias."""
     tree = ET.parse(urdf_path)
     robot = tree.getroot()
     mesh_dir = urdf_path.parent / "meshes"
-    mtl_colors = parse_mtl_colors(mesh_dir / "materials.mtl")
+    mtl_colors: dict[str, tuple[float, float, float, float]] = {}
+    if mesh_dir.is_dir():
+        for mtl_file in sorted(mesh_dir.glob("*.mtl")):
+            mtl_colors.update(parse_mtl_colors(mtl_file))
 
     mj_elem = robot.find("mujoco")
     if mj_elem is None:
@@ -115,6 +134,9 @@ def _patch_urdf(urdf_path: Path) -> tuple[str, dict[str, tuple[float, float, flo
                 mat_name = _obj_material(obj_file)
                 if mat_name and mat_name in mtl_colors:
                     link_colors[name] = mtl_colors[mat_name]
+                flat = _flatten_multi_object_obj(obj_file)
+                if flat != obj_file:
+                    mesh.set("filename", flat.relative_to(urdf_path.parent).as_posix())
 
     return ET.tostring(robot, encoding="unicode"), link_colors, link_names
 
@@ -155,15 +177,18 @@ def chemlab_spec(asset: AssetSpec) -> mj.MjSpec:
                 raise FileNotFoundError(f"Missing ChemLab mesh {candidate}")
             entry.file = str(candidate)
 
-    # Apply MTL diffuse colors and clean visual/collision separation, plus joint damping
+    # Apply MTL diffuse colors, keep collision boxes in hidden group 3 when visual meshes exist
     for body in raw_spec.bodies:
         rgba = link_colors.get(body.name)
+        has_visual = any(g.contype == 0 and g.conaffinity == 0 for g in body.geoms)
         for geom in body.geoms:
             if geom.type == mj.mjtGeom.mjGEOM_MESH:
                 if rgba is not None:
                     geom.rgba = rgba
                 geom.contype = 0
                 geom.conaffinity = 0
+            elif has_visual and (geom.contype != 0 or geom.conaffinity != 0):
+                geom.group = 3
     for joint in raw_spec.joints:
         if np.all(np.asarray(joint.damping) <= 0):
             joint.damping = [0.5, 0.5, 0.5]

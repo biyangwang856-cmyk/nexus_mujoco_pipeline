@@ -91,8 +91,15 @@ def _subtree_geoms(model: mj.MjModel, body_name: str | None) -> np.ndarray:
 def render_asset_preview(asset: AssetSpec, out_path: Path, width: int = 320, height: int = 240) -> Path:
     """Render a compact isometric MuJoCo preview PNG for a registered asset."""
     spec = _preview_spec(asset)
+    if not any(t.type == mj.mjtTexture.mjTEXTURE_SKYBOX for t in spec.textures):
+        spec.add_texture(
+            name="studio_skybox", type=mj.mjtTexture.mjTEXTURE_SKYBOX,
+            builtin=mj.mjtBuiltin.mjBUILTIN_GRADIENT,
+            rgb1=[0.93, 0.95, 0.97], rgb2=[0.82, 0.86, 0.90],
+            width=64, height=64,
+        )
     if not spec.lights:
-        spec.worldbody.add_light(pos=[1.5, -1.5, 2.5], dir=[-0.4, 0.4, -1.0], diffuse=[0.85, 0.85, 0.85])
+        spec.worldbody.add_light(pos=[1.5, -1.5, 2.5], dir=[-0.4, 0.4, -1.0], diffuse=[0.85, 0.85, 0.85], ambient=[0.25, 0.25, 0.25])
         spec.worldbody.add_light(pos=[-1.5, 1.0, 1.8], dir=[0.5, -0.3, -0.8], diffuse=[0.45, 0.45, 0.48])
     model = spec.compile()
     data = mj.MjData(model)
