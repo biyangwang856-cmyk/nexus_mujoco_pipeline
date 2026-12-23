@@ -1,0 +1,88 @@
+id: chemlab_lakeshore_8604vsm
+kind: instrument
+description: Vibrating sample magnetometer (Lake Shore Cryotronics 8604 VSM) — Lake
+  Shore 8604 振动样品磁强计
+geometry:
+  type: chemlab
+tags:
+- chem-143
+- chemlab
+- cryotronics
+- lake
+- magnetometer
+- mechanical
+- sample
+- shore
+- thermal
+- transport
+- vibrating
+attributes:
+  chem_id: CHEM-143
+  maker: Lake Shore Cryotronics
+  model: 8604 VSM
+  domain_name: Thermal, Mechanical & Transport
+  panel_ui: none
+  n_joints: 5
+  size_m:
+  - 2.175
+  - 1.04
+  - 1.6
+footprint:
+  half_size:
+  - 1.0875
+  - 0.52
+placement:
+  support: table
+controls:
+  storage_drawer:
+    body: storage_drawer
+    joint: storage_drawer_joint
+    joints:
+    - storage_drawer_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.2
+  power_switch:
+    body: power_switch
+    joint: power_switch_joint
+    joints:
+    - power_switch_joint
+    type: hinge
+    range:
+    - 0.0
+    - 0.28
+  head_lift:
+    body: head_lift
+    joint: head_lift_joint
+    joints:
+    - head_lift_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.35
+  sample_rotor:
+    body: sample_rotor
+    joint: sample_rotor_joint
+    joints:
+    - sample_rotor_joint
+    type: hinge
+    range:
+    - 0.0
+    - 0.0
+  vibration_carriage:
+    body: vibration_carriage
+    joint: vibration_carriage_joint
+    joints:
+    - vibration_carriage_joint
+    type: slide
+    range:
+    - -0.001
+    - 0.001
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: lakeshore_8604vsm
+  chem_id: CHEM-143
+  urdf: assets/chemlab/assets/expansion_batch04/t1_thermal/lakeshore_8604vsm/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t1_thermal/lakeshore_8604vsm/asset.contract.json

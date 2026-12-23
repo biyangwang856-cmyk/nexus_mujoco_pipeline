@@ -1,0 +1,141 @@
+id: chemlab_seal_aa500
+kind: instrument
+description: Segmented continuous-flow analyzer (SEAL Analytical AA500) — 分段连续流动分析仪SEAL
+  AA500（4通道营养盐：NOx、氨、磷酸盐、硅酸盐；带AS2 XY进样器）
+geometry:
+  type: chemlab
+tags:
+- analytical
+- analyzer
+- assays
+- biochemical
+- chem-172
+- chemlab
+- continuous-flow
+- seal
+- segmented
+- wet-chemistry
+attributes:
+  chem_id: CHEM-172
+  maker: SEAL Analytical
+  model: AA500
+  domain_name: Biochemical & Wet-Chemistry Assays
+  panel_ui: none
+  n_joints: 11
+  size_m:
+  - 1.405
+  - 0.479
+  - 0.409
+footprint:
+  half_size:
+  - 0.7025
+  - 0.2395
+placement:
+  support: table
+controls:
+  pump_rotor:
+    body: pump_rotor
+    joint: pump_rotor_joint
+    joints:
+    - pump_rotor_joint
+    type: hinge
+    range:
+    - -1000000.0
+    - 1000000.0
+  pump_platen:
+    body: pump_platen
+    joint: pump_platen_joint
+    joints:
+    - pump_platen_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.004
+  pump_lid:
+    body: pump_lid
+    joint: pump_lid_joint
+    joints:
+    - pump_lid_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.2
+  detector_cover_ch1:
+    body: detector_cover_ch1
+    joint: detector_cover_ch1_joint
+    joints:
+    - detector_cover_ch1_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.3
+  detector_cover_ch2:
+    body: detector_cover_ch2
+    joint: detector_cover_ch2_joint
+    joints:
+    - detector_cover_ch2_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.3
+  detector_cover_ch3:
+    body: detector_cover_ch3
+    joint: detector_cover_ch3_joint
+    joints:
+    - detector_cover_ch3_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.3
+  detector_cover_ch4:
+    body: detector_cover_ch4
+    joint: detector_cover_ch4_joint
+    joints:
+    - detector_cover_ch4_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.3
+  power_switch:
+    body: power_switch
+    joint: power_switch_joint
+    joints:
+    - power_switch_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.002
+  sampler_arm:
+    body: sampler_arm
+    joint: sampler_arm_joint
+    joints:
+    - sampler_arm_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.36
+  sampler_carriage:
+    body: sampler_carriage
+    joint: sampler_carriage_joint
+    joints:
+    - sampler_carriage_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.3
+  sampler_probe:
+    body: sampler_probe
+    joint: sampler_probe_joint
+    joints:
+    - sampler_probe_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.1
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: seal_aa500
+  chem_id: CHEM-172
+  urdf: assets/chemlab/assets/expansion_batch04/t4_measure/seal_aa500/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t4_measure/seal_aa500/asset.contract.json

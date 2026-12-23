@@ -1,0 +1,77 @@
+id: chemlab_zwick_hit5p
+kind: instrument
+description: Pendulum impact tester (ZwickRoell HIT5P) — ZwickRoell HIT5P 摆锤冲击试验机
+geometry:
+  type: chemlab
+tags:
+- chem-145
+- chemlab
+- impact
+- mechanical
+- pendulum
+- tester
+- thermal
+- touchscreen
+- transport
+- zwickroell
+attributes:
+  chem_id: CHEM-145
+  maker: ZwickRoell
+  model: HIT5P
+  domain_name: Thermal, Mechanical & Transport
+  panel_ui: touchscreen
+  n_joints: 4
+  size_m:
+  - 0.68
+  - 0.429
+  - 0.684
+footprint:
+  half_size:
+  - 0.34
+  - 0.2145
+placement:
+  support: table
+controls:
+  pendulum:
+    body: pendulum
+    joint: pendulum_joint
+    joints:
+    - pendulum_joint
+    type: hinge
+    range:
+    - -2.36876
+    - 2.36876
+  latch:
+    body: latch
+    joint: latch_joint
+    joints:
+    - latch_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.004
+  shield:
+    body: shield
+    joint: shield_joint
+    joints:
+    - shield_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.1
+  power_switch:
+    body: power_switch
+    joint: power_switch_joint
+    joints:
+    - power_switch_joint
+    type: hinge
+    range:
+    - 0.0
+    - 0.28
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: zwick_hit5p
+  chem_id: CHEM-145
+  urdf: assets/chemlab/assets/expansion_batch04/t1_thermal/zwick_hit5p/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t1_thermal/zwick_hit5p/asset.contract.json

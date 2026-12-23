@@ -1,0 +1,59 @@
+id: chemlab_elementar_isoprimeprecision
+kind: instrument
+description: Stable isotope-ratio mass spectrometer (Elementar isoprime precisION)
+  — 稳定同位素比质谱仪Elementar isoprime precisION（标准通用收集器阵列，集成centrION）
+geometry:
+  type: chemlab
+tags:
+- chem-090
+- chemlab
+- elemental
+- elementar
+- isotope-ratio
+- mass
+- spectrometer
+- spectrometry
+- stable
+attributes:
+  chem_id: CHEM-090
+  maker: Elementar
+  model: isoprime precisION
+  domain_name: Elemental & Mass Spectrometry
+  panel_ui: none
+  n_joints: 2
+  size_m:
+  - 0.595
+  - 0.4607
+  - 0.65
+footprint:
+  half_size:
+  - 0.2975
+  - 0.2303
+placement:
+  support: table
+controls:
+  power_switch:
+    body: power_switch
+    joint: power_switch_joint
+    joints:
+    - power_switch_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.004
+  hood:
+    body: hood
+    joint: hood_joint
+    joints:
+    - hood_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.9
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: elementar_isoprimeprecision
+  chem_id: CHEM-090
+  urdf: assets/chemlab/assets/expansion_batch04/t3_analytical/elementar_isoprimeprecision/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t3_analytical/elementar_isoprimeprecision/asset.contract.json

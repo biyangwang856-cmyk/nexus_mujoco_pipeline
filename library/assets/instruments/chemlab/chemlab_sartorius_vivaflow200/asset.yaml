@@ -1,0 +1,50 @@
+id: chemlab_sartorius_vivaflow200
+kind: instrument
+description: Tangential-flow ultrafiltration module (Sartorius Vivaflow 200) — Sartorius
+  Vivaflow200单盒切向流超滤组件
+geometry:
+  type: chemlab
+tags:
+- chem-030
+- chemlab
+- drying
+- extraction
+- module
+- purification
+- sartorius
+- tangential-flow
+- ultrafiltration
+attributes:
+  chem_id: CHEM-030
+  maker: Sartorius
+  model: Vivaflow 200
+  domain_name: Extraction, Purification & Drying
+  panel_ui: none
+  n_joints: 1
+  size_m:
+  - 0.1808
+  - 0.038
+  - 0.2025
+footprint:
+  half_size:
+  - 0.0904
+  - 0.019
+placement:
+  support: table
+controls:
+  pressure_plunger:
+    body: pressure_plunger
+    joint: pressure_plunger_joint
+    joints:
+    - pressure_plunger_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.025
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: sartorius_vivaflow200
+  chem_id: CHEM-030
+  urdf: assets/chemlab/assets/expansion_batch03/t2_vacuum/sartorius_vivaflow200/model.urdf
+  contract: assets/chemlab/assets/expansion_batch03/t2_vacuum/sartorius_vivaflow200/asset.contract.json

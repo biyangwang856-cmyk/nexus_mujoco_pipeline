@@ -1,0 +1,84 @@
+id: chemlab_shimadzu_icpms2030
+kind: instrument
+description: ICP mass spectrometer (Shimadzu ICPMS-2030) — Shimadzu ICPMS-2030 电感耦合等离子体质谱仪
+geometry:
+  type: chemlab
+tags:
+- chem-083
+- chemlab
+- elemental
+- icp
+- mass
+- shimadzu
+- spectrometer
+- spectrometry
+attributes:
+  chem_id: CHEM-083
+  maker: Shimadzu
+  model: ICPMS-2030
+  domain_name: Elemental & Mass Spectrometry
+  panel_ui: none
+  n_joints: 5
+  size_m:
+  - 1.0133
+  - 0.6457
+  - 0.857
+footprint:
+  half_size:
+  - 0.5067
+  - 0.3229
+placement:
+  support: table
+controls:
+  plasma_cover:
+    body: plasma_cover
+    joint: plasma_cover_joint
+    joints:
+    - plasma_cover_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.7
+  torch_x:
+    body: torch_x
+    joint: torch_x_joint
+    joints:
+    - torch_x_joint
+    type: slide
+    range:
+    - -0.003
+    - 0.003
+  torch_y:
+    body: torch_y
+    joint: torch_y_joint
+    joints:
+    - torch_y_joint
+    type: slide
+    range:
+    - -0.003
+    - 0.003
+  torch_z:
+    body: torch_z
+    joint: torch_z_joint
+    joints:
+    - torch_z_joint
+    type: slide
+    range:
+    - -0.003
+    - 0.003
+  pump_rotor:
+    body: pump_rotor
+    joint: pump_rotor_joint
+    joints:
+    - pump_rotor_joint
+    type: hinge
+    range:
+    - 0.0
+    - 6.28319
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: shimadzu_icpms2030
+  chem_id: CHEM-083
+  urdf: assets/chemlab/assets/expansion_batch04/t3_analytical/shimadzu_icpms2030/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t3_analytical/shimadzu_icpms2030/asset.contract.json

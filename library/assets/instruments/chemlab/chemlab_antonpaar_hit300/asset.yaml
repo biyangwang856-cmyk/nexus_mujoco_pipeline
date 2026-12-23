@@ -1,0 +1,94 @@
+id: chemlab_antonpaar_hit300
+kind: instrument
+description: Nanoindentation tester (Anton Paar HIT 300) — Anton Paar HIT 300 纳米压痕仪
+geometry:
+  type: chemlab
+tags:
+- anton
+- chem-130
+- chemlab
+- mechanical
+- nanoindentation
+- paar
+- tester
+- thermal
+- transport
+attributes:
+  chem_id: CHEM-130
+  maker: Anton Paar
+  model: HIT 300
+  domain_name: Thermal, Mechanical & Transport
+  panel_ui: none
+  n_joints: 6
+  size_m:
+  - 0.269
+  - 0.259
+  - 0.42
+footprint:
+  half_size:
+  - 0.1345
+  - 0.1295
+placement:
+  support: table
+controls:
+  stage_y:
+    body: stage_y
+    joint: stage_y_joint
+    joints:
+    - stage_y_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.04
+  stage_x:
+    body: stage_x
+    joint: stage_x_joint
+    joints:
+    - stage_x_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.04
+  clamp_jaw:
+    body: clamp_jaw
+    joint: clamp_jaw_joint
+    joints:
+    - clamp_jaw_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.003
+  load_head:
+    body: load_head
+    joint: load_head_joint
+    joints:
+    - load_head_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.09
+  stylus:
+    body: stylus
+    joint: stylus_joint
+    joints:
+    - stylus_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0002
+  power_switch:
+    body: power_switch
+    joint: power_switch_joint
+    joints:
+    - power_switch_joint
+    type: hinge
+    range:
+    - 0.0
+    - 0.28
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: antonpaar_hit300
+  chem_id: CHEM-130
+  urdf: assets/chemlab/assets/expansion_batch04/t1_thermal/antonpaar_hit300/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t1_thermal/antonpaar_hit300/asset.contract.json

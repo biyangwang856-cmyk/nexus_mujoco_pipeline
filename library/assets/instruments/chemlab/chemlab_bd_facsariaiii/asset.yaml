@@ -1,0 +1,133 @@
+id: chemlab_bd_facsariaiii
+kind: instrument
+description: Flow cytometer & cell sorter (BD Biosciences FACSAria III) — BD FACSAria
+  III流式细胞分选仪（2018规格，四激光）
+geometry:
+  type: chemlab
+tags:
+- assays
+- bd
+- biochemical
+- biosciences
+- cell
+- chem-168
+- chemlab
+- cytometer
+- flow
+- sorter
+- wet-chemistry
+attributes:
+  chem_id: CHEM-168
+  maker: BD Biosciences
+  model: FACSAria III
+  domain_name: Biochemical & Wet-Chemistry Assays
+  panel_ui: none
+  n_joints: 10
+  size_m:
+  - 2.135
+  - 0.7286
+  - 0.71
+footprint:
+  half_size:
+  - 1.0675
+  - 0.3643
+placement:
+  support: table
+controls:
+  optics_door:
+    body: optics_door
+    joint: optics_door_joint
+    joints:
+    - optics_door_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.74533
+  power_button:
+    body: power_button
+    joint: power_button_joint
+    joints:
+    - power_button_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.003
+  flow_cell_door:
+    body: flow_cell_door
+    joint: flow_cell_door_joint
+    joints:
+    - flow_cell_door_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.22173
+  aspirator_drawer:
+    body: aspirator_drawer
+    joint: aspirator_drawer_joint
+    joints:
+    - aspirator_drawer_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.08
+  sort_chamber_door:
+    body: sort_chamber_door
+    joint: sort_chamber_door_joint
+    joints:
+    - sort_chamber_door_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.74533
+  loading_port:
+    body: loading_port
+    joint: loading_port_joint
+    joints:
+    - loading_port_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.065
+  chamber_light_button:
+    body: chamber_light_button
+    joint: chamber_light_button_joint
+    joints:
+    - chamber_light_button_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.002
+  emergency_stop:
+    body: emergency_stop
+    joint: emergency_stop_joint
+    joints:
+    - emergency_stop_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.006
+  side_door:
+    body: side_door
+    joint: side_door_joint
+    joints:
+    - side_door_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.74533
+  gauge_needle:
+    body: gauge_needle
+    joint: gauge_needle_joint
+    joints:
+    - gauge_needle_joint
+    type: hinge
+    range:
+    - 0.0
+    - 4.71239
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: bd_facsariaiii
+  chem_id: CHEM-168
+  urdf: assets/chemlab/assets/expansion_batch04/t4_measure/bd_facsariaiii/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t4_measure/bd_facsariaiii/asset.contract.json

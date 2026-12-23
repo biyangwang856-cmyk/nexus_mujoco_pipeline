@@ -1,0 +1,45 @@
+id: chemlab_antonpaar_dma5002
+kind: instrument
+description: Oscillating U-tube density meter (Anton Paar DMA 5002) — Anton Paar DMA
+  5002振动管液体密度计
+geometry:
+  type: chemlab
+tags:
+- anton
+- basic
+- chem-003
+- chemlab
+- density
+- handling
+- meter
+- metrology
+- oscillating
+- paar
+- sample
+- touchscreen
+- u-tube
+attributes:
+  chem_id: CHEM-003
+  maker: Anton Paar
+  model: DMA 5002
+  domain_name: Basic Metrology & Sample Handling
+  panel_ui: touchscreen
+  n_joints: 4
+  size_m:
+  - 0.3607
+  - 0.5298
+  - 0.252
+footprint:
+  half_size:
+  - 0.1804
+  - 0.2649
+placement:
+  support: table
+controls: {}
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: antonpaar_dma5002
+  chem_id: CHEM-003
+  urdf: assets/chemlab/assets/expansion_batch03/t4_measure/antonpaar_dma5002/model.urdf
+  contract: assets/chemlab/assets/expansion_batch03/t4_measure/antonpaar_dma5002/asset.contract.json

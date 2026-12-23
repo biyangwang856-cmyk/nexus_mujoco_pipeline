@@ -1,0 +1,66 @@
+id: chemlab_sciex_pa800
+kind: instrument
+description: Capillary electrophoresis system (SCIEX PA 800 Plus) — SCIEX PA 800 Plus
+  毛细管电泳仪
+geometry:
+  type: chemlab
+tags:
+- capillary
+- chem-093
+- chemlab
+- chromatography
+- electrophoresis
+- sciex
+- system
+attributes:
+  chem_id: CHEM-093
+  maker: SCIEX
+  model: PA 800 Plus
+  domain_name: Chromatography & Electrophoresis
+  panel_ui: none
+  n_joints: 4
+  size_m:
+  - 0.6353
+  - 0.7232
+  - 0.742
+footprint:
+  half_size:
+  - 0.3176
+  - 0.3616
+placement:
+  support: table
+controls:
+  sample_cover:
+    body: sample_cover
+    joint: sample_cover_joint
+    joints:
+    - sample_cover_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.5708
+  insertion_bar:
+    body: insertion_bar
+    joint: insertion_bar_joint
+    joints:
+    - insertion_bar_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.0
+  cartridge_cover:
+    body: cartridge_cover
+    joint: cartridge_cover_joint
+    joints:
+    - cartridge_cover_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.4
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: sciex_pa800
+  chem_id: CHEM-093
+  urdf: assets/chemlab/assets/expansion_batch04/t3_analytical/sciex_pa800/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t3_analytical/sciex_pa800/asset.contract.json

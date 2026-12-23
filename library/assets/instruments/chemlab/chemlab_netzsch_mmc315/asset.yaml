@@ -1,0 +1,69 @@
+id: chemlab_netzsch_mmc315
+kind: instrument
+description: Adiabatic (ARC) reaction calorimeter (NETZSCH MMC 315 Nexus) — NETZSCH
+  MMC 315 Nexus 多模块量热仪（ARC模块）
+geometry:
+  type: chemlab
+tags:
+- adiabatic
+- arc
+- calorimeter
+- chem-148
+- chemlab
+- mechanical
+- netzsch
+- reaction
+- thermal
+- transport
+attributes:
+  chem_id: CHEM-148
+  maker: NETZSCH
+  model: MMC 315 Nexus
+  domain_name: Thermal, Mechanical & Transport
+  panel_ui: none
+  n_joints: 3
+  size_m:
+  - 0.62
+  - 0.594
+  - 0.55
+footprint:
+  half_size:
+  - 0.31
+  - 0.297
+placement:
+  support: table
+controls:
+  power_switch:
+    body: power_switch
+    joint: power_switch_joint
+    joints:
+    - power_switch_joint
+    type: hinge
+    range:
+    - 0.0
+    - 0.3
+  tray:
+    body: tray
+    joint: tray_joint
+    joints:
+    - tray_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.25
+  lid:
+    body: lid
+    joint: lid_joint
+    joints:
+    - lid_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.9
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: netzsch_mmc315
+  chem_id: CHEM-148
+  urdf: assets/chemlab/assets/expansion_batch04/t1_thermal/netzsch_mmc315/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t1_thermal/netzsch_mmc315/asset.contract.json

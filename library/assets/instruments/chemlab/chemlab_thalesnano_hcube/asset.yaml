@@ -1,0 +1,87 @@
+id: chemlab_thalesnano_hcube
+kind: instrument
+description: Continuous-flow hydrogenation reactor (ThalesNano H-Cube Pro) — ThalesNano
+  H-Cube Pro 连续流催化加氢仪
+geometry:
+  type: chemlab
+tags:
+- chem-020
+- chemlab
+- continuous-flow
+- hydrogenation
+- molecular
+- reaction
+- reactor
+- synthesis
+- thalesnano
+- touchscreen
+attributes:
+  chem_id: CHEM-020
+  maker: ThalesNano
+  model: H-Cube Pro
+  domain_name: Reaction & Molecular Synthesis
+  panel_ui: touchscreen
+  n_joints: 5
+  size_m:
+  - 0.4962
+  - 0.5095
+  - 0.2745
+footprint:
+  half_size:
+  - 0.2481
+  - 0.2547
+placement:
+  support: table
+controls:
+  heater_door:
+    body: heater_door
+    joint: heater_door_joint
+    joints:
+    - heater_door_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.745
+  cartridge_clamp:
+    body: cartridge_clamp
+    joint: cartridge_clamp_joint
+    joints:
+    - cartridge_clamp_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.05
+  outlet_valve:
+    body: outlet_valve
+    joint: outlet_valve_joint
+    joints:
+    - outlet_valve_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.5708
+  inlet_valve:
+    body: inlet_valve
+    joint: inlet_valve_joint
+    joints:
+    - inlet_valve_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.5708
+  water_lid:
+    body: water_lid
+    joint: water_lid_joint
+    joints:
+    - water_lid_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.03
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: thalesnano_hcube
+  chem_id: CHEM-020
+  urdf: assets/chemlab/assets/expansion_batch03/t5_automation/thalesnano_hcube/model.urdf
+  contract: assets/chemlab/assets/expansion_batch03/t5_automation/thalesnano_hcube/asset.contract.json

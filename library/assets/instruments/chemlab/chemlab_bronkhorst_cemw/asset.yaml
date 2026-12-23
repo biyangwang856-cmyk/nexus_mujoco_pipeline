@@ -1,0 +1,51 @@
+id: chemlab_bronkhorst_cemw
+kind: instrument
+description: Controlled evaporator & mixer (Bronkhorst CEM W-202A) — 受控蒸发与混气进料器Bronkhorst
+  CEM W-202A-NN0-K（三通混合阀＋100 W换热器）
+geometry:
+  type: chemlab
+tags:
+- automation
+- bronkhorst
+- chem-183
+- chemlab
+- controlled
+- evaporator
+- gas
+- liquid
+- mixer
+- supply
+attributes:
+  chem_id: CHEM-183
+  maker: Bronkhorst
+  model: CEM W-202A
+  domain_name: Automation & Gas/Liquid Supply
+  panel_ui: none
+  n_joints: 1
+  size_m:
+  - 0.12
+  - 0.11
+  - 0.3819
+footprint:
+  half_size:
+  - 0.06
+  - 0.055
+placement:
+  support: table
+controls:
+  bleed_fitting:
+    body: bleed_fitting
+    joint: bleed_fitting_joint
+    joints:
+    - bleed_fitting_joint
+    type: hinge
+    range:
+    - 0.0
+    - 9.42478
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: bronkhorst_cemw
+  chem_id: CHEM-183
+  urdf: assets/chemlab/assets/expansion_batch03/t5_automation/bronkhorst_cemw/model.urdf
+  contract: assets/chemlab/assets/expansion_batch03/t5_automation/bronkhorst_cemw/asset.contract.json

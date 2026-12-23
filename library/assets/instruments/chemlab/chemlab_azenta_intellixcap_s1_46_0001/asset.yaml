@@ -1,0 +1,91 @@
+id: chemlab_azenta_intellixcap_s1_46_0001
+kind: instrument
+description: Automated tube decapper/recapper (Azenta Life Sciences IntelliXcap S1
+  46-0001) — 自动开盖封盖机
+geometry:
+  type: chemlab
+tags:
+- automated
+- automation
+- azenta
+- chem-177
+- chemlab
+- decapper
+- gas
+- life
+- liquid
+- parameter_cycle
+- recapper
+- sciences
+- supply
+- tube
+attributes:
+  chem_id: CHEM-177
+  maker: Azenta Life Sciences
+  model: IntelliXcap S1 46-0001
+  domain_name: Automation & Gas/Liquid Supply
+  panel_ui: parameter_cycle
+  n_joints: 5
+  size_m:
+  - 0.17
+  - 0.24
+  - 0.3
+footprint:
+  half_size:
+  - 0.085
+  - 0.12
+placement:
+  support: table
+controls:
+  spindle:
+    body: spindle
+    joint: spindle_joint
+    joints:
+    - spindle_joint
+    type: hinge
+    range:
+    - -3.14159
+    - 3.14159
+  jaw_left:
+    body: jaw_left
+    joint: jaw_left_joint
+    joints:
+    - jaw_left_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.025
+  jaw_right:
+    body: jaw_right
+    joint: jaw_right_joint
+    joints:
+    - jaw_right_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.025
+  power_selection_button:
+    body: power_selection_button
+    joint: power_selection_button_joint
+    joints:
+    - power_selection_button_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0008
+  trigger_disc_key:
+    body: trigger_disc
+    joint: trigger_disc_key_joint
+    joints:
+    - trigger_disc_key_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.001
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: azenta_intellixcap_s1_46_0001
+  chem_id: CHEM-177
+  urdf: assets/chemlab/assets/basic40_batch02/t5_automation/azenta_intellixcap_s1/model.urdf
+  contract: assets/chemlab/assets/basic40_batch02/t5_automation/azenta_intellixcap_s1/asset.contract.json

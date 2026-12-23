@@ -1,0 +1,60 @@
+id: chemlab_buchi_minispray
+kind: instrument
+description: Lab spray dryer (BUCHI Mini Spray Dryer S-300) — BUCHI Mini Spray Dryer
+  S-300 实验室喷雾干燥机
+geometry:
+  type: chemlab
+tags:
+- buchi
+- chem-026
+- chemlab
+- dryer
+- drying
+- extraction
+- lab
+- purification
+- spray
+- touchscreen
+attributes:
+  chem_id: CHEM-026
+  maker: BUCHI
+  model: Mini Spray Dryer S-300
+  domain_name: Extraction, Purification & Drying
+  panel_ui: touchscreen
+  n_joints: 2
+  size_m:
+  - 0.62
+  - 0.64
+  - 1.052
+footprint:
+  half_size:
+  - 0.31
+  - 0.32
+placement:
+  support: table
+controls:
+  cylinder_clamp:
+    body: cylinder_clamp
+    joint: cylinder_clamp_joint
+    joints:
+    - cylinder_clamp_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.03
+  collection_vessel:
+    body: collection_vessel
+    joint: collection_vessel_joint
+    joints:
+    - collection_vessel_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.05
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: buchi_minispray
+  chem_id: CHEM-026
+  urdf: assets/chemlab/assets/expansion_batch03/t2_vacuum/buchi_minispray/model.urdf
+  contract: assets/chemlab/assets/expansion_batch03/t2_vacuum/buchi_minispray/asset.contract.json

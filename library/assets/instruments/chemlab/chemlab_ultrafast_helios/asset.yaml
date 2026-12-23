@@ -1,0 +1,79 @@
+id: chemlab_ultrafast_helios
+kind: instrument
+description: Femtosecond transient absorption spectrometer (Ultrafast Systems HELIOS)
+  — Ultrafast Systems HELIOS 飞秒瞬态吸收光谱仪
+geometry:
+  type: chemlab
+tags:
+- absorption
+- chem-076
+- chemlab
+- femtosecond
+- molecular
+- spectrometer
+- spectroscopy
+- structure
+- systems
+- transient
+- ultrafast
+attributes:
+  chem_id: CHEM-076
+  maker: Ultrafast Systems
+  model: HELIOS
+  domain_name: Molecular Spectroscopy & Structure
+  panel_ui: none
+  n_joints: 4
+  size_m:
+  - 1.5
+  - 0.85
+  - 0.66
+footprint:
+  half_size:
+  - 0.75
+  - 0.425
+placement:
+  support: table
+controls:
+  sample_cover:
+    body: sample_cover
+    joint: sample_cover_joint
+    joints:
+    - sample_cover_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.15
+  sample_x:
+    body: sample_x
+    joint: sample_x_joint
+    joints:
+    - sample_x_joint
+    type: slide
+    range:
+    - -0.006
+    - 0.006
+  sample_y:
+    body: sample_y
+    joint: sample_y_joint
+    joints:
+    - sample_y_joint
+    type: slide
+    range:
+    - -0.006
+    - 0.006
+  delay_carriage:
+    body: delay_carriage
+    joint: delay_carriage_joint
+    joints:
+    - delay_carriage_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.3
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: ultrafast_helios
+  chem_id: CHEM-076
+  urdf: assets/chemlab/assets/expansion_batch04/t3_analytical/ultrafast_helios/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t3_analytical/ultrafast_helios/asset.contract.json

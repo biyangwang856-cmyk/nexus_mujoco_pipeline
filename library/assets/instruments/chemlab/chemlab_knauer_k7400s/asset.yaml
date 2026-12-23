@@ -1,0 +1,57 @@
+id: chemlab_knauer_k7400s
+kind: instrument
+description: Freezing-point osmometer (KNAUER K-7400S) — KNAUER K-7400S 冰点渗透压仪
+geometry:
+  type: chemlab
+tags:
+- chem-106
+- chemlab
+- electrochemistry
+- freezing-point
+- knauer
+- osmometer
+- text_menu
+- titration
+attributes:
+  chem_id: CHEM-106
+  maker: KNAUER
+  model: K-7400S
+  domain_name: Electrochemistry & Titration
+  panel_ui: text_menu
+  n_joints: 2
+  size_m:
+  - 0.1606
+  - 0.3434
+  - 0.228
+footprint:
+  half_size:
+  - 0.0803
+  - 0.1717
+placement:
+  support: table
+controls:
+  head_slide:
+    body: head_slide
+    joint: head_slide_joint
+    joints:
+    - head_slide_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.12
+  measuring_head:
+    body: measuring_head
+    joint: measuring_head_joint
+    joints:
+    - measuring_head_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.06
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: knauer_k7400s
+  chem_id: CHEM-106
+  urdf: assets/chemlab/assets/expansion_batch04/t4_measure/knauer_k7400s/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t4_measure/knauer_k7400s/asset.contract.json

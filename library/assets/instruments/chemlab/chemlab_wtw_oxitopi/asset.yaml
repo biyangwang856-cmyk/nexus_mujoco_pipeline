@@ -1,0 +1,313 @@
+id: chemlab_wtw_oxitopi
+kind: instrument
+description: Respirometric BOD system (WTW (Xylem) OxiTop-i) — 生化需氧量呼吸测定系统WTW OxiTop-i
+  IS 6（6测头、PF 600瓶、IS 6感应搅拌台）
+geometry:
+  type: chemlab
+tags:
+- assays
+- biochemical
+- bod
+- chem-171
+- chemlab
+- respirometric
+- system
+- text_menu
+- wet-chemistry
+- wtw
+- xylem
+attributes:
+  chem_id: CHEM-171
+  maker: WTW (Xylem)
+  model: OxiTop-i
+  domain_name: Biochemical & Wet-Chemistry Assays
+  panel_ui: text_menu
+  n_joints: 30
+  size_m:
+  - 0.265
+  - 0.1966
+  - 0.2556
+footprint:
+  half_size:
+  - 0.1325
+  - 0.0983
+placement:
+  support: table
+controls:
+  magnet_rotor_1:
+    body: magnet_rotor_1
+    joint: magnet_rotor_1_joint
+    joints:
+    - magnet_rotor_1_joint
+    type: hinge
+    range:
+    - -1000000.0
+    - 1000000.0
+  head_1:
+    body: head_1
+    joint: head_1_joint
+    joints:
+    - head_1_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.09
+  head_1_key_m:
+    body: head_1_key_m
+    joint: head_1_key_m_joint
+    joints:
+    - head_1_key_m_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0015
+  head_1_key_enter:
+    body: head_1_key_enter
+    joint: head_1_key_enter_joint
+    joints:
+    - head_1_key_enter_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0015
+  head_1_key_nav:
+    body: head_1_key_nav
+    joint: head_1_key_nav_joint
+    joints:
+    - head_1_key_nav_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0015
+  magnet_rotor_2:
+    body: magnet_rotor_2
+    joint: magnet_rotor_2_joint
+    joints:
+    - magnet_rotor_2_joint
+    type: hinge
+    range:
+    - -1000000.0
+    - 1000000.0
+  head_2:
+    body: head_2
+    joint: head_2_joint
+    joints:
+    - head_2_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.09
+  head_2_key_m:
+    body: head_2_key_m
+    joint: head_2_key_m_joint
+    joints:
+    - head_2_key_m_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0015
+  head_2_key_enter:
+    body: head_2_key_enter
+    joint: head_2_key_enter_joint
+    joints:
+    - head_2_key_enter_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0015
+  head_2_key_nav:
+    body: head_2_key_nav
+    joint: head_2_key_nav_joint
+    joints:
+    - head_2_key_nav_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0015
+  magnet_rotor_3:
+    body: magnet_rotor_3
+    joint: magnet_rotor_3_joint
+    joints:
+    - magnet_rotor_3_joint
+    type: hinge
+    range:
+    - -1000000.0
+    - 1000000.0
+  head_3:
+    body: head_3
+    joint: head_3_joint
+    joints:
+    - head_3_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.09
+  head_3_key_m:
+    body: head_3_key_m
+    joint: head_3_key_m_joint
+    joints:
+    - head_3_key_m_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0015
+  head_3_key_enter:
+    body: head_3_key_enter
+    joint: head_3_key_enter_joint
+    joints:
+    - head_3_key_enter_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0015
+  head_3_key_nav:
+    body: head_3_key_nav
+    joint: head_3_key_nav_joint
+    joints:
+    - head_3_key_nav_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0015
+  magnet_rotor_4:
+    body: magnet_rotor_4
+    joint: magnet_rotor_4_joint
+    joints:
+    - magnet_rotor_4_joint
+    type: hinge
+    range:
+    - -1000000.0
+    - 1000000.0
+  head_4:
+    body: head_4
+    joint: head_4_joint
+    joints:
+    - head_4_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.09
+  head_4_key_m:
+    body: head_4_key_m
+    joint: head_4_key_m_joint
+    joints:
+    - head_4_key_m_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0015
+  head_4_key_enter:
+    body: head_4_key_enter
+    joint: head_4_key_enter_joint
+    joints:
+    - head_4_key_enter_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0015
+  head_4_key_nav:
+    body: head_4_key_nav
+    joint: head_4_key_nav_joint
+    joints:
+    - head_4_key_nav_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0015
+  magnet_rotor_5:
+    body: magnet_rotor_5
+    joint: magnet_rotor_5_joint
+    joints:
+    - magnet_rotor_5_joint
+    type: hinge
+    range:
+    - -1000000.0
+    - 1000000.0
+  head_5:
+    body: head_5
+    joint: head_5_joint
+    joints:
+    - head_5_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.09
+  head_5_key_m:
+    body: head_5_key_m
+    joint: head_5_key_m_joint
+    joints:
+    - head_5_key_m_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0015
+  head_5_key_enter:
+    body: head_5_key_enter
+    joint: head_5_key_enter_joint
+    joints:
+    - head_5_key_enter_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0015
+  head_5_key_nav:
+    body: head_5_key_nav
+    joint: head_5_key_nav_joint
+    joints:
+    - head_5_key_nav_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0015
+  magnet_rotor_6:
+    body: magnet_rotor_6
+    joint: magnet_rotor_6_joint
+    joints:
+    - magnet_rotor_6_joint
+    type: hinge
+    range:
+    - -1000000.0
+    - 1000000.0
+  head_6:
+    body: head_6
+    joint: head_6_joint
+    joints:
+    - head_6_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.09
+  head_6_key_m:
+    body: head_6_key_m
+    joint: head_6_key_m_joint
+    joints:
+    - head_6_key_m_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0015
+  head_6_key_enter:
+    body: head_6_key_enter
+    joint: head_6_key_enter_joint
+    joints:
+    - head_6_key_enter_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0015
+  head_6_key_nav:
+    body: head_6_key_nav
+    joint: head_6_key_nav_joint
+    joints:
+    - head_6_key_nav_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0015
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: wtw_oxitopi
+  chem_id: CHEM-171
+  urdf: assets/chemlab/assets/expansion_batch04/t4_measure/wtw_oxitopi/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t4_measure/wtw_oxitopi/asset.contract.json

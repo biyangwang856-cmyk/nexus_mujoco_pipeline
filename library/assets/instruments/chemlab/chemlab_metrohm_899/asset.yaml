@@ -1,0 +1,68 @@
+id: chemlab_metrohm_899
+kind: instrument
+description: Karl Fischer coulometer (Metrohm 899 Coulometer) — CHEM-102 卡尔费休水分滴定仪
+  · Metrohm 899 Coulometer
+geometry:
+  type: chemlab
+tags:
+- chem-102
+- chemlab
+- coulometer
+- electrochemistry
+- fischer
+- karl
+- metrohm
+- text_menu
+- titration
+attributes:
+  chem_id: CHEM-102
+  maker: Metrohm
+  model: 899 Coulometer
+  domain_name: Electrochemistry & Titration
+  panel_ui: text_menu
+  n_joints: 11
+  size_m:
+  - 0.1436
+  - 0.2889
+  - 0.3373
+footprint:
+  half_size:
+  - 0.0718
+  - 0.1444
+placement:
+  support: table
+controls:
+  cell:
+    body: cell
+    joint: cell_joint
+    joints:
+    - cell_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.08
+  generator:
+    body: generator
+    joint: generator_joint
+    joints:
+    - generator_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.08
+  indicator:
+    body: indicator
+    joint: indicator_joint
+    joints:
+    - indicator_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.08
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: metrohm_899
+  chem_id: CHEM-102
+  urdf: assets/chemlab/assets/basic40_batch02/t4_measure/metrohm_899/model.urdf
+  contract: assets/chemlab/assets/basic40_batch02/t4_measure/metrohm_899/asset.contract.json

@@ -1,0 +1,87 @@
+id: chemlab_malvern_microcalpeaq
+kind: instrument
+description: Isothermal titration calorimeter (Malvern Panalytical MicroCal PEAQ-ITC)
+  — MicroCal PEAQ-ITC等温滴定量热仪（标准型，含洗涤模块）
+geometry:
+  type: chemlab
+tags:
+- assays
+- biochemical
+- calorimeter
+- chem-169
+- chemlab
+- isothermal
+- malvern
+- panalytical
+- titration
+- wet-chemistry
+attributes:
+  chem_id: CHEM-169
+  maker: Malvern Panalytical
+  model: MicroCal PEAQ-ITC
+  domain_name: Biochemical & Wet-Chemistry Assays
+  panel_ui: none
+  n_joints: 5
+  size_m:
+  - 0.43
+  - 0.377
+  - 0.3688
+footprint:
+  half_size:
+  - 0.215
+  - 0.1885
+placement:
+  support: table
+controls:
+  wash_power_switch:
+    body: wash_power_switch
+    joint: wash_power_switch_joint
+    joints:
+    - wash_power_switch_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.002
+  pipette_carriage:
+    body: pipette_carriage
+    joint: pipette_carriage_joint
+    joints:
+    - pipette_carriage_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.096
+  pipette_arm:
+    body: pipette_arm
+    joint: pipette_arm_joint
+    joints:
+    - pipette_arm_joint
+    type: hinge
+    range:
+    - 0.0
+    - 2.2986
+  plunger_rod:
+    body: plunger_rod
+    joint: plunger_rod_joint
+    joints:
+    - plunger_rod_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.06
+  power_switch:
+    body: power_switch
+    joint: power_switch_joint
+    joints:
+    - power_switch_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.002
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: malvern_microcalpeaq
+  chem_id: CHEM-169
+  urdf: assets/chemlab/assets/expansion_batch04/t4_measure/malvern_microcalpeaq/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t4_measure/malvern_microcalpeaq/asset.contract.json

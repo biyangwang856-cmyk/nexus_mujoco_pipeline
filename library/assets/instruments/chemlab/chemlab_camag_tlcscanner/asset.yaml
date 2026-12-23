@@ -1,0 +1,67 @@
+id: chemlab_camag_tlcscanner
+kind: instrument
+description: TLC scanner (densitometer) (CAMAG TLC Scanner 4) — CAMAG TLC Scanner
+  4 薄层色谱扫描仪
+geometry:
+  type: chemlab
+tags:
+- camag
+- chem-092
+- chemlab
+- chromatography
+- densitometer
+- electrophoresis
+- scanner
+- tlc
+attributes:
+  chem_id: CHEM-092
+  maker: CAMAG
+  model: TLC Scanner 4
+  domain_name: Chromatography & Electrophoresis
+  panel_ui: none
+  n_joints: 11
+  size_m:
+  - 0.59
+  - 0.65
+  - 0.367
+footprint:
+  half_size:
+  - 0.295
+  - 0.325
+placement:
+  support: table
+controls:
+  door:
+    body: door
+    joint: door_joint
+    joints:
+    - door_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.248
+  stage_carriage:
+    body: stage_carriage
+    joint: stage_carriage_joint
+    joints:
+    - stage_carriage_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.2
+  stage:
+    body: stage
+    joint: stage_joint
+    joints:
+    - stage_joint
+    type: slide
+    range:
+    - -0.185
+    - 0.21
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: camag_tlcscanner
+  chem_id: CHEM-092
+  urdf: assets/chemlab/assets/expansion_batch03/t3_analytical/camag_tlcscanner/model.urdf
+  contract: assets/chemlab/assets/expansion_batch03/t3_analytical/camag_tlcscanner/asset.contract.json

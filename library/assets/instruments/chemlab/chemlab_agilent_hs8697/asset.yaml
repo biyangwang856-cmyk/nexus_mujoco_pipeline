@@ -1,0 +1,70 @@
+id: chemlab_agilent_hs8697
+kind: instrument
+description: Headspace autosampler (48-vial tray) (Agilent 8697) — CHEM-108 Agilent
+  8697 顶空自动进样器（48 位托盘）
+geometry:
+  type: chemlab
+tags:
+- 48-vial
+- agilent
+- analytical
+- autosampler
+- chem-108
+- chemlab
+- headspace
+- interfaces
+- sampling
+- touchscreen
+- tray
+attributes:
+  chem_id: CHEM-108
+  maker: Agilent
+  model: '8697'
+  domain_name: Analytical Sampling & Interfaces
+  panel_ui: touchscreen
+  n_joints: 3
+  size_m:
+  - 0.599
+  - 0.7305
+  - 0.8
+footprint:
+  half_size:
+  - 0.2995
+  - 0.3653
+placement:
+  support: table
+controls:
+  lid_hinge:
+    body: lid_hinge
+    joint: lid_hinge_joint
+    joints:
+    - lid_hinge_joint
+    type: hinge
+    range:
+    - -3.14159
+    - 3.14159
+  park_button:
+    body: park_button
+    joint: park_button_joint
+    joints:
+    - park_button_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0015
+  power_switch:
+    body: power_switch
+    joint: power_switch_joint
+    joints:
+    - power_switch_joint
+    type: hinge
+    range:
+    - -0.15
+    - 0.15
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: agilent_hs8697
+  chem_id: CHEM-108
+  urdf: assets/chemlab/assets/basic40_batch02/t3_analytical/agilent_hs8697/model.urdf
+  contract: assets/chemlab/assets/basic40_batch02/t3_analytical/agilent_hs8697/asset.contract.json

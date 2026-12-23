@@ -1,0 +1,69 @@
+id: chemlab_thinky_are310s
+kind: instrument
+description: Planetary centrifugal mixer (THINKY ARE-310) — THINKY ARE-310S-UL行星离心混合脱泡机
+geometry:
+  type: chemlab
+tags:
+- centrifugal
+- chem-045
+- chemlab
+- digestion
+- mixer
+- parameter_cycle
+- planetary
+- prep
+- sample
+- solid
+- thinky
+attributes:
+  chem_id: CHEM-045
+  maker: THINKY
+  model: ARE-310
+  domain_name: Digestion & Solid Sample Prep
+  panel_ui: parameter_cycle
+  n_joints: 10
+  size_m:
+  - 0.4279
+  - 0.336
+  - 0.3808
+footprint:
+  half_size:
+  - 0.214
+  - 0.168
+placement:
+  support: table
+controls:
+  rotor:
+    body: rotor
+    joint: rotor_joint
+    joints:
+    - rotor_joint
+    type: hinge
+    range:
+    - 0.0
+    - 6.28319
+  cup_holder:
+    body: cup_holder
+    joint: cup_holder_joint
+    joints:
+    - cup_holder_joint
+    type: hinge
+    range:
+    - -6.28319
+    - 0.0
+  lid:
+    body: lid
+    joint: lid_joint
+    joints:
+    - lid_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.5
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: thinky_are310s
+  chem_id: CHEM-045
+  urdf: assets/chemlab/assets/expansion_batch03/t1_thermal/thinky_are310s/model.urdf
+  contract: assets/chemlab/assets/expansion_batch03/t1_thermal/thinky_are310s/asset.contract.json

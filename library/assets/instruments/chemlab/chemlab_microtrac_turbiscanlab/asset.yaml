@@ -1,0 +1,86 @@
+id: chemlab_microtrac_turbiscanlab
+kind: instrument
+description: Dispersion stability analyzer (Microtrac TURBISCAN LAB) — Microtrac TURBISCAN
+  LAB 分散体系稳定性分析仪
+geometry:
+  type: chemlab
+tags:
+- analyzer
+- chem-126
+- chemlab
+- dispersion
+- interfaces
+- microtrac
+- particles
+- pores
+- stability
+attributes:
+  chem_id: CHEM-126
+  maker: Microtrac
+  model: TURBISCAN LAB
+  domain_name: Particles, Pores & Interfaces
+  panel_ui: none
+  n_joints: 5
+  size_m:
+  - 0.26
+  - 0.28
+  - 0.25
+footprint:
+  half_size:
+  - 0.13
+  - 0.14
+placement:
+  support: table
+controls:
+  sample_cell:
+    body: sample_cell
+    joint: sample_cell_joint
+    joints:
+    - sample_cell_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.105
+  lid:
+    body: lid
+    joint: lid_joint
+    joints:
+    - lid_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.03
+  scan_head:
+    body: scan_head
+    joint: scan_head_joint
+    joints:
+    - scan_head_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.055
+  service_cover:
+    body: service_cover
+    joint: service_cover_joint
+    joints:
+    - service_cover_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.06
+  power_switch:
+    body: power_switch
+    joint: power_switch_joint
+    joints:
+    - power_switch_joint
+    type: hinge
+    range:
+    - 0.0
+    - 0.28
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: microtrac_turbiscanlab
+  chem_id: CHEM-126
+  urdf: assets/chemlab/assets/expansion_batch03/t4_measure/microtrac_turbiscanlab/model.urdf
+  contract: assets/chemlab/assets/expansion_batch03/t4_measure/microtrac_turbiscanlab/asset.contract.json

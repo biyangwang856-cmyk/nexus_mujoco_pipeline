@@ -1,0 +1,49 @@
+id: chemlab_hach_dr6000
+kind: instrument
+description: UV-Vis spectrophotometer (Hach DR6000) — Hach DR6000 紫外可见分光光度计
+geometry:
+  type: chemlab
+tags:
+- chem-071
+- chemlab
+- hach
+- molecular
+- spectrophotometer
+- spectroscopy
+- structure
+- touchscreen
+- uv-vis
+attributes:
+  chem_id: CHEM-071
+  maker: Hach
+  model: DR6000
+  domain_name: Molecular Spectroscopy & Structure
+  panel_ui: touchscreen
+  n_joints: 1
+  size_m:
+  - 0.5
+  - 0.46
+  - 0.215
+footprint:
+  half_size:
+  - 0.25
+  - 0.23
+placement:
+  support: table
+controls:
+  lid_hinge:
+    body: lid_hinge_link
+    joint: lid_hinge
+    joints:
+    - lid_hinge
+    type: hinge
+    range:
+    - -3.14159
+    - 3.14159
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: hach_dr6000
+  chem_id: CHEM-071
+  urdf: assets/chemlab/assets/basic40_batch02/t3_analytical/hach_dr6000/model.urdf
+  contract: assets/chemlab/assets/basic40_batch02/t3_analytical/hach_dr6000/asset.contract.json

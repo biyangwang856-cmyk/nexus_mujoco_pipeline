@@ -1,0 +1,60 @@
+id: chemlab_bronkhorst_p702cv_5bar_gauge_n2
+kind: instrument
+description: Electronic back-pressure controller (Bronkhorst EL-PRESS P-702CV) — 电子背压控制器
+geometry:
+  type: chemlab
+tags:
+- automation
+- back-pressure
+- bronkhorst
+- chem-181
+- chemlab
+- controller
+- electronic
+- gas
+- liquid
+- parameter_cycle
+- supply
+attributes:
+  chem_id: CHEM-181
+  maker: Bronkhorst
+  model: EL-PRESS P-702CV
+  domain_name: Automation & Gas/Liquid Supply
+  panel_ui: parameter_cycle
+  n_joints: 2
+  size_m:
+  - 0.127
+  - 0.025
+  - 0.123
+footprint:
+  half_size:
+  - 0.0635
+  - 0.0125
+placement:
+  support: table
+controls:
+  valve_poppet:
+    body: valve_poppet
+    joint: valve_poppet_joint
+    joints:
+    - valve_poppet_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.003
+  multifunction_switch:
+    body: multifunction_switch
+    joint: multifunction_switch_joint
+    joints:
+    - multifunction_switch_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0005
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: bronkhorst_p702cv_5bar_gauge_n2
+  chem_id: CHEM-181
+  urdf: assets/chemlab/assets/basic40_batch02/t5_automation/bronkhorst_p702cv/model.urdf
+  contract: assets/chemlab/assets/basic40_batch02/t5_automation/bronkhorst_p702cv/asset.contract.json

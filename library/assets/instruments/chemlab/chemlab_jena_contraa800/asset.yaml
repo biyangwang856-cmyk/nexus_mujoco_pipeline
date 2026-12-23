@@ -1,0 +1,123 @@
+id: chemlab_jena_contraa800
+kind: instrument
+description: Atomic absorption spectrometer (Analytik Jena contrAA 800 D) — Analytik
+  Jena contrAA 800 D 原子吸收光谱仪
+geometry:
+  type: chemlab
+tags:
+- absorption
+- analytik
+- atomic
+- chem-081
+- chemlab
+- elemental
+- jena
+- mass
+- spectrometer
+- spectrometry
+attributes:
+  chem_id: CHEM-081
+  maker: Analytik Jena
+  model: contrAA 800 D
+  domain_name: Elemental & Mass Spectrometry
+  panel_ui: none
+  n_joints: 10
+  size_m:
+  - 1.1158
+  - 0.9825
+  - 0.625
+footprint:
+  half_size:
+  - 0.5579
+  - 0.4913
+placement:
+  support: table
+controls:
+  lamp_door:
+    body: lamp_door
+    joint: lamp_door_joint
+    joints:
+    - lamp_door_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.4
+  sample_door:
+    body: sample_door
+    joint: sample_door_joint
+    joints:
+    - sample_door_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.245
+  atomizer_swivel:
+    body: atomizer_swivel
+    joint: atomizer_swivel_joint
+    joints:
+    - atomizer_swivel_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.5708
+  furnace_jaw:
+    body: furnace_jaw
+    joint: furnace_jaw_joint
+    joints:
+    - furnace_jaw_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.5708
+  burner_lift:
+    body: burner_lift
+    joint: burner_lift_joint
+    joints:
+    - burner_lift_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.012
+  burner_head:
+    body: burner_head
+    joint: burner_head_joint
+    joints:
+    - burner_head_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.5708
+  sampler_tray:
+    body: sampler_tray
+    joint: sampler_tray_joint
+    joints:
+    - sampler_tray_joint
+    type: hinge
+    range:
+    - 0.0
+    - 6.28319
+  sampler_arm:
+    body: sampler_arm
+    joint: sampler_arm_joint
+    joints:
+    - sampler_arm_joint
+    type: hinge
+    range:
+    - 0.0
+    - 3.14159
+  sampler_probe:
+    body: sampler_probe
+    joint: sampler_probe_joint
+    joints:
+    - sampler_probe_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.1
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: jena_contraa800
+  chem_id: CHEM-081
+  urdf: assets/chemlab/assets/expansion_batch03/t3_analytical/jena_contraa800/model.urdf
+  contract: assets/chemlab/assets/expansion_batch03/t3_analytical/jena_contraa800/asset.contract.json

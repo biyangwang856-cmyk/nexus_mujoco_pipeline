@@ -1,0 +1,70 @@
+id: chemlab_pilodist_pilodist104
+kind: instrument
+description: High-efficiency lab fractional distillation unit (PILODIST PILODIST 104)
+  — PILODIST104高效实验室精馏装置6L90板规格
+geometry:
+  type: chemlab
+tags:
+- chem-037
+- chemlab
+- distillation
+- drying
+- extraction
+- fractional
+- high-efficiency
+- lab
+- pilodist
+- purification
+- unit
+attributes:
+  chem_id: CHEM-037
+  maker: PILODIST
+  model: PILODIST 104
+  domain_name: Extraction, Purification & Drying
+  panel_ui: none
+  n_joints: 4
+  size_m:
+  - 1.6
+  - 0.5
+  - 2.7
+footprint:
+  half_size:
+  - 0.8
+  - 0.25
+placement:
+  support: table
+controls:
+  bath_lift:
+    body: bath_lift
+    joint: bath_lift_joint
+    joints:
+    - bath_lift_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.15
+  reflux_plunger:
+    body: reflux_plunger
+    joint: reflux_plunger_joint
+    joints:
+    - reflux_plunger_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.006
+  collector_selector:
+    body: collector_selector
+    joint: collector_selector_joint
+    joints:
+    - collector_selector_joint
+    type: hinge
+    range:
+    - 0.0
+    - 5.23599
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: pilodist_pilodist104
+  chem_id: CHEM-037
+  urdf: assets/chemlab/assets/expansion_batch03/t2_vacuum/pilodist_pilodist104/model.urdf
+  contract: assets/chemlab/assets/expansion_batch03/t2_vacuum/pilodist_pilodist104/asset.contract.json

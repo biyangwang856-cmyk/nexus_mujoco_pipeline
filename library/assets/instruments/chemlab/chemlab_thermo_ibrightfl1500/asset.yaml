@@ -1,0 +1,71 @@
+id: chemlab_thermo_ibrightfl1500
+kind: instrument
+description: Gel & blot imager (Thermo Fisher Scientific iBright FL1500) — Thermo
+  Fisher Invitrogen iBright FL1500凝胶与印迹成像系统（产品册配置）
+geometry:
+  type: chemlab
+tags:
+- assays
+- biochemical
+- blot
+- chem-165
+- chemlab
+- fisher
+- gel
+- imager
+- scientific
+- thermo
+- touchscreen
+- wet-chemistry
+attributes:
+  chem_id: CHEM-165
+  maker: Thermo Fisher Scientific
+  model: iBright FL1500
+  domain_name: Biochemical & Wet-Chemistry Assays
+  panel_ui: touchscreen
+  n_joints: 3
+  size_m:
+  - 0.38
+  - 0.68
+  - 0.6
+footprint:
+  half_size:
+  - 0.19
+  - 0.34
+placement:
+  support: table
+controls:
+  sample_drawer:
+    body: sample_drawer
+    joint: sample_drawer_joint
+    joints:
+    - sample_drawer_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.3
+  sample_stage:
+    body: sample_stage
+    joint: sample_stage_joint
+    joints:
+    - sample_stage_joint
+    type: hinge
+    range:
+    - -0.17453
+    - 0.17453
+  switch_power:
+    body: switch_power
+    joint: switch_power_joint
+    joints:
+    - switch_power_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.002
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: thermo_ibrightfl1500
+  chem_id: CHEM-165
+  urdf: assets/chemlab/assets/expansion_batch03/t4_measure/thermo_ibrightfl1500/model.urdf
+  contract: assets/chemlab/assets/expansion_batch03/t4_measure/thermo_ibrightfl1500/asset.contract.json

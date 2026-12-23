@@ -1,0 +1,61 @@
+id: chemlab_scp_digiprepms
+kind: instrument
+description: Graphite block digestion system (SCP SCIENCE DigiPREP MS) — SCP SCIENCE
+  DigiPREP MS 010-500-205 石墨块消解仪
+geometry:
+  type: chemlab
+tags:
+- block
+- chem-039
+- chemlab
+- digestion
+- graphite
+- prep
+- sample
+- science
+- scp
+- solid
+- system
+attributes:
+  chem_id: CHEM-039
+  maker: SCP SCIENCE
+  model: DigiPREP MS
+  domain_name: Digestion & Solid Sample Prep
+  panel_ui: none
+  n_joints: 2
+  size_m:
+  - 0.49
+  - 0.4006
+  - 0.18
+footprint:
+  half_size:
+  - 0.245
+  - 0.2003
+placement:
+  support: table
+controls:
+  rack_left:
+    body: rack_left
+    joint: rack_left_joint
+    joints:
+    - rack_left_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.12
+  rack_right:
+    body: rack_right
+    joint: rack_right_joint
+    joints:
+    - rack_right_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.12
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: scp_digiprepms
+  chem_id: CHEM-039
+  urdf: assets/chemlab/assets/expansion_batch03/t1_thermal/scp_digiprepms/model.urdf
+  contract: assets/chemlab/assets/expansion_batch03/t1_thermal/scp_digiprepms/asset.contract.json

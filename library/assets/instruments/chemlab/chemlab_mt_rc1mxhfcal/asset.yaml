@@ -1,0 +1,88 @@
+id: chemlab_mt_rc1mxhfcal
+kind: instrument
+description: Heat-flow reaction calorimeter (METTLER TOLEDO RC1mx + HFCal) — METTLER
+  TOLEDO RC1mx + HFCal 热流式反应量热系统（标准转矩搅拌器）
+geometry:
+  type: chemlab
+tags:
+- calorimeter
+- chem-149
+- chemlab
+- heat-flow
+- mechanical
+- mettler
+- reaction
+- thermal
+- toledo
+- touchscreen
+- transport
+attributes:
+  chem_id: CHEM-149
+  maker: METTLER TOLEDO
+  model: RC1mx + HFCal
+  domain_name: Thermal, Mechanical & Transport
+  panel_ui: touchscreen
+  n_joints: 5
+  size_m:
+  - 0.951
+  - 0.705
+  - 1.1805
+footprint:
+  half_size:
+  - 0.4755
+  - 0.3525
+placement:
+  support: table
+controls:
+  button_power:
+    body: button_power
+    joint: button_power_joint
+    joints:
+    - button_power_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0015
+  button_stirrer:
+    body: button_stirrer
+    joint: button_stirrer_joint
+    joints:
+    - button_stirrer_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0015
+  drain_valve_handle:
+    body: drain_valve_handle
+    joint: drain_valve_handle_joint
+    joints:
+    - drain_valve_handle_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.5708
+  stirrer_shaft:
+    body: stirrer_shaft
+    joint: stirrer_shaft_joint
+    joints:
+    - stirrer_shaft_joint
+    type: hinge
+    range:
+    - 0.0
+    - 6.28319
+  button_emergency:
+    body: button_emergency
+    joint: button_emergency_joint
+    joints:
+    - button_emergency_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0015
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: mt_rc1mxhfcal
+  chem_id: CHEM-149
+  urdf: assets/chemlab/assets/expansion_batch04/t1_thermal/mt_rc1mxhfcal/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t1_thermal/mt_rc1mxhfcal/asset.contract.json

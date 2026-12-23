@@ -1,0 +1,59 @@
+id: chemlab_ika_t25
+kind: instrument
+description: Rotor–stator disperser (IKA T 25 digital ULTRA-TURRAX) — IKA T25digital转子定子分散机
+geometry:
+  type: chemlab
+tags:
+- chem-043
+- chemlab
+- digestion
+- disperser
+- ika
+- prep
+- rotor
+- sample
+- solid
+- stator
+attributes:
+  chem_id: CHEM-043
+  maker: IKA
+  model: T 25 digital ULTRA-TURRAX
+  domain_name: Digestion & Solid Sample Prep
+  panel_ui: none
+  n_joints: 4
+  size_m:
+  - 0.32
+  - 0.3
+  - 0.628
+footprint:
+  half_size:
+  - 0.16
+  - 0.15
+placement:
+  support: table
+controls:
+  drive:
+    body: drive
+    joint: drive_joint
+    joints:
+    - drive_joint
+    type: slide
+    range:
+    - -0.01842
+    - 0.05
+  rotor:
+    body: rotor
+    joint: rotor_joint
+    joints:
+    - rotor_joint
+    type: hinge
+    range:
+    - 0.0
+    - 6.28319
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: ika_t25
+  chem_id: CHEM-043
+  urdf: assets/chemlab/assets/expansion_batch03/t1_thermal/ika_t25/model.urdf
+  contract: assets/chemlab/assets/expansion_batch03/t1_thermal/ika_t25/asset.contract.json

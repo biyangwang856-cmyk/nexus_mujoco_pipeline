@@ -1,0 +1,105 @@
+id: chemlab_antonpaar_poremaster60
+kind: instrument
+description: Mercury intrusion porosimeter (Anton Paar PoreMaster 60) — Anton Paar
+  PoreMaster 60 标准型压汞孔隙率分析仪
+geometry:
+  type: chemlab
+tags:
+- anton
+- chem-116
+- chemlab
+- interfaces
+- intrusion
+- mercury
+- paar
+- particles
+- pores
+- porosimeter
+attributes:
+  chem_id: CHEM-116
+  maker: Anton Paar
+  model: PoreMaster 60
+  domain_name: Particles, Pores & Interfaces
+  panel_ui: none
+  n_joints: 7
+  size_m:
+  - 0.5272
+  - 0.6665
+  - 0.7865
+footprint:
+  half_size:
+  - 0.2636
+  - 0.3332
+placement:
+  support: table
+controls:
+  guard0:
+    body: guard0
+    joint: guard0_joint
+    joints:
+    - guard0_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.4
+  guard1:
+    body: guard1
+    joint: guard1_joint
+    joints:
+    - guard1_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.4
+  hp_cap:
+    body: hp_cap
+    joint: hp_cap_joint
+    joints:
+    - hp_cap_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.19
+  cell_x:
+    body: cell_x
+    joint: cell_x_joint
+    joints:
+    - cell_x_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.328
+  cell_y:
+    body: cell_y
+    joint: cell_y_joint
+    joints:
+    - cell_y_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.185
+  cell_z:
+    body: cell_z
+    joint: cell_z_joint
+    joints:
+    - cell_z_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.265
+  power_switch:
+    body: power_switch
+    joint: power_switch_joint
+    joints:
+    - power_switch_joint
+    type: hinge
+    range:
+    - 0.0
+    - 0.32
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: antonpaar_poremaster60
+  chem_id: CHEM-116
+  urdf: assets/chemlab/assets/expansion_batch03/t4_measure/antonpaar_poremaster60/model.urdf
+  contract: assets/chemlab/assets/expansion_batch03/t4_measure/antonpaar_poremaster60/asset.contract.json

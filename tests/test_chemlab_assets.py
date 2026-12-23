@@ -192,3 +192,14 @@ def test_compose_scene_with_chemlab_instrument(tmp_path):
     xml, meta = SceneCompiler(registry).compile(scene, tmp_path / "composed", seed=3)
     assert xml.is_file()
     assert all(meta["gates"].values())
+
+
+@pytest.mark.assets("chemlab")
+def test_all_203_registered_chemlab_instruments_compile_in_mujoco():
+    registry = AssetRegistry()
+    chemlab_assets = [a for a in registry.list("instrument") if a.geometry.get("type") == "chemlab"]
+    assert len(chemlab_assets) == 203
+    for spec in chemlab_assets:
+        model = chemlab_spec(spec).compile()
+        assert model.nbody > 1 and model.ngeom > 1
+

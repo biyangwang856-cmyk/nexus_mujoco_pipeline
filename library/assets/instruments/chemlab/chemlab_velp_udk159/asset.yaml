@@ -1,0 +1,72 @@
+id: chemlab_velp_udk159
+kind: instrument
+description: Automatic Kjeldahl distillation & titration unit (VELP UDK 159) — VELP
+  UDK159自动蒸汽蒸馏滴定仪
+geometry:
+  type: chemlab
+tags:
+- automatic
+- chem-048
+- chemlab
+- digestion
+- distillation
+- kjeldahl
+- prep
+- sample
+- solid
+- titration
+- touchscreen
+- unit
+- velp
+attributes:
+  chem_id: CHEM-048
+  maker: VELP
+  model: UDK 159
+  domain_name: Digestion & Solid Sample Prep
+  panel_ui: touchscreen
+  n_joints: 6
+  size_m:
+  - 0.3893
+  - 0.4175
+  - 0.78
+footprint:
+  half_size:
+  - 0.1946
+  - 0.2087
+placement:
+  support: table
+controls:
+  tube_holder:
+    body: tube_holder
+    joint: tube_holder_joint
+    joints:
+    - tube_holder_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.012
+  door:
+    body: door
+    joint: door_joint
+    joints:
+    - door_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.8
+  lever:
+    body: lever
+    joint: lever_joint
+    joints:
+    - lever_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.2
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: velp_udk159
+  chem_id: CHEM-048
+  urdf: assets/chemlab/assets/expansion_batch03/t1_thermal/velp_udk159/model.urdf
+  contract: assets/chemlab/assets/expansion_batch03/t1_thermal/velp_udk159/asset.contract.json

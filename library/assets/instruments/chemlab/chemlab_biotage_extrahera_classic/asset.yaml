@@ -1,0 +1,51 @@
+id: chemlab_biotage_extrahera_classic
+kind: instrument
+description: Automated solid-phase extraction workstation (Biotage Extrahera Classic)
+  — Biotage Extrahera Classic 自动固相萃取工作站
+geometry:
+  type: chemlab
+tags:
+- automated
+- biotage
+- chem-031
+- chemlab
+- drying
+- extraction
+- purification
+- solid-phase
+- touchscreen
+- workstation
+attributes:
+  chem_id: CHEM-031
+  maker: Biotage
+  model: Extrahera Classic
+  domain_name: Extraction, Purification & Drying
+  panel_ui: touchscreen
+  n_joints: 1
+  size_m:
+  - 0.86
+  - 0.57
+  - 0.73
+footprint:
+  half_size:
+  - 0.43
+  - 0.285
+placement:
+  support: table
+controls:
+  mains_switch:
+    body: mains_switch
+    joint: mains_switch_joint
+    joints:
+    - mains_switch_joint
+    type: hinge
+    range:
+    - -0.15
+    - 0.15
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: biotage_extrahera_classic
+  chem_id: CHEM-031
+  urdf: assets/chemlab/assets/basic40_batch02/t2_vacuum/biotage_extrahera/model.urdf
+  contract: assets/chemlab/assets/basic40_batch02/t2_vacuum/biotage_extrahera/asset.contract.json

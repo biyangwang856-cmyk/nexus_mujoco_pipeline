@@ -1,0 +1,73 @@
+id: chemlab_malvern_leneo
+kind: instrument
+description: Automated fusion bead maker (Malvern Panalytical / Claisse LeNeo) — Malvern
+  Panalytical Claisse LeNeo自动熔融制样仪
+geometry:
+  type: chemlab
+tags:
+- automated
+- bead
+- chem-050
+- chemlab
+- claisse
+- digestion
+- fusion
+- maker
+- malvern
+- panalytical
+- prep
+- sample
+- solid
+- touchscreen
+attributes:
+  chem_id: CHEM-050
+  maker: Malvern Panalytical / Claisse
+  model: LeNeo
+  domain_name: Digestion & Solid Sample Prep
+  panel_ui: touchscreen
+  n_joints: 6
+  size_m:
+  - 0.5563
+  - 0.5737
+  - 0.52
+footprint:
+  half_size:
+  - 0.2782
+  - 0.2868
+placement:
+  support: table
+controls:
+  pour_axis:
+    body: pour_axis
+    joint: pour_axis_joint
+    joints:
+    - pour_axis_joint
+    type: hinge
+    range:
+    - 0.0
+    - 2.3
+  rocker:
+    body: rocker
+    joint: rocker_joint
+    joints:
+    - rocker_joint
+    type: hinge
+    range:
+    - -0.35
+    - 0.35
+  door:
+    body: door
+    joint: door_joint
+    joints:
+    - door_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.6
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: malvern_leneo
+  chem_id: CHEM-050
+  urdf: assets/chemlab/assets/expansion_batch03/t1_thermal/malvern_leneo/model.urdf
+  contract: assets/chemlab/assets/expansion_batch03/t1_thermal/malvern_leneo/asset.contract.json

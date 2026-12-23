@@ -1,0 +1,88 @@
+id: chemlab_ta_dsc2500
+kind: instrument
+description: Differential scanning calorimeter (TA Instruments DSC 2500) — TA Instruments
+  DSC 2500 差示扫描量热仪
+geometry:
+  type: chemlab
+tags:
+- calorimeter
+- chem-131
+- chemlab
+- differential
+- instruments
+- mechanical
+- scanning
+- ta
+- thermal
+- touchscreen
+- transport
+attributes:
+  chem_id: CHEM-131
+  maker: TA Instruments
+  model: DSC 2500
+  domain_name: Thermal, Mechanical & Transport
+  panel_ui: touchscreen
+  n_joints: 5
+  size_m:
+  - 0.53
+  - 0.51
+  - 0.61
+footprint:
+  half_size:
+  - 0.265
+  - 0.255
+placement:
+  support: table
+controls:
+  sampler_x:
+    body: sampler_x
+    joint: sampler_x_joint
+    joints:
+    - sampler_x_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.33
+  sampler_y:
+    body: sampler_y
+    joint: sampler_y_joint
+    joints:
+    - sampler_y_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.11
+  sampler_z:
+    body: sampler_z
+    joint: sampler_z_joint
+    joints:
+    - sampler_z_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.06
+  lid:
+    body: lid
+    joint: lid_joint
+    joints:
+    - lid_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.06
+  power_switch:
+    body: power_switch
+    joint: power_switch_joint
+    joints:
+    - power_switch_joint
+    type: hinge
+    range:
+    - 0.0
+    - 0.28
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: ta_dsc2500
+  chem_id: CHEM-131
+  urdf: assets/chemlab/assets/expansion_batch03/t1_thermal/ta_dsc2500/model.urdf
+  contract: assets/chemlab/assets/expansion_batch03/t1_thermal/ta_dsc2500/asset.contract.json

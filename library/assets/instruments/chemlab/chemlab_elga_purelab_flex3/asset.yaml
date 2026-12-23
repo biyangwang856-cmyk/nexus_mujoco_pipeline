@@ -1,0 +1,51 @@
+id: chemlab_elga_purelab_flex3
+kind: instrument
+description: Lab ultrapure water system (ELGA LabWater PURELAB flex 3) — 实验室超纯水系统
+geometry:
+  type: chemlab
+tags:
+- chem-190
+- chemlab
+- elga
+- environment
+- lab
+- labwater
+- system
+- text_menu
+- ultrapure
+- utilities
+- water
+attributes:
+  chem_id: CHEM-190
+  maker: ELGA LabWater
+  model: PURELAB flex 3
+  domain_name: Lab Environment & Utilities
+  panel_ui: text_menu
+  n_joints: 6
+  size_m:
+  - 0.236
+  - 0.47
+  - 0.9
+footprint:
+  half_size:
+  - 0.118
+  - 0.235
+placement:
+  support: table
+controls:
+  arm:
+    body: adjustable_arm
+    joint: arm_joint
+    joints:
+    - arm_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.12
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: elga_purelab_flex3
+  chem_id: CHEM-190
+  urdf: assets/chemlab/assets/basic40_batch02/t2_vacuum/elga_purelab_flex3/model.urdf
+  contract: assets/chemlab/assets/basic40_batch02/t2_vacuum/elga_purelab_flex3/asset.contract.json

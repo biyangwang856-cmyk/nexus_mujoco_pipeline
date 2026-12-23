@@ -1,0 +1,116 @@
+id: chemlab_antonpaar_autosorb6100
+kind: instrument
+description: Gas physisorption surface-area & pore analyzer (Anton Paar Autosorb 6100)
+  — Anton Paar Autosorb 6100 气体物理吸附比表面积与孔径分析仪
+geometry:
+  type: chemlab
+tags:
+- analyzer
+- anton
+- chem-115
+- chemlab
+- gas
+- interfaces
+- paar
+- particles
+- physisorption
+- pore
+- pores
+- surface-area
+attributes:
+  chem_id: CHEM-115
+  maker: Anton Paar
+  model: Autosorb 6100
+  domain_name: Particles, Pores & Interfaces
+  panel_ui: none
+  n_joints: 8
+  size_m:
+  - 0.8056
+  - 0.712
+  - 1.079
+footprint:
+  half_size:
+  - 0.4028
+  - 0.356
+placement:
+  support: table
+controls:
+  sample_0:
+    body: sample_0
+    joint: sample_0_joint
+    joints:
+    - sample_0_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.18
+  sample_1:
+    body: sample_1
+    joint: sample_1_joint
+    joints:
+    - sample_1_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.18
+  sample_2:
+    body: sample_2
+    joint: sample_2_joint
+    joints:
+    - sample_2_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.18
+  dewar_lift:
+    body: dewar_lift
+    joint: dewar_lift_joint
+    joints:
+    - dewar_lift_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.29
+  guard:
+    body: guard
+    joint: guard_joint
+    joints:
+    - guard_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.5
+  heater_0:
+    body: heater_0
+    joint: heater_0_joint
+    joints:
+    - heater_0_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.16
+  heater_1:
+    body: heater_1
+    joint: heater_1_joint
+    joints:
+    - heater_1_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.16
+  power_switch:
+    body: power_switch
+    joint: power_switch_joint
+    joints:
+    - power_switch_joint
+    type: hinge
+    range:
+    - 0.0
+    - 0.6
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: antonpaar_autosorb6100
+  chem_id: CHEM-115
+  urdf: assets/chemlab/assets/expansion_batch03/t4_measure/antonpaar_autosorb6100/model.urdf
+  contract: assets/chemlab/assets/expansion_batch03/t4_measure/antonpaar_autosorb6100/asset.contract.json

@@ -1,0 +1,69 @@
+id: chemlab_ika_c6000
+kind: instrument
+description: Oxygen bomb calorimeter (IKA C 6000 isoperibol) — IKA C 6000 isoperibol
+  氧弹量热仪（Package 2/12：C 6000主机+C 6012耐卤素氧弹）
+geometry:
+  type: chemlab
+tags:
+- bomb
+- calorimeter
+- chem-150
+- chemlab
+- ika
+- mechanical
+- oxygen
+- thermal
+- touchscreen
+- transport
+attributes:
+  chem_id: CHEM-150
+  maker: IKA
+  model: C 6000 isoperibol
+  domain_name: Thermal, Mechanical & Transport
+  panel_ui: touchscreen
+  n_joints: 3
+  size_m:
+  - 0.5053
+  - 0.4768
+  - 0.4253
+footprint:
+  half_size:
+  - 0.2526
+  - 0.2384
+placement:
+  support: table
+controls:
+  mains_switch:
+    body: mains_switch
+    joint: mains_switch_joint
+    joints:
+    - mains_switch_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0015
+  cover_shell:
+    body: cover_shell
+    joint: cover_shell_joint
+    joints:
+    - cover_shell_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.195
+  stirrer_shaft:
+    body: stirrer_shaft
+    joint: stirrer_shaft_joint
+    joints:
+    - stirrer_shaft_joint
+    type: hinge
+    range:
+    - 0.0
+    - 6.28319
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: ika_c6000
+  chem_id: CHEM-150
+  urdf: assets/chemlab/assets/expansion_batch03/t1_thermal/ika_c6000/model.urdf
+  contract: assets/chemlab/assets/expansion_batch03/t1_thermal/ika_c6000/asset.contract.json

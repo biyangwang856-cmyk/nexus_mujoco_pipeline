@@ -1,0 +1,98 @@
+id: chemlab_surface_dvsresolution
+kind: instrument
+description: Dynamic vapour sorption analyzer (Surface Measurement Systems DVS Resolution)
+  — Surface Measurement Systems DVS Resolution 动态蒸气吸附仪（低质量天平）
+geometry:
+  type: chemlab
+tags:
+- analyzer
+- chem-123
+- chemlab
+- dynamic
+- interfaces
+- measurement
+- particles
+- pores
+- sorption
+- surface
+- systems
+- vapour
+attributes:
+  chem_id: CHEM-123
+  maker: Surface Measurement Systems
+  model: DVS Resolution
+  domain_name: Particles, Pores & Interfaces
+  panel_ui: none
+  n_joints: 6
+  size_m:
+  - 0.52
+  - 0.61
+  - 0.98
+footprint:
+  half_size:
+  - 0.26
+  - 0.305
+placement:
+  support: table
+controls:
+  power_switch:
+    body: power_switch
+    joint: power_switch_joint
+    joints:
+    - power_switch_joint
+    type: hinge
+    range:
+    - 0.0
+    - 0.28
+  door:
+    body: door
+    joint: door_joint
+    joints:
+    - door_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.75
+  service_cover:
+    body: service_cover
+    joint: service_cover_joint
+    joints:
+    - service_cover_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.1
+  reservoir_cap:
+    body: reservoir_cap
+    joint: reservoir_cap_joint
+    joints:
+    - reservoir_cap_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.045
+  chamber:
+    body: chamber
+    joint: chamber_joint
+    joints:
+    - chamber_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.135
+  reference_chamber:
+    body: reference_chamber
+    joint: reference_chamber_joint
+    joints:
+    - reference_chamber_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.135
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: surface_dvsresolution
+  chem_id: CHEM-123
+  urdf: assets/chemlab/assets/expansion_batch03/t4_measure/surface_dvsresolution/model.urdf
+  contract: assets/chemlab/assets/expansion_batch03/t4_measure/surface_dvsresolution/asset.contract.json

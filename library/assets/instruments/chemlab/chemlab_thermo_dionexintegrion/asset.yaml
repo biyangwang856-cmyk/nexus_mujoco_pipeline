@@ -1,0 +1,60 @@
+id: chemlab_thermo_dionexintegrion
+kind: instrument
+description: Ion chromatograph (Thermo Fisher Scientific Dionex Integrion HPIC) —
+  Thermo Scientific Dionex Integrion HPIC 离子色谱仪
+geometry:
+  type: chemlab
+tags:
+- chem-098
+- chemlab
+- chromatograph
+- chromatography
+- electrophoresis
+- fisher
+- ion
+- scientific
+- thermo
+- touchscreen
+attributes:
+  chem_id: CHEM-098
+  maker: Thermo Fisher Scientific
+  model: Dionex Integrion HPIC
+  domain_name: Chromatography & Electrophoresis
+  panel_ui: touchscreen
+  n_joints: 3
+  size_m:
+  - 0.3
+  - 0.577
+  - 0.625
+footprint:
+  half_size:
+  - 0.15
+  - 0.2885
+placement:
+  support: table
+controls:
+  main_door:
+    body: main_door
+    joint: main_door_joint
+    joints:
+    - main_door_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.91986
+  display_door:
+    body: display_door
+    joint: display_door_joint
+    joints:
+    - display_door_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.65806
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: thermo_dionexintegrion
+  chem_id: CHEM-098
+  urdf: assets/chemlab/assets/expansion_batch03/t3_analytical/thermo_dionexintegrion/model.urdf
+  contract: assets/chemlab/assets/expansion_batch03/t3_analytical/thermo_dionexintegrion/asset.contract.json

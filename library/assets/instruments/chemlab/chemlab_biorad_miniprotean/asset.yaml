@@ -1,0 +1,114 @@
+id: chemlab_biorad_miniprotean
+kind: instrument
+description: Gel electrophoresis system (Bio-Rad Mini-PROTEAN Tetra + power supply)
+  — Bio-Rad Mini-PROTEAN Tetra垂直电泳槽（电极模块，可加陪伴模块运行1–4块胶）+ PowerPac Basic电源
+geometry:
+  type: chemlab
+tags:
+- assays
+- bio-rad
+- biochemical
+- chem-164
+- chemlab
+- electrophoresis
+- gel
+- parameter_cycle
+- system
+- wet-chemistry
+attributes:
+  chem_id: CHEM-164
+  maker: Bio-Rad
+  model: Mini-PROTEAN Tetra + power supply
+  domain_name: Biochemical & Wet-Chemistry Assays
+  panel_ui: parameter_cycle
+  n_joints: 8
+  size_m:
+  - 0.41
+  - 0.289
+  - 0.1993
+footprint:
+  half_size:
+  - 0.205
+  - 0.1445
+placement:
+  support: table
+controls:
+  key_display_mode:
+    body: key_display_mode
+    joint: key_display_mode_joint
+    joints:
+    - key_display_mode_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0012
+  key_up:
+    body: key_up
+    joint: key_up_joint
+    joints:
+    - key_up_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0012
+  key_down:
+    body: key_down
+    joint: key_down_joint
+    joints:
+    - key_down_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0012
+  key_stop:
+    body: key_stop
+    joint: key_stop_joint
+    joints:
+    - key_stop_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0012
+  key_run_pause:
+    body: key_run_pause
+    joint: key_run_pause_joint
+    joints:
+    - key_run_pause_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0012
+  key_constant:
+    body: key_constant
+    joint: key_constant_joint
+    joints:
+    - key_constant_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0012
+  switch_power:
+    body: switch_power
+    joint: switch_power_joint
+    joints:
+    - switch_power_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.002
+  lid:
+    body: lid
+    joint: lid_joint
+    joints:
+    - lid_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.12
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: biorad_miniprotean
+  chem_id: CHEM-164
+  urdf: assets/chemlab/assets/expansion_batch03/t4_measure/biorad_miniprotean/model.urdf
+  contract: assets/chemlab/assets/expansion_batch03/t4_measure/biorad_miniprotean/asset.contract.json

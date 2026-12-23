@@ -1,0 +1,68 @@
+id: chemlab_ika_ks4000
+kind: instrument
+description: Incubated orbital shaker (IKA KS 4000 i control) — IKA KS 4000 i control恒温轨道摇床
+geometry:
+  type: chemlab
+tags:
+- basic
+- chem-009
+- chemlab
+- handling
+- ika
+- incubated
+- metrology
+- orbital
+- sample
+- shaker
+attributes:
+  chem_id: CHEM-009
+  maker: IKA
+  model: KS 4000 i control
+  domain_name: Basic Metrology & Sample Handling
+  panel_ui: none
+  n_joints: 14
+  size_m:
+  - 0.58
+  - 0.75
+  - 0.52
+footprint:
+  half_size:
+  - 0.29
+  - 0.375
+placement:
+  support: table
+controls:
+  orbit_x:
+    body: orbit_x
+    joint: orbit_x_joint
+    joints:
+    - orbit_x_joint
+    type: slide
+    range:
+    - -0.01
+    - 0.01
+  platform:
+    body: platform
+    joint: platform_joint
+    joints:
+    - platform_joint
+    type: slide
+    range:
+    - -0.01
+    - 0.01
+  hood:
+    body: hood
+    joint: hood_joint
+    joints:
+    - hood_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.5708
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: ika_ks4000
+  chem_id: CHEM-009
+  urdf: assets/chemlab/assets/expansion_batch03/t4_measure/ika_ks4000/model.urdf
+  contract: assets/chemlab/assets/expansion_batch03/t4_measure/ika_ks4000/asset.contract.json

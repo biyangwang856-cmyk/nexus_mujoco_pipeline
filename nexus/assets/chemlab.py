@@ -52,6 +52,18 @@ def _obj_material(obj_path: Path) -> str | None:
     return None
 
 
+def _obj_has_valid_mesh(obj_path: Path) -> bool:
+    if not obj_path.is_file():
+        return False
+    vertices = 0
+    for raw in obj_path.read_text(encoding="utf-8", errors="ignore").splitlines():
+        if raw.startswith("v "):
+            vertices += 1
+            if vertices >= 4:
+                return True
+    return False
+
+
 def _patch_urdf(urdf_path: Path) -> tuple[str, dict[str, tuple[float, float, float, float]], list[str]]:
     """Patch a ChemLab URDF so MuJoCo compiles all visual meshes, joints, and valid inertias."""
     tree = ET.parse(urdf_path)
@@ -93,11 +105,13 @@ def _patch_urdf(urdf_path: Path) -> tuple[str, dict[str, tuple[float, float, flo
                     if float(iner.attrib.get(axis, "0")) < 1e-6:
                         iner.set(axis, "1e-5")
 
-        visual = link.find("visual")
-        if visual is not None:
+        for visual in list(link.findall("visual")):
             mesh = visual.find("geometry/mesh")
             if mesh is not None and "filename" in mesh.attrib:
                 obj_file = urdf_path.parent / mesh.attrib["filename"]
+                if not _obj_has_valid_mesh(obj_file):
+                    link.remove(visual)
+                    continue
                 mat_name = _obj_material(obj_file)
                 if mat_name and mat_name in mtl_colors:
                     link_colors[name] = mtl_colors[mat_name]

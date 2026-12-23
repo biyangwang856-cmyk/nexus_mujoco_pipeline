@@ -1,0 +1,50 @@
+id: chemlab_buchi_lyovapor_l250_pro
+kind: instrument
+description: Freeze dryer (BUCHI Lyovapor L-250 Pro) — 冷冻干燥机 BUCHI Lyovapor L-250
+  Pro
+geometry:
+  type: chemlab
+tags:
+- buchi
+- chem-025
+- chemlab
+- dryer
+- drying
+- extraction
+- freeze
+- purification
+- touchscreen
+attributes:
+  chem_id: CHEM-025
+  maker: BUCHI
+  model: Lyovapor L-250 Pro
+  domain_name: Extraction, Purification & Drying
+  panel_ui: touchscreen
+  n_joints: 3
+  size_m:
+  - 0.503
+  - 0.645
+  - 0.9275
+footprint:
+  half_size:
+  - 0.2515
+  - 0.3225
+placement:
+  support: table
+controls:
+  lid:
+    body: lid
+    joint: lid_joint
+    joints:
+    - lid_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.16
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: buchi_lyovapor_l250_pro
+  chem_id: CHEM-025
+  urdf: assets/chemlab/assets/basic40_batch02/t2_vacuum/buchi_lyovapor_l250/model.urdf
+  contract: assets/chemlab/assets/basic40_batch02/t2_vacuum/buchi_lyovapor_l250/asset.contract.json

@@ -1,0 +1,87 @@
+id: chemlab_eppendorf_cellxpertc170i
+kind: instrument
+description: CO₂ cell-culture incubator (Eppendorf CellXpert C170i) — Eppendorf CellXpert
+  C170i CO2细胞培养箱（O2 1–20 %、湿度与水位选件）
+geometry:
+  type: chemlab
+tags:
+- assays
+- biochemical
+- cell-culture
+- chem-166
+- chemlab
+- co
+- eppendorf
+- incubator
+- touchscreen
+- wet-chemistry
+attributes:
+  chem_id: CHEM-166
+  maker: Eppendorf
+  model: CellXpert C170i
+  domain_name: Biochemical & Wet-Chemistry Assays
+  panel_ui: touchscreen
+  n_joints: 5
+  size_m:
+  - 0.72
+  - 0.7153
+  - 0.9
+footprint:
+  half_size:
+  - 0.36
+  - 0.3577
+placement:
+  support: table
+controls:
+  water_surface:
+    body: water_surface
+    joint: water_surface_joint
+    joints:
+    - water_surface_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0186
+  inner_door:
+    body: inner_door
+    joint: inner_door_joint
+    joints:
+    - inner_door_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.745
+  inner_door_latch:
+    body: inner_door_latch
+    joint: inner_door_latch_joint
+    joints:
+    - inner_door_latch_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.5708
+  outer_door:
+    body: outer_door
+    joint: outer_door_joint
+    joints:
+    - outer_door_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.745
+  switch_mains:
+    body: switch_mains
+    joint: switch_mains_joint
+    joints:
+    - switch_mains_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.002
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: eppendorf_cellxpertc170i
+  chem_id: CHEM-166
+  urdf: assets/chemlab/assets/expansion_batch04/t4_measure/eppendorf_cellxpertc170i/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t4_measure/eppendorf_cellxpertc170i/asset.contract.json

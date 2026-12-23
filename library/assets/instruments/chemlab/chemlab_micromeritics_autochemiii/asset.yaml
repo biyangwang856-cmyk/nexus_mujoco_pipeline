@@ -1,0 +1,95 @@
+id: chemlab_micromeritics_autochemiii
+kind: instrument
+description: Temperature-programmed chemisorption analyzer (Micromeritics AutoChem
+  III) — Micromeritics AutoChem III 程序升温化学吸附仪
+geometry:
+  type: chemlab
+tags:
+- analyzer
+- chem-122
+- chemisorption
+- chemlab
+- interfaces
+- micromeritics
+- particles
+- pores
+- temperature-programmed
+attributes:
+  chem_id: CHEM-122
+  maker: Micromeritics
+  model: AutoChem III
+  domain_name: Particles, Pores & Interfaces
+  panel_ui: none
+  n_joints: 6
+  size_m:
+  - 0.61
+  - 0.64
+  - 0.64
+footprint:
+  half_size:
+  - 0.305
+  - 0.32
+placement:
+  support: table
+controls:
+  service_cover:
+    body: service_cover
+    joint: service_cover_joint
+    joints:
+    - service_cover_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.1
+  front_cover:
+    body: front_cover
+    joint: front_cover_joint
+    joints:
+    - front_cover_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.16
+  power_switch:
+    body: power_switch
+    joint: power_switch_joint
+    joints:
+    - power_switch_joint
+    type: hinge
+    range:
+    - 0.0
+    - 0.28
+  furnace_door:
+    body: furnace_door
+    joint: furnace_door_joint
+    joints:
+    - furnace_door_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.9
+  sample_tube:
+    body: sample_tube
+    joint: sample_tube_joint
+    joints:
+    - sample_tube_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.12
+  sample_release:
+    body: sample_release
+    joint: sample_release_joint
+    joints:
+    - sample_release_joint
+    type: hinge
+    range:
+    - 0.0
+    - 0.6
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: micromeritics_autochemiii
+  chem_id: CHEM-122
+  urdf: assets/chemlab/assets/expansion_batch03/t4_measure/micromeritics_autochemiii/model.urdf
+  contract: assets/chemlab/assets/expansion_batch03/t4_measure/micromeritics_autochemiii/asset.contract.json

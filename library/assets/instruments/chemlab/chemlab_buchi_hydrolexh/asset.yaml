@@ -1,0 +1,122 @@
+id: chemlab_buchi_hydrolexh
+kind: instrument
+description: Acid hydrolysis unit (BUCHI HydrolEx H-506) — BUCHI HydrolEx H-506酸水解前处理仪
+geometry:
+  type: chemlab
+tags:
+- acid
+- buchi
+- chem-049
+- chemlab
+- digestion
+- hydrolysis
+- prep
+- sample
+- solid
+- unit
+attributes:
+  chem_id: CHEM-049
+  maker: BUCHI
+  model: HydrolEx H-506
+  domain_name: Digestion & Solid Sample Prep
+  panel_ui: none
+  n_joints: 10
+  size_m:
+  - 0.312
+  - 0.6153
+  - 0.4684
+footprint:
+  half_size:
+  - 0.156
+  - 0.3076
+placement:
+  support: table
+controls:
+  power_dial:
+    body: power_dial
+    joint: power_dial_joint
+    joints:
+    - power_dial_joint
+    type: hinge
+    range:
+    - 0.0
+    - 2.4
+  lever:
+    body: lever
+    joint: lever_joint
+    joints:
+    - lever_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.0
+  rack:
+    body: rack
+    joint: rack_joint
+    joints:
+    - rack_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.05
+  stopcock_1:
+    body: stopcock_1
+    joint: stopcock_1_joint
+    joints:
+    - stopcock_1_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.5708
+  stopcock_2:
+    body: stopcock_2
+    joint: stopcock_2_joint
+    joints:
+    - stopcock_2_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.5708
+  stopcock_3:
+    body: stopcock_3
+    joint: stopcock_3_joint
+    joints:
+    - stopcock_3_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.5708
+  stopcock_4:
+    body: stopcock_4
+    joint: stopcock_4_joint
+    joints:
+    - stopcock_4_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.5708
+  stopcock_5:
+    body: stopcock_5
+    joint: stopcock_5_joint
+    joints:
+    - stopcock_5_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.5708
+  stopcock_6:
+    body: stopcock_6
+    joint: stopcock_6_joint
+    joints:
+    - stopcock_6_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.5708
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: buchi_hydrolexh
+  chem_id: CHEM-049
+  urdf: assets/chemlab/assets/expansion_batch03/t1_thermal/buchi_hydrolexh/model.urdf
+  contract: assets/chemlab/assets/expansion_batch03/t1_thermal/buchi_hydrolexh/asset.contract.json

@@ -1,0 +1,96 @@
+id: chemlab_shimadzu_ags10knxd
+kind: instrument
+description: Universal testing machine (Shimadzu AGS-10kNXD) — Shimadzu AGS-10kNXD
+  万能材料试验机
+geometry:
+  type: chemlab
+tags:
+- chem-144
+- chemlab
+- machine
+- mechanical
+- shimadzu
+- testing
+- text_menu
+- thermal
+- transport
+- universal
+attributes:
+  chem_id: CHEM-144
+  maker: Shimadzu
+  model: AGS-10kNXD
+  domain_name: Thermal, Mechanical & Transport
+  panel_ui: text_menu
+  n_joints: 6
+  size_m:
+  - 0.653
+  - 0.52
+  - 1.603
+footprint:
+  half_size:
+  - 0.3265
+  - 0.26
+placement:
+  support: table
+controls:
+  crosshead:
+    body: crosshead
+    joint: crosshead_joint
+    joints:
+    - crosshead_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.3
+  compliance_carriage:
+    body: compliance_carriage
+    joint: compliance_carriage_joint
+    joints:
+    - compliance_carriage_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.001
+  lower_jaw:
+    body: lower_jaw
+    joint: lower_jaw_joint
+    joints:
+    - lower_jaw_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.006
+  upper_jaw:
+    body: upper_jaw
+    joint: upper_jaw_joint
+    joints:
+    - upper_jaw_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.006
+  emergency_stop:
+    body: emergency_stop
+    joint: emergency_stop_joint
+    joints:
+    - emergency_stop_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.004
+  power_switch:
+    body: power_switch
+    joint: power_switch_joint
+    joints:
+    - power_switch_joint
+    type: hinge
+    range:
+    - 0.0
+    - 0.28
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: shimadzu_ags10knxd
+  chem_id: CHEM-144
+  urdf: assets/chemlab/assets/expansion_batch04/t1_thermal/shimadzu_ags10knxd/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t1_thermal/shimadzu_ags10knxd/asset.contract.json

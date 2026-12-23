@@ -1,0 +1,366 @@
+id: chemlab_jeol_jem1400flash
+kind: instrument
+description: Transmission electron microscope (JEOL JEM-1400Flash) — JEOL JEM-1400Flash
+  HR 透射电子显微镜（120kV钨灯丝、HR极靴、Matataki Flash sCMOS相机，含电源柜、后控制台与机械泵）
+geometry:
+  type: chemlab
+tags:
+- chem-152
+- chemlab
+- diffraction
+- electron
+- imaging
+- jeol
+- microscope
+- microscopy
+- parameter_cycle
+- transmission
+attributes:
+  chem_id: CHEM-152
+  maker: JEOL
+  model: JEM-1400Flash
+  domain_name: Microscopy, Imaging & Diffraction
+  panel_ui: parameter_cycle
+  n_joints: 36
+  size_m:
+  - 2.625
+  - 2.2643
+  - 2.4921
+footprint:
+  half_size:
+  - 1.3125
+  - 1.1321
+placement:
+  support: table
+controls:
+  viewing_screen:
+    body: viewing_screen
+    joint: viewing_screen_joint
+    joints:
+    - viewing_screen_joint
+    type: hinge
+    range:
+    - 0.0
+    - 0.69813
+  specimen_holder:
+    body: specimen_holder
+    joint: specimen_holder_joint
+    joints:
+    - specimen_holder_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.36
+  holder_tilt:
+    body: holder_tilt
+    joint: holder_tilt_joint
+    joints:
+    - holder_tilt_joint
+    type: hinge
+    range:
+    - -1.22173
+    - 1.22173
+  airlock_lever:
+    body: airlock_lever
+    joint: airlock_lever_joint
+    joints:
+    - airlock_lever_joint
+    type: hinge
+    range:
+    - 0.0
+    - 0.69813
+  cl_aperture_lever:
+    body: cl_aperture_lever
+    joint: cl_aperture_lever_joint
+    joints:
+    - cl_aperture_lever_joint
+    type: hinge
+    range:
+    - -1.0472
+    - 0.0
+  ol_aperture_dial:
+    body: ol_aperture_dial
+    joint: ol_aperture_dial_joint
+    joints:
+    - ol_aperture_dial_joint
+    type: hinge
+    range:
+    - 0.0
+    - 4.18879
+  sa_aperture_dial:
+    body: sa_aperture_dial
+    joint: sa_aperture_dial_joint
+    joints:
+    - sa_aperture_dial_joint
+    type: hinge
+    range:
+    - 0.0
+    - 4.18879
+  push_key_brightness:
+    body: push_key_brightness
+    joint: push_key_brightness_joint
+    joints:
+    - push_key_brightness_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0015
+  knob_brightness:
+    body: knob_brightness
+    joint: knob_brightness_joint
+    joints:
+    - knob_brightness_joint
+    type: hinge
+    range:
+    - 0.0
+    - 5.23599
+  push_key_shift_x:
+    body: push_key_shift_x
+    joint: push_key_shift_x_joint
+    joints:
+    - push_key_shift_x_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0015
+  knob_shift_x:
+    body: knob_shift_x
+    joint: knob_shift_x_joint
+    joints:
+    - knob_shift_x_joint
+    type: hinge
+    range:
+    - -2.61799
+    - 2.61799
+  push_key_multifunction_x:
+    body: push_key_multifunction_x
+    joint: push_key_multifunction_x_joint
+    joints:
+    - push_key_multifunction_x_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0015
+  knob_multifunction_x:
+    body: knob_multifunction_x
+    joint: knob_multifunction_x_joint
+    joints:
+    - knob_multifunction_x_joint
+    type: hinge
+    range:
+    - -2.61799
+    - 2.61799
+  push_key_magnification:
+    body: push_key_magnification
+    joint: push_key_magnification_joint
+    joints:
+    - push_key_magnification_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0015
+  knob_magnification:
+    body: knob_magnification
+    joint: knob_magnification_joint
+    joints:
+    - knob_magnification_joint
+    type: hinge
+    range:
+    - 0.0
+    - 5.23599
+  push_key_focus:
+    body: push_key_focus
+    joint: push_key_focus_joint
+    joints:
+    - push_key_focus_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0015
+  knob_focus:
+    body: knob_focus
+    joint: knob_focus_joint
+    joints:
+    - knob_focus_joint
+    type: hinge
+    range:
+    - 0.0
+    - 5.23599
+  push_key_shift_y:
+    body: push_key_shift_y
+    joint: push_key_shift_y_joint
+    joints:
+    - push_key_shift_y_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0015
+  knob_shift_y:
+    body: knob_shift_y
+    joint: knob_shift_y_joint
+    joints:
+    - knob_shift_y_joint
+    type: hinge
+    range:
+    - -2.61799
+    - 2.61799
+  push_key_multifunction_y:
+    body: push_key_multifunction_y
+    joint: push_key_multifunction_y_joint
+    joints:
+    - push_key_multifunction_y_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0015
+  knob_multifunction_y:
+    body: knob_multifunction_y
+    joint: knob_multifunction_y_joint
+    joints:
+    - knob_multifunction_y_joint
+    type: hinge
+    range:
+    - -2.61799
+    - 2.61799
+  button_exchange_holder:
+    body: button_exchange_holder
+    joint: button_exchange_holder_joint
+    joints:
+    - button_exchange_holder_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0015
+  button_screen_up:
+    body: button_screen_up
+    joint: button_screen_up_joint
+    joints:
+    - button_screen_up_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0015
+  button_diff:
+    body: button_diff
+    joint: button_diff_joint
+    joints:
+    - button_diff_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0015
+  button_standard_focus:
+    body: button_standard_focus
+    joint: button_standard_focus_joint
+    joints:
+    - button_standard_focus_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0015
+  button_low_mag:
+    body: button_low_mag
+    joint: button_low_mag_joint
+    joints:
+    - button_low_mag_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0015
+  button_mag1:
+    body: button_mag1
+    joint: button_mag1_joint
+    joints:
+    - button_mag1_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0015
+  key_beam_blank:
+    body: key_beam_blank
+    joint: key_beam_blank_joint
+    joints:
+    - key_beam_blank_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0015
+  key_auto_focus:
+    body: key_auto_focus
+    joint: key_auto_focus_joint
+    joints:
+    - key_auto_focus_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0015
+  key_beam_shift:
+    body: key_beam_shift
+    joint: key_beam_shift_joint
+    joints:
+    - key_beam_shift_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0015
+  key_spot_size:
+    body: key_spot_size
+    joint: key_spot_size_joint
+    joints:
+    - key_spot_size_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0015
+  key_img_wob:
+    body: key_img_wob
+    joint: key_img_wob_joint
+    joints:
+    - key_img_wob_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0015
+  key_z_focus:
+    body: key_z_focus
+    joint: key_z_focus_joint
+    joints:
+    - key_z_focus_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0015
+  trackball_pitch:
+    body: trackball_pitch
+    joint: trackball_pitch_joint
+    joints:
+    - trackball_pitch_joint
+    type: hinge
+    range:
+    - -25.13274
+    - 25.13274
+  trackball_ball:
+    body: trackball_ball
+    joint: trackball_ball_joint
+    joints:
+    - trackball_ball_joint
+    type: hinge
+    range:
+    - -25.13274
+    - 25.13274
+  switch_main_power:
+    body: switch_main_power
+    joint: switch_main_power_joint
+    joints:
+    - switch_main_power_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0015
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: jeol_jem1400flash
+  chem_id: CHEM-152
+  urdf: assets/chemlab/assets/expansion_batch04/t3_analytical/jeol_jem1400flash/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t3_analytical/jeol_jem1400flash/asset.contract.json

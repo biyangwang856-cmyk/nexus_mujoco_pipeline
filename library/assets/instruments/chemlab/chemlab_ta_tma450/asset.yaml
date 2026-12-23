@@ -1,0 +1,69 @@
+id: chemlab_ta_tma450
+kind: instrument
+description: Thermomechanical analyzer (TA Instruments TMA 450) — TA Instruments TMA
+  450 热机械分析仪
+geometry:
+  type: chemlab
+tags:
+- analyzer
+- chem-134
+- chemlab
+- instruments
+- mechanical
+- ta
+- thermal
+- thermomechanical
+- touchscreen
+- transport
+attributes:
+  chem_id: CHEM-134
+  maker: TA Instruments
+  model: TMA 450
+  domain_name: Thermal, Mechanical & Transport
+  panel_ui: touchscreen
+  n_joints: 3
+  size_m:
+  - 0.56
+  - 0.56
+  - 0.63
+footprint:
+  half_size:
+  - 0.28
+  - 0.28
+placement:
+  support: table
+controls:
+  probe:
+    body: probe
+    joint: probe_joint
+    joints:
+    - probe_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.03
+  furnace:
+    body: furnace
+    joint: furnace_joint
+    joints:
+    - furnace_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.05
+  power_switch:
+    body: power_switch
+    joint: power_switch_joint
+    joints:
+    - power_switch_joint
+    type: hinge
+    range:
+    - 0.0
+    - 0.28
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: ta_tma450
+  chem_id: CHEM-134
+  urdf: assets/chemlab/assets/expansion_batch04/t1_thermal/ta_tma450/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t1_thermal/ta_tma450/asset.contract.json

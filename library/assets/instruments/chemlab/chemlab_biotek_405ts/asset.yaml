@@ -1,0 +1,69 @@
+id: chemlab_biotek_405ts
+kind: instrument
+description: Microplate washer (Agilent BioTek 405 TS (96-tube manifold)) — Agilent
+  BioTek 405 TS微孔板洗板机（单96管洗头，内置四路缓冲切换A–D，标准SBS载板）
+geometry:
+  type: chemlab
+tags:
+- agilent
+- assays
+- biochemical
+- biotek
+- chem-163
+- chemlab
+- microplate
+- touchscreen
+- washer
+- wet-chemistry
+attributes:
+  chem_id: CHEM-163
+  maker: Agilent BioTek
+  model: 405 TS (96-tube manifold)
+  domain_name: Biochemical & Wet-Chemistry Assays
+  panel_ui: touchscreen
+  n_joints: 3
+  size_m:
+  - 0.3556
+  - 0.4318
+  - 0.254
+footprint:
+  half_size:
+  - 0.1778
+  - 0.2159
+placement:
+  support: table
+controls:
+  plate_carrier:
+    body: plate_carrier
+    joint: plate_carrier_joint
+    joints:
+    - plate_carrier_joint
+    type: slide
+    range:
+    - -0.16
+    - 0.0
+  manifold:
+    body: manifold
+    joint: manifold_joint
+    joints:
+    - manifold_joint
+    type: slide
+    range:
+    - -0.034
+    - 0.0
+  switch_power:
+    body: switch_power
+    joint: switch_power_joint
+    joints:
+    - switch_power_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.002
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: biotek_405ts
+  chem_id: CHEM-163
+  urdf: assets/chemlab/assets/expansion_batch04/t4_measure/biotek_405ts/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t4_measure/biotek_405ts/asset.contract.json

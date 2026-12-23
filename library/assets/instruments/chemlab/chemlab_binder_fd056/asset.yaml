@@ -1,0 +1,105 @@
+id: chemlab_binder_fd056
+kind: instrument
+description: Forced-convection drying oven (BINDER FD 56) — 强制对流干燥箱BINDER FD 56（FD056-230V，标准配置）
+geometry:
+  type: chemlab
+tags:
+- basic
+- binder
+- chem-011
+- chemlab
+- drying
+- forced-convection
+- handling
+- metrology
+- oven
+- parameter_cycle
+- sample
+attributes:
+  chem_id: CHEM-011
+  maker: BINDER
+  model: FD 56
+  domain_name: Basic Metrology & Sample Handling
+  panel_ui: parameter_cycle
+  n_joints: 7
+  size_m:
+  - 0.564
+  - 0.6425
+  - 0.625
+footprint:
+  half_size:
+  - 0.282
+  - 0.3212
+placement:
+  support: table
+controls:
+  flap_actuator:
+    body: flap_actuator
+    joint: flap_actuator_joint
+    joints:
+    - flap_actuator_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.0472
+  door:
+    body: door
+    joint: door_joint
+    joints:
+    - door_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.80642
+  btn_up:
+    body: btn_up
+    joint: btn_up_joint
+    joints:
+    - btn_up_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0012
+  btn_down:
+    body: btn_down
+    joint: btn_down_joint
+    joints:
+    - btn_down_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0012
+  btn_ok:
+    body: btn_ok
+    joint: btn_ok_joint
+    joints:
+    - btn_ok_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0012
+  btn_back:
+    body: btn_back
+    joint: btn_back_joint
+    joints:
+    - btn_back_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0012
+  btn_standby:
+    body: btn_standby
+    joint: btn_standby_joint
+    joints:
+    - btn_standby_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0012
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: binder_fd056
+  chem_id: CHEM-011
+  urdf: assets/chemlab/assets/expansion_batch05/t4_measure/binder_fd056/model.urdf
+  contract: assets/chemlab/assets/expansion_batch05/t4_measure/binder_fd056/asset.contract.json

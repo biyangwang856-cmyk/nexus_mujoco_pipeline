@@ -1,0 +1,58 @@
+id: chemlab_ossila_dipcoater
+kind: instrument
+description: Dip coater (Ossila Dip Coater V2) — Ossila Dip Coater V2 L2006A2（手册2.0.A）
+geometry:
+  type: chemlab
+tags:
+- chem-054
+- chemlab
+- coater
+- dip
+- functional
+- materials
+- ossila
+- text_menu
+- thin-film
+attributes:
+  chem_id: CHEM-054
+  maker: Ossila
+  model: Dip Coater V2
+  domain_name: Thin-Film & Functional Materials
+  panel_ui: text_menu
+  n_joints: 15
+  size_m:
+  - 0.2004
+  - 0.3002
+  - 0.35
+footprint:
+  half_size:
+  - 0.1002
+  - 0.1501
+placement:
+  support: table
+controls:
+  carriage:
+    body: carriage
+    joint: carriage_joint
+    joints:
+    - carriage_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.175
+  clamp_jaw:
+    body: clamp_jaw
+    joint: clamp_jaw_joint
+    joints:
+    - clamp_jaw_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.012
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: ossila_dipcoater
+  chem_id: CHEM-054
+  urdf: assets/chemlab/assets/expansion_batch04/t5_automation/ossila_dipcoater/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t5_automation/ossila_dipcoater/asset.contract.json

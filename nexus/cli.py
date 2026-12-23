@@ -48,6 +48,9 @@ def _parser():
     imp_chem.add_argument("--ids", nargs="*", help="Instrument slugs or CHEM IDs (default: all downloaded)")
     imp_chem.add_argument("--fetch", action="store_true", help="Download selected --ids from Hugging Face")
     imp_chem.add_argument("--overwrite", action="store_true")
+    asset_cat = asset.add_parser("catalog", help="Regenerate docs/ASSET_CATALOG.md and optional MuJoCo previews")
+    asset_cat.add_argument("--render", action="store_true", help="Render missing MuJoCo preview PNGs")
+    asset_cat.add_argument("--overwrite", action="store_true", help="Re-render existing preview PNGs")
     skill = commands.add_parser("skill").add_subparsers(dest="op", required=True)
     skill.add_parser("list").add_argument("--robot")
     skill.add_parser("show").add_argument("name")
@@ -179,6 +182,10 @@ def dispatch(args):
             from nexus.assets.chemlab import import_chemlab_assets
             return import_chemlab_assets(args.source, args.library / "assets",
                                          ids=args.ids, fetch=args.fetch, overwrite=args.overwrite)
+        if args.op == "catalog":
+            from nexus.assets.asset_catalog import update_asset_catalog
+            return update_asset_catalog(assets.list(), render_missing=args.render,
+                                        overwrite_previews=args.overwrite)
         if args.op == "show":
             return asdict(assets.get(args.id))
         return [{"id": a.id, "kind": a.kind, "description": a.description}

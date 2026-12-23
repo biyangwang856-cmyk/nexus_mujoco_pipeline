@@ -1,0 +1,106 @@
+id: chemlab_bruker_x4poseidon
+kind: instrument
+description: Micro X-ray computed tomography (Bruker X4 POSEIDON) — Bruker X4 POSEIDON台式三维X射线显微镜/微米CT（反射源基本配置：反射式X射线源、7
+  MP平板探测器、标准旋转台、固定扫描几何、7位滤片转换器，含工作站）
+geometry:
+  type: chemlab
+tags:
+- bruker
+- chem-156
+- chemlab
+- computed
+- diffraction
+- imaging
+- micro
+- microscopy
+- tomography
+- touchscreen
+- x-ray
+attributes:
+  chem_id: CHEM-156
+  maker: Bruker
+  model: X4 POSEIDON
+  domain_name: Microscopy, Imaging & Diffraction
+  panel_ui: touchscreen
+  n_joints: 7
+  size_m:
+  - 1.8855
+  - 0.622
+  - 0.722
+footprint:
+  half_size:
+  - 0.9427
+  - 0.311
+placement:
+  support: table
+controls:
+  door_glass:
+    body: door_glass
+    joint: door_glass_joint
+    joints:
+    - door_glass_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.4
+  button_emergency_stop:
+    body: button_emergency_stop
+    joint: button_emergency_stop_joint
+    joints:
+    - button_emergency_stop_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.004
+  button_mains:
+    body: button_mains
+    joint: button_mains_joint
+    joints:
+    - button_mains_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0015
+  filter_slide:
+    body: filter_slide
+    joint: filter_slide_joint
+    joints:
+    - filter_slide_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.072
+  sample_carriage:
+    body: sample_carriage
+    joint: sample_carriage_joint
+    joints:
+    - sample_carriage_joint
+    type: slide
+    range:
+    - -0.235
+    - 0.145
+  sample_lift:
+    body: sample_lift
+    joint: sample_lift_joint
+    joints:
+    - sample_lift_joint
+    type: slide
+    range:
+    - -0.09
+    - 0.149
+  sample_turntable:
+    body: sample_turntable
+    joint: sample_turntable_joint
+    joints:
+    - sample_turntable_joint
+    type: hinge
+    range:
+    - 0.0
+    - 6.28319
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: bruker_x4poseidon
+  chem_id: CHEM-156
+  urdf: assets/chemlab/assets/expansion_batch04/t3_analytical/bruker_x4poseidon/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t3_analytical/bruker_x4poseidon/asset.contract.json

@@ -1,0 +1,150 @@
+id: chemlab_park_nx10
+kind: instrument
+description: Atomic force microscope (Park Systems NX10) — Park Systems NX10原子力显微镜（2024宣传册配置：50×50
+  µm闭环XY扫描器、15 µm Z扫描器、20×20 mm XY台、25 mm Z台、15 mm聚焦台、10×同轴光学、SLD光束检测；接触/True Non-Contact/轻敲、相位成像、力-距离谱、热调谐；含控制电子单元）
+geometry:
+  type: chemlab
+tags:
+- atomic
+- chem-158
+- chemlab
+- diffraction
+- force
+- imaging
+- microscope
+- microscopy
+- park
+- systems
+attributes:
+  chem_id: CHEM-158
+  maker: Park Systems
+  model: NX10
+  domain_name: Microscopy, Imaging & Diffraction
+  panel_ui: none
+  n_joints: 12
+  size_m:
+  - 0.776
+  - 0.5107
+  - 0.443
+footprint:
+  half_size:
+  - 0.388
+  - 0.2554
+placement:
+  support: table
+controls:
+  stage_y_carriage:
+    body: stage_y_carriage
+    joint: stage_y_carriage_joint
+    joints:
+    - stage_y_carriage_joint
+    type: slide
+    range:
+    - -0.01
+    - 0.01
+  stage_x_carriage:
+    body: stage_x_carriage
+    joint: stage_x_carriage_joint
+    joints:
+    - stage_x_carriage_joint
+    type: slide
+    range:
+    - -0.01
+    - 0.01
+  z_stage_carriage:
+    body: z_stage_carriage
+    joint: z_stage_carriage_joint
+    joints:
+    - z_stage_carriage_joint
+    type: slide
+    range:
+    - -0.0125
+    - 0.0125
+  focus_stage:
+    body: focus_stage
+    joint: focus_stage_joint
+    joints:
+    - focus_stage_joint
+    type: slide
+    range:
+    - -0.0075
+    - 0.0075
+  knob_beam_x:
+    body: knob_beam_x
+    joint: knob_beam_x_joint
+    joints:
+    - knob_beam_x_joint
+    type: hinge
+    range:
+    - -94.24778
+    - 94.24778
+  knob_beam_y:
+    body: knob_beam_y
+    joint: knob_beam_y_joint
+    joints:
+    - knob_beam_y_joint
+    type: hinge
+    range:
+    - -94.24778
+    - 94.24778
+  knob_pspd_x:
+    body: knob_pspd_x
+    joint: knob_pspd_x_joint
+    joints:
+    - knob_pspd_x_joint
+    type: hinge
+    range:
+    - -62.83185
+    - 62.83185
+  knob_pspd_y:
+    body: knob_pspd_y
+    joint: knob_pspd_y_joint
+    joints:
+    - knob_pspd_y_joint
+    type: hinge
+    range:
+    - -62.83185
+    - 62.83185
+  knob_optics_x:
+    body: knob_optics_x
+    joint: knob_optics_x_joint
+    joints:
+    - knob_optics_x_joint
+    type: hinge
+    range:
+    - -62.83185
+    - 62.83185
+  knob_optics_y:
+    body: knob_optics_y
+    joint: knob_optics_y_joint
+    joints:
+    - knob_optics_y_joint
+    type: hinge
+    range:
+    - -62.83185
+    - 62.83185
+  switch_beam:
+    body: switch_beam
+    joint: switch_beam_joint
+    joints:
+    - switch_beam_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0015
+  button_power:
+    body: button_power
+    joint: button_power_joint
+    joints:
+    - button_power_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.002
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: park_nx10
+  chem_id: CHEM-158
+  urdf: assets/chemlab/assets/expansion_batch04/t3_analytical/park_nx10/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t3_analytical/park_nx10/asset.contract.json

@@ -1,0 +1,50 @@
+id: chemlab_vaisala_dmt152
+kind: instrument
+description: Trace-moisture dew-point transmitter (Vaisala DMT152) — 微量水露点变送器Vaisala
+  DRYCAP DMT152（ISO G1/2"）
+geometry:
+  type: chemlab
+tags:
+- chem-195
+- chemlab
+- dew-point
+- environment
+- lab
+- trace-moisture
+- transmitter
+- utilities
+- vaisala
+attributes:
+  chem_id: CHEM-195
+  maker: Vaisala
+  model: DMT152
+  domain_name: Lab Environment & Utilities
+  panel_ui: none
+  n_joints: 1
+  size_m:
+  - 0.1275
+  - 0.033
+  - 0.03
+footprint:
+  half_size:
+  - 0.0638
+  - 0.0165
+placement:
+  support: table
+controls:
+  transport_cap:
+    body: transport_cap
+    joint: transport_cap_joint
+    joints:
+    - transport_cap_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.05
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: vaisala_dmt152
+  chem_id: CHEM-195
+  urdf: assets/chemlab/assets/expansion_batch04/t2_vacuum/vaisala_dmt152/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t2_vacuum/vaisala_dmt152/asset.contract.json

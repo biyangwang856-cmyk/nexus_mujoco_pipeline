@@ -1,0 +1,59 @@
+id: chemlab_syrris_asiafllex
+kind: instrument
+description: Flow liquid–liquid extraction module (Syrris Asia FLLEX) — Asia FLLEX连续流液液萃取模块
+geometry:
+  type: chemlab
+tags:
+- chem-033
+- chemlab
+- drying
+- extraction
+- flow
+- liquid
+- module
+- parameter_cycle
+- purification
+- syrris
+attributes:
+  chem_id: CHEM-033
+  maker: Syrris
+  model: Asia FLLEX
+  domain_name: Extraction, Purification & Drying
+  panel_ui: parameter_cycle
+  n_joints: 2
+  size_m:
+  - 0.16
+  - 0.3032
+  - 0.13
+footprint:
+  half_size:
+  - 0.08
+  - 0.1516
+placement:
+  support: table
+controls:
+  tray:
+    body: tray
+    joint: tray_joint
+    joints:
+    - tray_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.07
+  separator_cover:
+    body: separator_cover
+    joint: separator_cover_joint
+    joints:
+    - separator_cover_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.04
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: syrris_asiafllex
+  chem_id: CHEM-033
+  urdf: assets/chemlab/assets/expansion_batch03/t2_vacuum/syrris_asiafllex/model.urdf
+  contract: assets/chemlab/assets/expansion_batch03/t2_vacuum/syrris_asiafllex/asset.contract.json

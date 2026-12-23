@@ -1,0 +1,53 @@
+id: chemlab_mt_hx204
+kind: instrument
+description: Halogen moisture analyzer (METTLER TOLEDO HX204) — METTLER TOLEDO HX204
+  卤素水分测定仪
+geometry:
+  type: chemlab
+tags:
+- analyzer
+- basic
+- chem-002
+- chemlab
+- halogen
+- handling
+- metrology
+- mettler
+- moisture
+- sample
+- toledo
+- touchscreen
+attributes:
+  chem_id: CHEM-002
+  maker: METTLER TOLEDO
+  model: HX204
+  domain_name: Basic Metrology & Sample Handling
+  panel_ui: touchscreen
+  n_joints: 5
+  size_m:
+  - 0.2309
+  - 0.597
+  - 0.1437
+footprint:
+  half_size:
+  - 0.1154
+  - 0.2985
+placement:
+  support: table
+controls:
+  lid:
+    body: lid
+    joint: lid_joint
+    joints:
+    - lid_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.1811
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: mt_hx204
+  chem_id: CHEM-002
+  urdf: assets/chemlab/assets/expansion_batch04/t4_measure/mt_hx204/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t4_measure/mt_hx204/asset.contract.json

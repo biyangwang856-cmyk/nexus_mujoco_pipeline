@@ -1,0 +1,69 @@
+id: chemlab_ossila_doctorblade
+kind: instrument
+description: Automated doctor-blade coater (Ossila Doctor Blade Coater) — Ossila Doctor
+  Blade Coater（100mm数字刮刀＋8mm玻璃台）
+geometry:
+  type: chemlab
+tags:
+- automated
+- chem-055
+- chemlab
+- coater
+- doctor-blade
+- functional
+- materials
+- ossila
+- text_menu
+- thin-film
+attributes:
+  chem_id: CHEM-055
+  maker: Ossila
+  model: Doctor Blade Coater
+  domain_name: Thin-Film & Functional Materials
+  panel_ui: text_menu
+  n_joints: 16
+  size_m:
+  - 0.2804
+  - 0.3858
+  - 0.19
+footprint:
+  half_size:
+  - 0.1402
+  - 0.1929
+placement:
+  support: table
+controls:
+  carriage:
+    body: carriage
+    joint: carriage_joint
+    joints:
+    - carriage_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.29
+  blade_lift:
+    body: blade_lift
+    joint: blade_lift_joint
+    joints:
+    - blade_lift_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.01
+  blade:
+    body: blade
+    joint: blade_joint
+    joints:
+    - blade_joint
+    type: hinge
+    range:
+    - -0.1
+    - 0.1
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: ossila_doctorblade
+  chem_id: CHEM-055
+  urdf: assets/chemlab/assets/expansion_batch04/t5_automation/ossila_doctorblade/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t5_automation/ossila_doctorblade/asset.contract.json

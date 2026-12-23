@@ -1,0 +1,97 @@
+id: chemlab_ametek_oxtran
+kind: instrument
+description: Oxygen transmission-rate analyzer (AMETEK MOCON OX-TRAN 2/22 L) — AMETEK
+  MOCON OX-TRAN 2/22 L 氧气透过率分析仪
+geometry:
+  type: chemlab
+tags:
+- ametek
+- analyzer
+- chem-147
+- chemlab
+- mechanical
+- mocon
+- oxygen
+- thermal
+- touchscreen
+- transmission-rate
+- transport
+attributes:
+  chem_id: CHEM-147
+  maker: AMETEK MOCON
+  model: OX-TRAN 2/22 L
+  domain_name: Thermal, Mechanical & Transport
+  panel_ui: touchscreen
+  n_joints: 8
+  size_m:
+  - 0.3046
+  - 0.6149
+  - 0.5008
+footprint:
+  half_size:
+  - 0.1523
+  - 0.3075
+placement:
+  support: table
+controls:
+  cover:
+    body: cover
+    joint: cover_joint
+    joints:
+    - cover_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.4
+  drawer_a:
+    body: drawer_a
+    joint: drawer_a_joint
+    joints:
+    - drawer_a_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.19
+  clamp_a:
+    body: clamp_a
+    joint: clamp_a_joint
+    joints:
+    - clamp_a_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.003
+  drawer_b:
+    body: drawer_b
+    joint: drawer_b_joint
+    joints:
+    - drawer_b_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.19
+  clamp_b:
+    body: clamp_b
+    joint: clamp_b_joint
+    joints:
+    - clamp_b_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.003
+  power_switch:
+    body: power_switch
+    joint: power_switch_joint
+    joints:
+    - power_switch_joint
+    type: hinge
+    range:
+    - 0.0
+    - 0.3
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: ametek_oxtran
+  chem_id: CHEM-147
+  urdf: assets/chemlab/assets/expansion_batch04/t1_thermal/ametek_oxtran/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t1_thermal/ametek_oxtran/asset.contract.json

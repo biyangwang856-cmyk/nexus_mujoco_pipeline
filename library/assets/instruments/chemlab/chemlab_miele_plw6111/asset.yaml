@@ -1,0 +1,87 @@
+id: chemlab_miele_plw6111
+kind: instrument
+description: Laboratory glassware washer (Miele PLW 6111) — Miele PLW 6111 DP SC CL
+  H14 10958380 实验室玻璃器皿清洗机
+geometry:
+  type: chemlab
+tags:
+- chem-191
+- chemlab
+- environment
+- glassware
+- lab
+- laboratory
+- miele
+- text_menu
+- utilities
+- washer
+attributes:
+  chem_id: CHEM-191
+  maker: Miele
+  model: PLW 6111
+  domain_name: Lab Environment & Utilities
+  panel_ui: text_menu
+  n_joints: 5
+  size_m:
+  - 0.65
+  - 0.744
+  - 1.87
+footprint:
+  half_size:
+  - 0.325
+  - 0.372
+placement:
+  support: table
+controls:
+  door:
+    body: door
+    joint: door_joint
+    joints:
+    - door_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.5708
+  basket_lower:
+    body: basket_lower
+    joint: basket_lower_joint
+    joints:
+    - basket_lower_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.4
+  basket_middle:
+    body: basket_middle
+    joint: basket_middle_joint
+    joints:
+    - basket_middle_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.4
+  basket_upper:
+    body: basket_upper
+    joint: basket_upper_joint
+    joints:
+    - basket_upper_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.4
+  power_switch:
+    body: power_switch
+    joint: power_switch_joint
+    joints:
+    - power_switch_joint
+    type: hinge
+    range:
+    - -0.21
+    - 0.21
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: miele_plw6111
+  chem_id: CHEM-191
+  urdf: assets/chemlab/assets/basic40_batch02/t1_thermal/miele_plw6111/model.urdf
+  contract: assets/chemlab/assets/basic40_batch02/t1_thermal/miele_plw6111/asset.contract.json

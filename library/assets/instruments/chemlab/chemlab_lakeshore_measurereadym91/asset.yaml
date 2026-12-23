@@ -1,0 +1,71 @@
+id: chemlab_lakeshore_measurereadym91
+kind: instrument
+description: Hall-effect measurement system (Lake Shore Cryotronics MeasureReady M91
+  FastHall) — Lake Shore MeasureReady M91 FastHall 霍尔测量控制器
+geometry:
+  type: chemlab
+tags:
+- chem-141
+- chemlab
+- cryotronics
+- hall-effect
+- lake
+- measurement
+- mechanical
+- shore
+- system
+- thermal
+- touchscreen
+- transport
+attributes:
+  chem_id: CHEM-141
+  maker: Lake Shore Cryotronics
+  model: MeasureReady M91 FastHall
+  domain_name: Thermal, Mechanical & Transport
+  panel_ui: touchscreen
+  n_joints: 4
+  size_m:
+  - 0.343
+  - 0.369
+  - 0.087
+footprint:
+  half_size:
+  - 0.1715
+  - 0.1845
+placement:
+  support: table
+controls:
+  controller:
+    body: controller
+    joint: controller_joint
+    joints:
+    - controller_joint
+    type: hinge
+    range:
+    - 0.0
+    - 0.26
+  power_button:
+    body: power_button
+    joint: power_button_joint
+    joints:
+    - power_button_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0015
+  contact_carriage:
+    body: contact_carriage
+    joint: contact_carriage_joint
+    joints:
+    - contact_carriage_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.012
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: lakeshore_measurereadym91
+  chem_id: CHEM-141
+  urdf: assets/chemlab/assets/expansion_batch04/t1_thermal/lakeshore_measurereadym91/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t1_thermal/lakeshore_measurereadym91/asset.contract.json

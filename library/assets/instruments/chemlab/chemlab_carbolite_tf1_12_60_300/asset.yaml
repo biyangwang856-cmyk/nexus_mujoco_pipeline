@@ -1,0 +1,89 @@
+id: chemlab_carbolite_tf1_12_60_300
+kind: instrument
+description: Tube furnace (controlled atmosphere) (Carbolite Gero TF1 12/60/300) —
+  管式气氛炉 Carbolite Gero TF1 12/60/300
+geometry:
+  type: chemlab
+tags:
+- atmosphere
+- carbolite
+- chem-186
+- chemlab
+- controlled
+- environment
+- furnace
+- gero
+- lab
+- text_menu
+- tube
+- utilities
+attributes:
+  chem_id: CHEM-186
+  maker: Carbolite Gero
+  model: TF1 12/60/300
+  domain_name: Lab Environment & Utilities
+  panel_ui: text_menu
+  n_joints: 6
+  size_m:
+  - 0.876
+  - 0.48
+  - 0.575
+footprint:
+  half_size:
+  - 0.438
+  - 0.24
+placement:
+  support: table
+controls:
+  work_tube:
+    body: work_tube
+    joint: work_tube_joint
+    joints:
+    - work_tube_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.8
+  end_seal_left_parking_frame:
+    body: end_seal_left_parking_frame
+    joint: end_seal_left_parking_frame_joint
+    joints:
+    - end_seal_left_parking_frame_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.1
+  end_seal_left:
+    body: end_seal_left
+    joint: end_seal_left_joint
+    joints:
+    - end_seal_left_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.12
+  end_seal_right_parking_frame:
+    body: end_seal_right_parking_frame
+    joint: end_seal_right_parking_frame_joint
+    joints:
+    - end_seal_right_parking_frame_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.1
+  end_seal_right:
+    body: end_seal_right
+    joint: end_seal_right_joint
+    joints:
+    - end_seal_right_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.12
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: carbolite_tf1_12_60_300
+  chem_id: CHEM-186
+  urdf: assets/chemlab/assets/basic40_batch02/t1_thermal/carbolite_tf1/model.urdf
+  contract: assets/chemlab/assets/basic40_batch02/t1_thermal/carbolite_tf1/asset.contract.json

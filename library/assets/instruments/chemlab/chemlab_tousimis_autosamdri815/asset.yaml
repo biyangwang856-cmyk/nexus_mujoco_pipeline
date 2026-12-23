@@ -1,0 +1,59 @@
+id: chemlab_tousimis_autosamdri815
+kind: instrument
+description: Critical point dryer (Tousimis Autosamdri-815 Series B) — Tousimis Autosamdri-815
+  Series B 8779C 临界点干燥仪
+geometry:
+  type: chemlab
+tags:
+- chem-027
+- chemlab
+- critical
+- dryer
+- drying
+- extraction
+- point
+- purification
+- tousimis
+attributes:
+  chem_id: CHEM-027
+  maker: Tousimis
+  model: Autosamdri-815 Series B
+  domain_name: Extraction, Purification & Drying
+  panel_ui: none
+  n_joints: 2
+  size_m:
+  - 0.622
+  - 0.548
+  - 0.324
+footprint:
+  half_size:
+  - 0.311
+  - 0.274
+placement:
+  support: table
+controls:
+  chamber_lid:
+    body: chamber_lid
+    joint: chamber_lid_joint
+    joints:
+    - chamber_lid_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.065
+  sample_holder:
+    body: sample_holder
+    joint: sample_holder_joint
+    joints:
+    - sample_holder_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.035
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: tousimis_autosamdri815
+  chem_id: CHEM-027
+  urdf: assets/chemlab/assets/expansion_batch03/t2_vacuum/tousimis_autosamdri815/model.urdf
+  contract: assets/chemlab/assets/expansion_batch03/t2_vacuum/tousimis_autosamdri815/asset.contract.json

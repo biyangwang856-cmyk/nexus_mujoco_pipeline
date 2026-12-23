@@ -1,0 +1,68 @@
+id: chemlab_rigaku_miniflex600_external_cooling
+kind: instrument
+description: Powder X-ray diffractometer (Rigaku MiniFlex600) — Rigaku MiniFlex600
+  粉末X射线衍射仪（外置循环水）
+geometry:
+  type: chemlab
+tags:
+- chem-160
+- chemlab
+- diffraction
+- diffractometer
+- imaging
+- microscopy
+- powder
+- rigaku
+- x-ray
+attributes:
+  chem_id: CHEM-160
+  maker: Rigaku
+  model: MiniFlex600
+  domain_name: Microscopy, Imaging & Diffraction
+  panel_ui: none
+  n_joints: 3
+  size_m:
+  - 0.6205
+  - 0.456
+  - 0.722
+footprint:
+  half_size:
+  - 0.3103
+  - 0.228
+placement:
+  support: table
+controls:
+  door:
+    body: door
+    joint: door_joint
+    joints:
+    - door_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.5708
+  sample_holder:
+    body: sample_holder
+    joint: sample_holder_joint
+    joints:
+    - sample_holder_joint
+    type: hinge
+    range:
+    - -0.02618
+    - 1.26536
+  detector:
+    body: detector
+    joint: detector_joint
+    joints:
+    - detector_joint
+    type: hinge
+    range:
+    - -0.05236
+    - 2.53073
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: rigaku_miniflex600_external_cooling
+  chem_id: CHEM-160
+  urdf: assets/chemlab/assets/basic40_batch02/t4_measure/rigaku_miniflex600/model.urdf
+  contract: assets/chemlab/assets/basic40_batch02/t4_measure/rigaku_miniflex600/asset.contract.json

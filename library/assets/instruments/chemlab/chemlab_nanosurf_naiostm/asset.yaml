@@ -1,0 +1,68 @@
+id: chemlab_nanosurf_naiostm
+kind: instrument
+description: Scanning tunneling microscope (Nanosurf NaioSTM) — Nanosurf NaioSTM扫描隧道显微镜（花岗岩隔振台上的扫描头、500×500×200
+  nm扫描器、stick-slip自动进针、0.1–100 nA电流放大器、±10 V针尖电压、恒流/恒高成像、I-V与I-z谱、10×放大罩；含台下控制器）
+geometry:
+  type: chemlab
+tags:
+- chem-159
+- chemlab
+- diffraction
+- imaging
+- microscope
+- microscopy
+- nanosurf
+- scanning
+- tunneling
+attributes:
+  chem_id: CHEM-159
+  maker: Nanosurf
+  model: NaioSTM
+  domain_name: Microscopy, Imaging & Diffraction
+  panel_ui: none
+  n_joints: 3
+  size_m:
+  - 0.204
+  - 0.204
+  - 0.104
+footprint:
+  half_size:
+  - 0.102
+  - 0.102
+placement:
+  support: table
+controls:
+  button_power:
+    body: button_power
+    joint: button_power_joint
+    joints:
+    - button_power_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0015
+  sample_holder:
+    body: sample_holder
+    joint: sample_holder_joint
+    joints:
+    - sample_holder_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.012
+  magnifying_cover:
+    body: magnifying_cover
+    joint: magnifying_cover_joint
+    joints:
+    - magnifying_cover_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.08
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: nanosurf_naiostm
+  chem_id: CHEM-159
+  urdf: assets/chemlab/assets/expansion_batch04/t3_analytical/nanosurf_naiostm/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t3_analytical/nanosurf_naiostm/asset.contract.json

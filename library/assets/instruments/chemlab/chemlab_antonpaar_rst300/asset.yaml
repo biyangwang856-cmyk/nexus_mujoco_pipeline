@@ -1,0 +1,95 @@
+id: chemlab_antonpaar_rst300
+kind: instrument
+description: Coating scratch tester (Anton Paar RST 300) — Anton Paar RST 300 涂层划痕附着力试验机
+geometry:
+  type: chemlab
+tags:
+- anton
+- chem-129
+- chemlab
+- coating
+- mechanical
+- paar
+- scratch
+- tester
+- thermal
+- transport
+attributes:
+  chem_id: CHEM-129
+  maker: Anton Paar
+  model: RST 300
+  domain_name: Thermal, Mechanical & Transport
+  panel_ui: none
+  n_joints: 6
+  size_m:
+  - 0.364
+  - 0.369
+  - 0.5425
+footprint:
+  half_size:
+  - 0.182
+  - 0.1845
+placement:
+  support: table
+controls:
+  load_head:
+    body: load_head
+    joint: load_head_joint
+    joints:
+    - load_head_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.04
+  stylus:
+    body: stylus
+    joint: stylus_joint
+    joints:
+    - stylus_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.001
+  stage_y:
+    body: stage_y
+    joint: stage_y_joint
+    joints:
+    - stage_y_joint
+    type: slide
+    range:
+    - -0.03
+    - 0.03
+  stage_x:
+    body: stage_x
+    joint: stage_x_joint
+    joints:
+    - stage_x_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.07
+  clamp_jaw:
+    body: clamp_jaw
+    joint: clamp_jaw_joint
+    joints:
+    - clamp_jaw_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.003
+  power_switch:
+    body: power_switch
+    joint: power_switch_joint
+    joints:
+    - power_switch_joint
+    type: hinge
+    range:
+    - 0.0
+    - 0.28
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: antonpaar_rst300
+  chem_id: CHEM-129
+  urdf: assets/chemlab/assets/expansion_batch04/t1_thermal/antonpaar_rst300/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t1_thermal/antonpaar_rst300/asset.contract.json

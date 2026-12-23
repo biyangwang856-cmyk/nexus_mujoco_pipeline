@@ -1,0 +1,51 @@
+id: chemlab_sonics_vcx750
+kind: instrument
+description: Probe ultrasonic processor (Sonics VCX 750) — Sonics VCX750探头式超声处理器
+geometry:
+  type: chemlab
+tags:
+- chem-044
+- chemlab
+- digestion
+- parameter_cycle
+- prep
+- probe
+- processor
+- sample
+- solid
+- sonics
+- ultrasonic
+attributes:
+  chem_id: CHEM-044
+  maker: Sonics
+  model: VCX 750
+  domain_name: Digestion & Solid Sample Prep
+  panel_ui: parameter_cycle
+  n_joints: 25
+  size_m:
+  - 0.52
+  - 0.4079
+  - 0.49
+footprint:
+  half_size:
+  - 0.26
+  - 0.2039
+placement:
+  support: table
+controls:
+  converter:
+    body: converter
+    joint: converter_joint
+    joints:
+    - converter_joint
+    type: slide
+    range:
+    - -0.01273
+    - 0.08
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: sonics_vcx750
+  chem_id: CHEM-044
+  urdf: assets/chemlab/assets/expansion_batch03/t1_thermal/sonics_vcx750/model.urdf
+  contract: assets/chemlab/assets/expansion_batch03/t1_thermal/sonics_vcx750/asset.contract.json

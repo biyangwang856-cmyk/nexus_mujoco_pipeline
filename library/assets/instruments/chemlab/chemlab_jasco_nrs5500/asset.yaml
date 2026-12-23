@@ -1,0 +1,75 @@
+id: chemlab_jasco_nrs5500
+kind: instrument
+description: Raman microscope (JASCO NRS-5500) — JASCO NRS-5500 显微拉曼光谱仪
+geometry:
+  type: chemlab
+tags:
+- chem-073
+- chemlab
+- jasco
+- microscope
+- molecular
+- raman
+- spectroscopy
+- structure
+attributes:
+  chem_id: CHEM-073
+  maker: JASCO
+  model: NRS-5500
+  domain_name: Molecular Spectroscopy & Structure
+  panel_ui: none
+  n_joints: 4
+  size_m:
+  - 1.15
+  - 0.89
+  - 0.67
+footprint:
+  half_size:
+  - 0.575
+  - 0.445
+placement:
+  support: table
+controls:
+  sample_door:
+    body: sample_door
+    joint: sample_door_joint
+    joints:
+    - sample_door_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.91986
+  stage_x:
+    body: stage_x
+    joint: stage_x_joint
+    joints:
+    - stage_x_joint
+    type: slide
+    range:
+    - -0.05
+    - 0.05
+  stage_y:
+    body: stage_y
+    joint: stage_y_joint
+    joints:
+    - stage_y_joint
+    type: slide
+    range:
+    - -0.035
+    - 0.035
+  stage_z:
+    body: stage_z
+    joint: stage_z_joint
+    joints:
+    - stage_z_joint
+    type: slide
+    range:
+    - -0.015
+    - 0.015
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: jasco_nrs5500
+  chem_id: CHEM-073
+  urdf: assets/chemlab/assets/expansion_batch04/t3_analytical/jasco_nrs5500/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t3_analytical/jasco_nrs5500/asset.contract.json

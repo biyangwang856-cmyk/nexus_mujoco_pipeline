@@ -1,0 +1,107 @@
+id: chemlab_biolin_mediuml
+kind: instrument
+description: Langmuir / Langmuir–Blodgett trough (Biolin Scientific KSV NIMA Medium
+  L&LB Trough) — KSV NIMA Medium L&LB Langmuir 单分子膜槽
+geometry:
+  type: chemlab
+tags:
+- biolin
+- blodgett
+- chem-127
+- chemlab
+- interfaces
+- ksv
+- langmuir
+- nima
+- particles
+- pores
+- scientific
+- trough
+attributes:
+  chem_id: CHEM-127
+  maker: Biolin Scientific KSV NIMA
+  model: Medium L&LB Trough
+  domain_name: Particles, Pores & Interfaces
+  panel_ui: none
+  n_joints: 7
+  size_m:
+  - 0.662
+  - 0.308
+  - 0.455
+footprint:
+  half_size:
+  - 0.331
+  - 0.154
+placement:
+  support: table
+controls:
+  subphase:
+    body: subphase
+    joint: subphase_joint
+    joints:
+    - subphase_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0005
+  barrier_left:
+    body: barrier_left
+    joint: barrier_left_joint
+    joints:
+    - barrier_left_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.16515
+  barrier_right:
+    body: barrier_right
+    joint: barrier_right_joint
+    joints:
+    - barrier_right_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.16515
+  dipper:
+    body: dipper
+    joint: dipper_joint
+    joints:
+    - dipper_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.125
+  clamp_jaw:
+    body: clamp_jaw
+    joint: clamp_jaw_joint
+    joints:
+    - clamp_jaw_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.003
+  balance:
+    body: balance
+    joint: balance_joint
+    joints:
+    - balance_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.04
+  power_switch:
+    body: power_switch
+    joint: power_switch_joint
+    joints:
+    - power_switch_joint
+    type: hinge
+    range:
+    - 0.0
+    - 0.28
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: biolin_mediuml
+  chem_id: CHEM-127
+  urdf: assets/chemlab/assets/expansion_batch03/t4_measure/biolin_mediuml/model.urdf
+  contract: assets/chemlab/assets/expansion_batch03/t4_measure/biolin_mediuml/asset.contract.json

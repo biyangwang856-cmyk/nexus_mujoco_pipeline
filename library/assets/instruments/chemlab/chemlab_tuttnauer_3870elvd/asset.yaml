@@ -1,0 +1,86 @@
+id: chemlab_tuttnauer_3870elvd
+kind: instrument
+description: Steam autoclave (Tuttnauer 3870ELV-D) — 立式高压蒸汽灭菌器Tuttnauer 3870ELV-D（85
+  L，冷却选件）
+geometry:
+  type: chemlab
+tags:
+- autoclave
+- chem-192
+- chemlab
+- environment
+- lab
+- steam
+- text_menu
+- tuttnauer
+- utilities
+attributes:
+  chem_id: CHEM-192
+  maker: Tuttnauer
+  model: 3870ELV-D
+  domain_name: Lab Environment & Utilities
+  panel_ui: text_menu
+  n_joints: 5
+  size_m:
+  - 0.731
+  - 0.555
+  - 1.0
+footprint:
+  half_size:
+  - 0.3655
+  - 0.2775
+placement:
+  support: table
+controls:
+  chamber_lid:
+    body: chamber_lid
+    joint: chamber_lid_joint
+    joints:
+    - chamber_lid_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.75
+  button_start:
+    body: button_start
+    joint: button_start_joint
+    joints:
+    - button_start_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.002
+  button_select:
+    body: button_select
+    joint: button_select_joint
+    joints:
+    - button_select_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.002
+  gauge_pointer:
+    body: gauge_pointer
+    joint: gauge_pointer_joint
+    joints:
+    - gauge_pointer_joint
+    type: hinge
+    range:
+    - 0.0
+    - 4.71239
+  main_switch:
+    body: main_switch
+    joint: main_switch_joint
+    joints:
+    - main_switch_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.003
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: tuttnauer_3870elvd
+  chem_id: CHEM-192
+  urdf: assets/chemlab/assets/expansion_batch03/t2_vacuum/tuttnauer_3870elvd/model.urdf
+  contract: assets/chemlab/assets/expansion_batch03/t2_vacuum/tuttnauer_3870elvd/asset.contract.json

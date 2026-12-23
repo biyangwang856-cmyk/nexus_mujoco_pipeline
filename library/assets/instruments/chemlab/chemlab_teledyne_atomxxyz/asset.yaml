@@ -1,0 +1,104 @@
+id: chemlab_teledyne_atomxxyz
+kind: instrument
+description: Purge-and-trap autosampler (Teledyne Tekmar Atomx XYZ) — Teledyne Tekmar
+  Atomx XYZ 吹扫捕集自动进样系统
+geometry:
+  type: chemlab
+tags:
+- analytical
+- autosampler
+- chem-109
+- chemlab
+- interfaces
+- purge-and-trap
+- sampling
+- tekmar
+- teledyne
+attributes:
+  chem_id: CHEM-109
+  maker: Teledyne Tekmar
+  model: Atomx XYZ
+  domain_name: Analytical Sampling & Interfaces
+  panel_ui: none
+  n_joints: 7
+  size_m:
+  - 0.701
+  - 0.5842
+  - 0.495
+footprint:
+  half_size:
+  - 0.3505
+  - 0.2921
+placement:
+  support: table
+controls:
+  gantry_x:
+    body: gantry_x
+    joint: gantry_x_joint
+    joints:
+    - gantry_x_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.365
+  gantry_y:
+    body: gantry_y
+    joint: gantry_y_joint
+    joints:
+    - gantry_y_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.4
+  gantry_z:
+    body: gantry_z
+    joint: gantry_z_joint
+    joints:
+    - gantry_z_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.115
+  sample_elevator:
+    body: sample_elevator
+    joint: sample_elevator_joint
+    joints:
+    - sample_elevator_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.1
+  syringe_plunger:
+    body: syringe_plunger
+    joint: syringe_plunger_joint
+    joints:
+    - syringe_plunger_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.11
+  trap_door:
+    body: trap_door
+    joint: trap_door_joint
+    joints:
+    - trap_door_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.45
+  guard:
+    body: guard
+    joint: guard_joint
+    joints:
+    - guard_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.4
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: teledyne_atomxxyz
+  chem_id: CHEM-109
+  urdf: assets/chemlab/assets/expansion_batch03/t3_analytical/teledyne_atomxxyz/model.urdf
+  contract: assets/chemlab/assets/expansion_batch03/t3_analytical/teledyne_atomxxyz/asset.contract.json

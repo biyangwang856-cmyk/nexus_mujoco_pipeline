@@ -1,0 +1,122 @@
+id: chemlab_specac_atlasmanual
+kind: instrument
+description: Hydraulic pellet press (Specac Atlas Manual 15T) — Specac Atlas Manual15T液压粉末压片机
+geometry:
+  type: chemlab
+tags:
+- chem-051
+- chemlab
+- digestion
+- hydraulic
+- pellet
+- prep
+- press
+- sample
+- solid
+- specac
+attributes:
+  chem_id: CHEM-051
+  maker: Specac
+  model: Atlas Manual 15T
+  domain_name: Digestion & Solid Sample Prep
+  panel_ui: none
+  n_joints: 9
+  size_m:
+  - 0.31
+  - 0.19
+  - 0.61
+footprint:
+  half_size:
+  - 0.155
+  - 0.095
+placement:
+  support: table
+controls:
+  ram:
+    body: ram
+    joint: ram_joint
+    joints:
+    - ram_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0254
+  lead_screw:
+    body: lead_screw
+    joint: lead_screw_joint
+    joints:
+    - lead_screw_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.089
+  handwheel:
+    body: handwheel
+    joint: handwheel_joint
+    joints:
+    - handwheel_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1120.0
+  guard_front:
+    body: guard_front
+    joint: guard_front_joint
+    joints:
+    - guard_front_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.18
+  guard_rear:
+    body: guard_rear
+    joint: guard_rear_joint
+    joints:
+    - guard_rear_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.18
+  pump_handle:
+    body: pump_handle
+    joint: pump_handle_joint
+    joints:
+    - pump_handle_joint
+    type: hinge
+    range:
+    - 0.0
+    - 0.8
+  gauge_pointer:
+    body: gauge_pointer
+    joint: gauge_pointer_joint
+    joints:
+    - gauge_pointer_joint
+    type: hinge
+    range:
+    - -2.35619
+    - 2.35619
+  release_valve:
+    body: release_valve
+    joint: release_valve_joint
+    joints:
+    - release_valve_joint
+    type: hinge
+    range:
+    - 0.0
+    - 6.28319
+  relief_valve:
+    body: relief_valve
+    joint: relief_valve_joint
+    joints:
+    - relief_valve_joint
+    type: hinge
+    range:
+    - 0.0
+    - 2.4
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: specac_atlasmanual
+  chem_id: CHEM-051
+  urdf: assets/chemlab/assets/expansion_batch03/t1_thermal/specac_atlasmanual/model.urdf
+  contract: assets/chemlab/assets/expansion_batch03/t1_thermal/specac_atlasmanual/asset.contract.json

@@ -1,0 +1,67 @@
+id: chemlab_retsch_pt100
+kind: instrument
+description: Rotary sample divider (RETSCH PT 100) — RETSCH PT100旋转缩分仪与DR100
+geometry:
+  type: chemlab
+tags:
+- chem-042
+- chemlab
+- digestion
+- divider
+- prep
+- retsch
+- rotary
+- sample
+- solid
+attributes:
+  chem_id: CHEM-042
+  maker: RETSCH
+  model: PT 100
+  domain_name: Digestion & Solid Sample Prep
+  panel_ui: none
+  n_joints: 15
+  size_m:
+  - 0.5868
+  - 0.4226
+  - 0.905
+footprint:
+  half_size:
+  - 0.2934
+  - 0.2113
+placement:
+  support: table
+controls:
+  rotor:
+    body: rotor
+    joint: rotor_joint
+    joints:
+    - rotor_joint
+    type: hinge
+    range:
+    - 0.0
+    - 6.28319
+  feeder_chute:
+    body: feeder_chute
+    joint: feeder_chute_joint
+    joints:
+    - feeder_chute_joint
+    type: slide
+    range:
+    - -0.001
+    - 0.001
+  feed_hopper:
+    body: feed_hopper
+    joint: feed_hopper_joint
+    joints:
+    - feed_hopper_joint
+    type: slide
+    range:
+    - -0.027
+    - 0.01
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: retsch_pt100
+  chem_id: CHEM-042
+  urdf: assets/chemlab/assets/expansion_batch03/t1_thermal/retsch_pt100/model.urdf
+  contract: assets/chemlab/assets/expansion_batch03/t1_thermal/retsch_pt100/asset.contract.json

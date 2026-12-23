@@ -1,0 +1,106 @@
+id: chemlab_quorum_q150tes
+kind: instrument
+description: Sputter & carbon coater (Quorum Technologies Q150T ES Plus) — Quorum
+  Q150T ES Plus显微样品镀膜机
+geometry:
+  type: chemlab
+tags:
+- carbon
+- chem-062
+- chemlab
+- coater
+- functional
+- materials
+- quorum
+- sputter
+- technologies
+- thin-film
+- touchscreen
+attributes:
+  chem_id: CHEM-062
+  maker: Quorum Technologies
+  model: Q150T ES Plus
+  domain_name: Thin-Film & Functional Materials
+  panel_ui: touchscreen
+  n_joints: 7
+  size_m:
+  - 0.585
+  - 0.5546
+  - 0.41
+footprint:
+  half_size:
+  - 0.2925
+  - 0.2773
+placement:
+  support: table
+controls:
+  stage_lift:
+    body: stage_lift
+    joint: stage_lift_joint
+    joints:
+    - stage_lift_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.015
+  sample_stage:
+    body: sample_stage
+    joint: sample_stage_joint
+    joints:
+    - sample_stage_joint
+    type: hinge
+    range:
+    - 0.0
+    - 6.28319
+  lid:
+    body: lid
+    joint: lid_joint
+    joints:
+    - lid_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.5708
+  sputter_head:
+    body: sputter_head
+    joint: sputter_head_joint
+    joints:
+    - sputter_head_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.28
+  carbon_head:
+    body: carbon_head
+    joint: carbon_head_joint
+    joints:
+    - carbon_head_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.28
+  shutter:
+    body: shutter
+    joint: shutter_joint
+    joints:
+    - shutter_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.07
+  mains_switch:
+    body: mains_switch
+    joint: mains_switch_joint
+    joints:
+    - mains_switch_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.5708
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: quorum_q150tes
+  chem_id: CHEM-062
+  urdf: assets/chemlab/assets/expansion_batch04/t5_automation/quorum_q150tes/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t5_automation/quorum_q150tes/asset.contract.json

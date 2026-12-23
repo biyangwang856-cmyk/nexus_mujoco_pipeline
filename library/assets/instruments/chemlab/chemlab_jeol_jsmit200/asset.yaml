@@ -1,0 +1,150 @@
+id: chemlab_jeol_jsmit200
+kind: instrument
+description: Scanning electron microscope (JEOL JSM-IT200 LA) — JEOL JSM-IT200 LA
+  扫描电子显微镜（InTouchScope，集成JED-2300 EDS，含机械泵与选配操作台）
+geometry:
+  type: chemlab
+tags:
+- chem-151
+- chemlab
+- diffraction
+- electron
+- imaging
+- jeol
+- microscope
+- microscopy
+- scanning
+- touchscreen
+attributes:
+  chem_id: CHEM-151
+  maker: JEOL
+  model: JSM-IT200 LA
+  domain_name: Microscopy, Imaging & Diffraction
+  panel_ui: touchscreen
+  n_joints: 12
+  size_m:
+  - 1.537
+  - 1.1635
+  - 1.48
+footprint:
+  half_size:
+  - 0.7685
+  - 0.5817
+placement:
+  support: table
+controls:
+  button_vent:
+    body: button_vent
+    joint: button_vent_joint
+    joints:
+    - button_vent_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0015
+  button_evac:
+    body: button_evac
+    joint: button_evac_joint
+    joints:
+    - button_evac_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0015
+  button_lv:
+    body: button_lv
+    joint: button_lv_joint
+    joints:
+    - button_lv_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0015
+  key_main_power:
+    body: key_main_power
+    joint: key_main_power_joint
+    joints:
+    - key_main_power_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0015
+  chamber_door:
+    body: chamber_door
+    joint: chamber_door_joint
+    joints:
+    - chamber_door_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.2
+  knob_stage_z:
+    body: knob_stage_z
+    joint: knob_stage_z_joint
+    joints:
+    - knob_stage_z_joint
+    type: hinge
+    range:
+    - 0.0
+    - 5.23599
+  knob_stage_tilt:
+    body: knob_stage_tilt
+    joint: knob_stage_tilt_joint
+    joints:
+    - knob_stage_tilt_joint
+    type: hinge
+    range:
+    - -0.5236
+    - 4.71239
+  stage_z:
+    body: stage_z
+    joint: stage_z_joint
+    joints:
+    - stage_z_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.043
+  stage_tilt:
+    body: stage_tilt
+    joint: stage_tilt_joint
+    joints:
+    - stage_tilt_joint
+    type: hinge
+    range:
+    - -0.17453
+    - 1.5708
+  stage_x:
+    body: stage_x
+    joint: stage_x_joint
+    joints:
+    - stage_x_joint
+    type: slide
+    range:
+    - -0.04
+    - 0.04
+  stage_y:
+    body: stage_y
+    joint: stage_y_joint
+    joints:
+    - stage_y_joint
+    type: slide
+    range:
+    - -0.02
+    - 0.02
+  stage_rot:
+    body: stage_rot
+    joint: stage_rot_joint
+    joints:
+    - stage_rot_joint
+    type: hinge
+    range:
+    - 0.0
+    - 6.28319
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: jeol_jsmit200
+  chem_id: CHEM-151
+  urdf: assets/chemlab/assets/expansion_batch04/t3_analytical/jeol_jsmit200/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t3_analytical/jeol_jsmit200/asset.contract.json

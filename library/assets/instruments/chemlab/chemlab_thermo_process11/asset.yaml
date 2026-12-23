@@ -1,0 +1,71 @@
+id: chemlab_thermo_process11
+kind: instrument
+description: Lab twin-screw extruder (Thermo Fisher Scientific Process 11) — Thermo
+  Scientific Process11（标准350℃双螺杆）
+geometry:
+  type: chemlab
+tags:
+- chem-057
+- chemlab
+- extruder
+- fisher
+- functional
+- lab
+- materials
+- scientific
+- thermo
+- thin-film
+- touchscreen
+- twin-screw
+attributes:
+  chem_id: CHEM-057
+  maker: Thermo Fisher Scientific
+  model: Process 11
+  domain_name: Thin-Film & Functional Materials
+  panel_ui: touchscreen
+  n_joints: 5
+  size_m:
+  - 0.829
+  - 0.4792
+  - 0.5367
+footprint:
+  half_size:
+  - 0.4145
+  - 0.2396
+placement:
+  support: table
+controls:
+  barrel_upper:
+    body: barrel_upper
+    joint: barrel_upper_joint
+    joints:
+    - barrel_upper_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.15
+  screw_a:
+    body: screw_a
+    joint: screw_a_joint
+    joints:
+    - screw_a_joint
+    type: hinge
+    range:
+    - 0.0
+    - 6.28319
+  screw_b:
+    body: screw_b
+    joint: screw_b_joint
+    joints:
+    - screw_b_joint
+    type: hinge
+    range:
+    - 0.0
+    - 6.28319
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: thermo_process11
+  chem_id: CHEM-057
+  urdf: assets/chemlab/assets/expansion_batch04/t5_automation/thermo_process11/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t5_automation/thermo_process11/asset.contract.json

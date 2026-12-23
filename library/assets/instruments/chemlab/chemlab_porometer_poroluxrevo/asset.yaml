@@ -1,0 +1,67 @@
+id: chemlab_porometer_poroluxrevo
+kind: instrument
+description: Capillary flow porometer (POROMETER POROLUX Revo) — POROMETER POROLUX
+  Revo 毛细流动孔径仪
+geometry:
+  type: chemlab
+tags:
+- capillary
+- chem-125
+- chemlab
+- flow
+- interfaces
+- particles
+- pores
+- porometer
+attributes:
+  chem_id: CHEM-125
+  maker: POROMETER
+  model: POROLUX Revo
+  domain_name: Particles, Pores & Interfaces
+  panel_ui: none
+  n_joints: 3
+  size_m:
+  - 0.53
+  - 0.53
+  - 0.755
+footprint:
+  half_size:
+  - 0.265
+  - 0.265
+placement:
+  support: table
+controls:
+  sample_lid:
+    body: sample_lid
+    joint: sample_lid_joint
+    joints:
+    - sample_lid_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.09
+  service_cover:
+    body: service_cover
+    joint: service_cover_joint
+    joints:
+    - service_cover_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.08
+  power_switch:
+    body: power_switch
+    joint: power_switch_joint
+    joints:
+    - power_switch_joint
+    type: hinge
+    range:
+    - 0.0
+    - 0.28
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: porometer_poroluxrevo
+  chem_id: CHEM-125
+  urdf: assets/chemlab/assets/expansion_batch03/t4_measure/porometer_poroluxrevo/model.urdf
+  contract: assets/chemlab/assets/expansion_batch03/t4_measure/porometer_poroluxrevo/asset.contract.json

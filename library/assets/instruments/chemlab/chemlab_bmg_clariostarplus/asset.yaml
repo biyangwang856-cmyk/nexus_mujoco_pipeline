@@ -1,0 +1,87 @@
+id: chemlab_bmg_clariostarplus
+kind: instrument
+description: Multi-mode microplate reader (BMG LABTECH CLARIOstar Plus) — 多模式微孔板读板仪BMG
+  LABTECH CLARIOstar Plus（光谱仪吸光、LVF单色器荧光、偏振、发光，两个注射泵）
+geometry:
+  type: chemlab
+tags:
+- assays
+- biochemical
+- bmg
+- chem-173
+- chemlab
+- labtech
+- microplate
+- multi-mode
+- reader
+- wet-chemistry
+attributes:
+  chem_id: CHEM-173
+  maker: BMG LABTECH
+  model: CLARIOstar Plus
+  domain_name: Biochemical & Wet-Chemistry Assays
+  panel_ui: none
+  n_joints: 5
+  size_m:
+  - 0.4512
+  - 0.5168
+  - 0.401
+footprint:
+  half_size:
+  - 0.2256
+  - 0.2584
+placement:
+  support: table
+controls:
+  power_button:
+    body: power_button
+    joint: power_button_joint
+    joints:
+    - power_button_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0015
+  top_lid:
+    body: top_lid
+    joint: top_lid_joint
+    joints:
+    - top_lid_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.25
+  plate_carrier:
+    body: plate_carrier
+    joint: plate_carrier_joint
+    joints:
+    - plate_carrier_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.185
+  injector_a_plunger:
+    body: injector_a_plunger
+    joint: injector_a_plunger_joint
+    joints:
+    - injector_a_plunger_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.04
+  injector_b_plunger:
+    body: injector_b_plunger
+    joint: injector_b_plunger_joint
+    joints:
+    - injector_b_plunger_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.04
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: bmg_clariostarplus
+  chem_id: CHEM-173
+  urdf: assets/chemlab/assets/expansion_batch04/t4_measure/bmg_clariostarplus/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t4_measure/bmg_clariostarplus/asset.contract.json

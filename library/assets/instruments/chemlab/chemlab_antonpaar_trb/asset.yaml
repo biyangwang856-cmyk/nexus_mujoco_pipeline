@@ -1,0 +1,94 @@
+id: chemlab_antonpaar_trb
+kind: instrument
+description: Pin-on-disk tribometer (Anton Paar TRB³) — Anton Paar TRB³ 销盘摩擦磨损试验机
+geometry:
+  type: chemlab
+tags:
+- anton
+- chem-128
+- chemlab
+- mechanical
+- paar
+- pin-on-disk
+- thermal
+- transport
+- tribometer
+attributes:
+  chem_id: CHEM-128
+  maker: Anton Paar
+  model: TRB³
+  domain_name: Thermal, Mechanical & Transport
+  panel_ui: none
+  n_joints: 6
+  size_m:
+  - 0.532
+  - 0.443
+  - 0.501
+footprint:
+  half_size:
+  - 0.266
+  - 0.2215
+placement:
+  support: table
+controls:
+  lid:
+    body: lid
+    joint: lid_joint
+    joints:
+    - lid_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.55
+  radius_carriage:
+    body: radius_carriage
+    joint: radius_carriage_joint
+    joints:
+    - radius_carriage_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.04
+  lever_arm:
+    body: lever_arm
+    joint: lever_arm_joint
+    joints:
+    - lever_arm_joint
+    type: hinge
+    range:
+    - 0.0
+    - 0.22
+  disk:
+    body: disk
+    joint: disk_joint
+    joints:
+    - disk_joint
+    type: hinge
+    range:
+    - -3.14159
+    - 3.14159
+  estop:
+    body: estop
+    joint: estop_joint
+    joints:
+    - estop_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.003
+  power_switch:
+    body: power_switch
+    joint: power_switch_joint
+    joints:
+    - power_switch_joint
+    type: hinge
+    range:
+    - 0.0
+    - 0.28
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: antonpaar_trb
+  chem_id: CHEM-128
+  urdf: assets/chemlab/assets/expansion_batch04/t1_thermal/antonpaar_trb/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t1_thermal/antonpaar_trb/asset.contract.json

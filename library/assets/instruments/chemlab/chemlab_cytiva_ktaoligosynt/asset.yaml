@@ -1,0 +1,67 @@
+id: chemlab_cytiva_ktaoligosynt
+kind: instrument
+description: Oligonucleotide synthesizer (Cytiva ÄKTA oligosynt) — Cytiva ÄKTA oligosynt
+  寡核苷酸合成仪
+geometry:
+  type: chemlab
+tags:
+- chem-023
+- chemlab
+- cytiva
+- molecular
+- oligonucleotide
+- reaction
+- synthesis
+- synthesizer
+attributes:
+  chem_id: CHEM-023
+  maker: Cytiva
+  model: ÄKTA oligosynt
+  domain_name: Reaction & Molecular Synthesis
+  panel_ui: none
+  n_joints: 3
+  size_m:
+  - 0.7018
+  - 0.5075
+  - 0.63
+footprint:
+  half_size:
+  - 0.3509
+  - 0.2537
+placement:
+  support: table
+controls:
+  column_valve:
+    body: column_valve
+    joint: column_valve_joint
+    joints:
+    - column_valve_joint
+    type: hinge
+    range:
+    - 0.0
+    - 2.5
+  recirculation_valve:
+    body: recirculation_valve
+    joint: recirculation_valve_joint
+    joints:
+    - recirculation_valve_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.5708
+  column_clamp:
+    body: column_clamp
+    joint: column_clamp_joint
+    joints:
+    - column_clamp_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.04
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: cytiva_ktaoligosynt
+  chem_id: CHEM-023
+  urdf: assets/chemlab/assets/expansion_batch03/t5_automation/cytiva_ktaoligosynt/model.urdf
+  contract: assets/chemlab/assets/expansion_batch03/t5_automation/cytiva_ktaoligosynt/asset.contract.json

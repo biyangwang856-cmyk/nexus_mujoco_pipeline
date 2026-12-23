@@ -1,0 +1,60 @@
+id: chemlab_cem_libertyblue
+kind: instrument
+description: Automated microwave peptide synthesizer (CEM Liberty Blue 2.0) — CEM
+  Liberty Blue 2.0 自动固相多肽合成仪
+geometry:
+  type: chemlab
+tags:
+- automated
+- cem
+- chem-022
+- chemlab
+- microwave
+- molecular
+- peptide
+- reaction
+- synthesis
+- synthesizer
+attributes:
+  chem_id: CHEM-022
+  maker: CEM
+  model: Liberty Blue 2.0
+  domain_name: Reaction & Molecular Synthesis
+  panel_ui: none
+  n_joints: 2
+  size_m:
+  - 1.149
+  - 0.5
+  - 0.75
+footprint:
+  half_size:
+  - 0.5745
+  - 0.25
+placement:
+  support: table
+controls:
+  reactor_clamp:
+    body: reactor_clamp
+    joint: reactor_clamp_joint
+    joints:
+    - reactor_clamp_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.04
+  reactor_cover:
+    body: reactor_cover
+    joint: reactor_cover_joint
+    joints:
+    - reactor_cover_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.08
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: cem_libertyblue
+  chem_id: CHEM-022
+  urdf: assets/chemlab/assets/expansion_batch03/t5_automation/cem_libertyblue/model.urdf
+  contract: assets/chemlab/assets/expansion_batch03/t5_automation/cem_libertyblue/asset.contract.json

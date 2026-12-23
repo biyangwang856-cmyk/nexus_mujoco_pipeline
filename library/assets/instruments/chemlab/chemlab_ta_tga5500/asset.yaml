@@ -1,0 +1,78 @@
+id: chemlab_ta_tga5500
+kind: instrument
+description: Thermogravimetric analyzer (TA Instruments TGA 5500) — TA Instruments
+  TGA 5500 热重分析仪
+geometry:
+  type: chemlab
+tags:
+- analyzer
+- chem-132
+- chemlab
+- instruments
+- mechanical
+- ta
+- thermal
+- thermogravimetric
+- touchscreen
+- transport
+attributes:
+  chem_id: CHEM-132
+  maker: TA Instruments
+  model: TGA 5500
+  domain_name: Thermal, Mechanical & Transport
+  panel_ui: touchscreen
+  n_joints: 4
+  size_m:
+  - 0.56
+  - 0.56
+  - 0.61
+footprint:
+  half_size:
+  - 0.28
+  - 0.28
+placement:
+  support: table
+controls:
+  furnace:
+    body: furnace
+    joint: furnace_joint
+    joints:
+    - furnace_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.11
+  carousel:
+    body: carousel
+    joint: carousel_joint
+    joints:
+    - carousel_joint
+    type: hinge
+    range:
+    - -3.14159
+    - 3.14159
+  pan_punch:
+    body: pan_punch
+    joint: pan_punch_joint
+    joints:
+    - pan_punch_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.016
+  power_switch:
+    body: power_switch
+    joint: power_switch_joint
+    joints:
+    - power_switch_joint
+    type: hinge
+    range:
+    - 0.0
+    - 0.28
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: ta_tga5500
+  chem_id: CHEM-132
+  urdf: assets/chemlab/assets/expansion_batch03/t1_thermal/ta_tga5500/model.urdf
+  contract: assets/chemlab/assets/expansion_batch03/t1_thermal/ta_tga5500/asset.contract.json

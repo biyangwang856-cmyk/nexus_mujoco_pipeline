@@ -1,0 +1,77 @@
+id: chemlab_gas_flavourspec25gc
+kind: instrument
+description: GC–ion mobility spectrometer (G.A.S. FlavourSpec25 GC-IMS) — G.A.S. FlavourSpec25
+  GC-IMS 离子迁移谱正交分离系统
+geometry:
+  type: chemlab
+tags:
+- chem-100
+- chemlab
+- chromatography
+- electrophoresis
+- gc
+- ion
+- mobility
+- spectrometer
+- touchscreen
+attributes:
+  chem_id: CHEM-100
+  maker: G.A.S.
+  model: FlavourSpec25 GC-IMS
+  domain_name: Chromatography & Electrophoresis
+  panel_ui: touchscreen
+  n_joints: 4
+  size_m:
+  - 1.01
+  - 0.8
+  - 0.79
+footprint:
+  half_size:
+  - 0.505
+  - 0.4
+placement:
+  support: table
+controls:
+  service_cover:
+    body: service_cover
+    joint: service_cover_joint
+    joints:
+    - service_cover_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.45
+  gantry_x:
+    body: gantry_x
+    joint: gantry_x_joint
+    joints:
+    - gantry_x_joint
+    type: slide
+    range:
+    - -0.47
+    - 0.4
+  gantry_y:
+    body: gantry_y
+    joint: gantry_y_joint
+    joints:
+    - gantry_y_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.39
+  syringe_z:
+    body: syringe_z
+    joint: syringe_z_joint
+    joints:
+    - syringe_z_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.18
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: gas_flavourspec25gc
+  chem_id: CHEM-100
+  urdf: assets/chemlab/assets/expansion_batch04/t3_analytical/gas_flavourspec25gc/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t3_analytical/gas_flavourspec25gc/asset.contract.json

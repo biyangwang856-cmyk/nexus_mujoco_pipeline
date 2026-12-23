@@ -1,0 +1,284 @@
+id: chemlab_inert_puresolvmd
+kind: instrument
+description: Solvent purification system (Inert PureSolv MD 7) — 溶剂纯化系统Inert PureSolv
+  MD 7（7路溶剂，双柱，17 L储罐）
+geometry:
+  type: chemlab
+tags:
+- chem-200
+- chemlab
+- environment
+- inert
+- lab
+- purification
+- solvent
+- system
+- utilities
+attributes:
+  chem_id: CHEM-200
+  maker: Inert
+  model: PureSolv MD 7
+  domain_name: Lab Environment & Utilities
+  panel_ui: none
+  n_joints: 27
+  size_m:
+  - 1.6104
+  - 0.8356
+  - 1.9459
+footprint:
+  half_size:
+  - 0.8052
+  - 0.4178
+placement:
+  support: table
+controls:
+  cabinet_door_left:
+    body: cabinet_door_left
+    joint: cabinet_door_left_joint
+    joints:
+    - cabinet_door_left_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.7
+  cabinet_door_right:
+    body: cabinet_door_right
+    joint: cabinet_door_right_joint
+    joints:
+    - cabinet_door_right_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.7
+  valve_lever_1:
+    body: valve_lever_1
+    joint: valve_lever_1_joint
+    joints:
+    - valve_lever_1_joint
+    type: hinge
+    range:
+    - -3.14159
+    - 3.14159
+  station_gauge_needle_1:
+    body: station_gauge_needle_1
+    joint: station_gauge_needle_1_joint
+    joints:
+    - station_gauge_needle_1_joint
+    type: hinge
+    range:
+    - -4.71239
+    - 0.0
+  needle_valve_1:
+    body: needle_valve_1
+    joint: needle_valve_1_joint
+    joints:
+    - needle_valve_1_joint
+    type: hinge
+    range:
+    - 0.0
+    - 18.8496
+  valve_lever_2:
+    body: valve_lever_2
+    joint: valve_lever_2_joint
+    joints:
+    - valve_lever_2_joint
+    type: hinge
+    range:
+    - -3.14159
+    - 3.14159
+  station_gauge_needle_2:
+    body: station_gauge_needle_2
+    joint: station_gauge_needle_2_joint
+    joints:
+    - station_gauge_needle_2_joint
+    type: hinge
+    range:
+    - -4.71239
+    - 0.0
+  needle_valve_2:
+    body: needle_valve_2
+    joint: needle_valve_2_joint
+    joints:
+    - needle_valve_2_joint
+    type: hinge
+    range:
+    - 0.0
+    - 18.8496
+  valve_lever_3:
+    body: valve_lever_3
+    joint: valve_lever_3_joint
+    joints:
+    - valve_lever_3_joint
+    type: hinge
+    range:
+    - -3.14159
+    - 3.14159
+  station_gauge_needle_3:
+    body: station_gauge_needle_3
+    joint: station_gauge_needle_3_joint
+    joints:
+    - station_gauge_needle_3_joint
+    type: hinge
+    range:
+    - -4.71239
+    - 0.0
+  needle_valve_3:
+    body: needle_valve_3
+    joint: needle_valve_3_joint
+    joints:
+    - needle_valve_3_joint
+    type: hinge
+    range:
+    - 0.0
+    - 18.8496
+  valve_lever_4:
+    body: valve_lever_4
+    joint: valve_lever_4_joint
+    joints:
+    - valve_lever_4_joint
+    type: hinge
+    range:
+    - -3.14159
+    - 3.14159
+  station_gauge_needle_4:
+    body: station_gauge_needle_4
+    joint: station_gauge_needle_4_joint
+    joints:
+    - station_gauge_needle_4_joint
+    type: hinge
+    range:
+    - -4.71239
+    - 0.0
+  needle_valve_4:
+    body: needle_valve_4
+    joint: needle_valve_4_joint
+    joints:
+    - needle_valve_4_joint
+    type: hinge
+    range:
+    - 0.0
+    - 18.8496
+  valve_lever_5:
+    body: valve_lever_5
+    joint: valve_lever_5_joint
+    joints:
+    - valve_lever_5_joint
+    type: hinge
+    range:
+    - -3.14159
+    - 3.14159
+  station_gauge_needle_5:
+    body: station_gauge_needle_5
+    joint: station_gauge_needle_5_joint
+    joints:
+    - station_gauge_needle_5_joint
+    type: hinge
+    range:
+    - -4.71239
+    - 0.0
+  needle_valve_5:
+    body: needle_valve_5
+    joint: needle_valve_5_joint
+    joints:
+    - needle_valve_5_joint
+    type: hinge
+    range:
+    - 0.0
+    - 18.8496
+  valve_lever_6:
+    body: valve_lever_6
+    joint: valve_lever_6_joint
+    joints:
+    - valve_lever_6_joint
+    type: hinge
+    range:
+    - -3.14159
+    - 3.14159
+  station_gauge_needle_6:
+    body: station_gauge_needle_6
+    joint: station_gauge_needle_6_joint
+    joints:
+    - station_gauge_needle_6_joint
+    type: hinge
+    range:
+    - -4.71239
+    - 0.0
+  needle_valve_6:
+    body: needle_valve_6
+    joint: needle_valve_6_joint
+    joints:
+    - needle_valve_6_joint
+    type: hinge
+    range:
+    - 0.0
+    - 18.8496
+  valve_lever_7:
+    body: valve_lever_7
+    joint: valve_lever_7_joint
+    joints:
+    - valve_lever_7_joint
+    type: hinge
+    range:
+    - -3.14159
+    - 3.14159
+  station_gauge_needle_7:
+    body: station_gauge_needle_7
+    joint: station_gauge_needle_7_joint
+    joints:
+    - station_gauge_needle_7_joint
+    type: hinge
+    range:
+    - -4.71239
+    - 0.0
+  needle_valve_7:
+    body: needle_valve_7
+    joint: needle_valve_7_joint
+    joints:
+    - needle_valve_7_joint
+    type: hinge
+    range:
+    - 0.0
+    - 18.8496
+  vacuum_gauge_needle:
+    body: vacuum_gauge_needle
+    joint: vacuum_gauge_needle_joint
+    joints:
+    - vacuum_gauge_needle_joint
+    type: hinge
+    range:
+    - -4.71239
+    - 0.0
+  pressure_gauge_needle:
+    body: pressure_gauge_needle
+    joint: pressure_gauge_needle_joint
+    joints:
+    - pressure_gauge_needle_joint
+    type: hinge
+    range:
+    - -4.71239
+    - 0.0
+  isolation_lever:
+    body: isolation_lever
+    joint: isolation_lever_joint
+    joints:
+    - isolation_lever_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.5708
+  pump_switch:
+    body: pump_switch
+    joint: pump_switch_joint
+    joints:
+    - pump_switch_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.004
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: inert_puresolvmd
+  chem_id: CHEM-200
+  urdf: assets/chemlab/assets/expansion_batch04/t2_vacuum/inert_puresolvmd/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t2_vacuum/inert_puresolvmd/asset.contract.json

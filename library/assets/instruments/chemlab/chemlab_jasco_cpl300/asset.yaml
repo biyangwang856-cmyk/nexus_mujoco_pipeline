@@ -1,0 +1,87 @@
+id: chemlab_jasco_cpl300
+kind: instrument
+description: Circularly polarized luminescence spectrometer (JASCO CPL-300) — JASCO
+  CPL-300 圆偏振发光光谱仪
+geometry:
+  type: chemlab
+tags:
+- chem-078
+- chemlab
+- circularly
+- jasco
+- luminescence
+- molecular
+- polarized
+- spectrometer
+- spectroscopy
+- structure
+attributes:
+  chem_id: CHEM-078
+  maker: JASCO
+  model: CPL-300
+  domain_name: Molecular Spectroscopy & Structure
+  panel_ui: none
+  n_joints: 5
+  size_m:
+  - 2.4
+  - 0.7
+  - 1.0
+footprint:
+  half_size:
+  - 1.2
+  - 0.35
+placement:
+  support: table
+controls:
+  sample_cover:
+    body: sample_cover
+    joint: sample_cover_joint
+    joints:
+    - sample_cover_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.15
+  excitation_prism_carrier:
+    body: excitation_prism_carrier
+    joint: excitation_prism_carrier_joint
+    joints:
+    - excitation_prism_carrier_joint
+    type: hinge
+    range:
+    - -0.35
+    - 0.35
+  emission_prism_carrier:
+    body: emission_prism_carrier
+    joint: emission_prism_carrier_joint
+    joints:
+    - emission_prism_carrier_joint
+    type: hinge
+    range:
+    - -0.35
+    - 0.35
+  excitation_shutter:
+    body: excitation_shutter
+    joint: excitation_shutter_joint
+    joints:
+    - excitation_shutter_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.5708
+  emission_shutter:
+    body: emission_shutter
+    joint: emission_shutter_joint
+    joints:
+    - emission_shutter_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.5708
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: jasco_cpl300
+  chem_id: CHEM-078
+  urdf: assets/chemlab/assets/expansion_batch04/t3_analytical/jasco_cpl300/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t3_analytical/jasco_cpl300/asset.contract.json

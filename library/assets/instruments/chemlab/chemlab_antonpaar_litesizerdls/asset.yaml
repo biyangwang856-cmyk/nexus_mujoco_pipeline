@@ -1,0 +1,96 @@
+id: chemlab_antonpaar_litesizerdls
+kind: instrument
+description: DLS & zeta-potential analyzer (Anton Paar Litesizer DLS 701) — Anton
+  Paar Litesizer DLS 701 动态光散射与胶体电位仪
+geometry:
+  type: chemlab
+tags:
+- analyzer
+- anton
+- chem-117
+- chemlab
+- dls
+- interfaces
+- paar
+- particles
+- pores
+- zeta-potential
+attributes:
+  chem_id: CHEM-117
+  maker: Anton Paar
+  model: Litesizer DLS 701
+  domain_name: Particles, Pores & Interfaces
+  panel_ui: none
+  n_joints: 6
+  size_m:
+  - 0.452
+  - 0.5115
+  - 0.135
+footprint:
+  half_size:
+  - 0.226
+  - 0.2557
+placement:
+  support: table
+controls:
+  sample_lid:
+    body: sample_lid
+    joint: sample_lid_joint
+    joints:
+    - sample_lid_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.7
+  open_button:
+    body: open_button
+    joint: open_button_joint
+    joints:
+    - open_button_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.002
+  cell_select:
+    body: cell_select
+    joint: cell_select_joint
+    joints:
+    - cell_select_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.06
+  cuvette:
+    body: cuvette
+    joint: cuvette_joint
+    joints:
+    - cuvette_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.12
+  cell_cap:
+    body: cell_cap
+    joint: cell_cap_joint
+    joints:
+    - cell_cap_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.022
+  power_switch:
+    body: power_switch
+    joint: power_switch_joint
+    joints:
+    - power_switch_joint
+    type: hinge
+    range:
+    - 0.0
+    - 0.32
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: antonpaar_litesizerdls
+  chem_id: CHEM-117
+  urdf: assets/chemlab/assets/expansion_batch03/t4_measure/antonpaar_litesizerdls/model.urdf
+  contract: assets/chemlab/assets/expansion_batch03/t4_measure/antonpaar_litesizerdls/asset.contract.json

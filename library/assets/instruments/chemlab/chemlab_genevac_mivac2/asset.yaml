@@ -1,0 +1,80 @@
+id: chemlab_genevac_mivac2
+kind: instrument
+description: Centrifugal vacuum concentrator (Genevac / SP Industries miVac 2 Duo)
+  — Genevac miVac 2 Duo离心真空浓缩仪 Rev00101/25
+geometry:
+  type: chemlab
+tags:
+- centrifugal
+- chem-036
+- chemlab
+- concentrator
+- drying
+- extraction
+- genevac
+- industries
+- parameter_cycle
+- purification
+- sp
+- vacuum
+attributes:
+  chem_id: CHEM-036
+  maker: Genevac / SP Industries
+  model: miVac 2 Duo
+  domain_name: Extraction, Purification & Drying
+  panel_ui: parameter_cycle
+  n_joints: 9
+  size_m:
+  - 0.3605
+  - 0.4567
+  - 0.3002
+footprint:
+  half_size:
+  - 0.1802
+  - 0.2283
+placement:
+  support: table
+controls:
+  lid:
+    body: lid
+    joint: lid_joint
+    joints:
+    - lid_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.45
+  rotor:
+    body: rotor
+    joint: rotor_joint
+    joints:
+    - rotor_joint
+    type: hinge
+    range:
+    - -3.14159
+    - 3.14159
+  basket_left:
+    body: basket_left
+    joint: basket_left_joint
+    joints:
+    - basket_left_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.45
+  basket_right:
+    body: basket_right
+    joint: basket_right_joint
+    joints:
+    - basket_right_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.45
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: genevac_mivac2
+  chem_id: CHEM-036
+  urdf: assets/chemlab/assets/expansion_batch03/t2_vacuum/genevac_mivac2/model.urdf
+  contract: assets/chemlab/assets/expansion_batch03/t2_vacuum/genevac_mivac2/asset.contract.json

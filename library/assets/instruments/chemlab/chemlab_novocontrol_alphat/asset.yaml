@@ -1,0 +1,60 @@
+id: chemlab_novocontrol_alphat
+kind: instrument
+description: Broadband dielectric spectrometer (Novocontrol Technologies Alpha-T)
+  — Novocontrol Alpha-T Rev C 宽频介电谱仪（含电流转换接口）
+geometry:
+  type: chemlab
+tags:
+- broadband
+- chem-140
+- chemlab
+- dielectric
+- mechanical
+- novocontrol
+- spectrometer
+- technologies
+- thermal
+- transport
+attributes:
+  chem_id: CHEM-140
+  maker: Novocontrol Technologies
+  model: Alpha-T
+  domain_name: Thermal, Mechanical & Transport
+  panel_ui: none
+  n_joints: 3
+  size_m:
+  - 0.6815
+  - 0.364
+  - 0.205
+footprint:
+  half_size:
+  - 0.3407
+  - 0.182
+placement:
+  support: table
+controls:
+  power_switch:
+    body: power_switch
+    joint: power_switch_joint
+    joints:
+    - power_switch_joint
+    type: hinge
+    range:
+    - 0.0
+    - 0.28
+  electrode_upper:
+    body: electrode_upper
+    joint: electrode_upper_joint
+    joints:
+    - electrode_upper_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.025
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: novocontrol_alphat
+  chem_id: CHEM-140
+  urdf: assets/chemlab/assets/expansion_batch04/t1_thermal/novocontrol_alphat/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t1_thermal/novocontrol_alphat/asset.contract.json

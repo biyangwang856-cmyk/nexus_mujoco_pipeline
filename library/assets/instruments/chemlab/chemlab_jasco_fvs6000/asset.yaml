@@ -1,0 +1,78 @@
+id: chemlab_jasco_fvs6000
+kind: instrument
+description: Vibrational circular dichroism spectrometer (JASCO FVS-6000) — JASCO
+  FVS-6000 振动圆二色光谱仪
+geometry:
+  type: chemlab
+tags:
+- chem-077
+- chemlab
+- circular
+- dichroism
+- jasco
+- molecular
+- spectrometer
+- spectroscopy
+- structure
+- vibrational
+attributes:
+  chem_id: CHEM-077
+  maker: JASCO
+  model: FVS-6000
+  domain_name: Molecular Spectroscopy & Structure
+  panel_ui: none
+  n_joints: 4
+  size_m:
+  - 0.945
+  - 0.6907
+  - 0.425
+footprint:
+  half_size:
+  - 0.4725
+  - 0.3453
+placement:
+  support: table
+controls:
+  sample_cover:
+    body: sample_cover
+    joint: sample_cover_joint
+    joints:
+    - sample_cover_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.12
+  sample_stage:
+    body: sample_stage
+    joint: sample_stage_joint
+    joints:
+    - sample_stage_joint
+    type: slide
+    range:
+    - -0.035
+    - 0.035
+  interferometer_mirror:
+    body: interferometer_mirror
+    joint: interferometer_mirror_joint
+    joints:
+    - interferometer_mirror_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.01
+  filter_wheel:
+    body: filter_wheel
+    joint: filter_wheel_joint
+    joints:
+    - filter_wheel_joint
+    type: hinge
+    range:
+    - 0.0
+    - 3.14159
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: jasco_fvs6000
+  chem_id: CHEM-077
+  urdf: assets/chemlab/assets/expansion_batch04/t3_analytical/jasco_fvs6000/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t3_analytical/jasco_fvs6000/asset.contract.json

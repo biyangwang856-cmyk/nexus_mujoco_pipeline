@@ -1,0 +1,114 @@
+id: chemlab_biolin_thetaflex
+kind: instrument
+description: Optical contact-angle meter (Biolin Scientific Theta Flex) — Biolin Scientific
+  Theta Flex 光学接触角测量仪
+geometry:
+  type: chemlab
+tags:
+- biolin
+- chem-121
+- chemlab
+- contact-angle
+- interfaces
+- meter
+- optical
+- particles
+- pores
+- scientific
+attributes:
+  chem_id: CHEM-121
+  maker: Biolin Scientific
+  model: Theta Flex
+  domain_name: Particles, Pores & Interfaces
+  panel_ui: none
+  n_joints: 8
+  size_m:
+  - 0.7665
+  - 0.2515
+  - 0.559
+footprint:
+  half_size:
+  - 0.3832
+  - 0.1258
+placement:
+  support: table
+controls:
+  stage_x:
+    body: stage_x
+    joint: stage_x_joint
+    joints:
+    - stage_x_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.08
+  stage_y:
+    body: stage_y
+    joint: stage_y_joint
+    joints:
+    - stage_y_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.04
+  stage_z:
+    body: stage_z
+    joint: stage_z_joint
+    joints:
+    - stage_z_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.049
+  focus:
+    body: focus
+    joint: focus_joint
+    joints:
+    - focus_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.02
+  dispenser:
+    body: dispenser
+    joint: dispenser_joint
+    joints:
+    - dispenser_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.035
+  plunger:
+    body: plunger
+    joint: plunger_joint
+    joints:
+    - plunger_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.04
+  service_cover:
+    body: service_cover
+    joint: service_cover_joint
+    joints:
+    - service_cover_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.09
+  power_switch:
+    body: power_switch
+    joint: power_switch_joint
+    joints:
+    - power_switch_joint
+    type: hinge
+    range:
+    - 0.0
+    - 0.32
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: biolin_thetaflex
+  chem_id: CHEM-121
+  urdf: assets/chemlab/assets/expansion_batch03/t4_measure/biolin_thetaflex/model.urdf
+  contract: assets/chemlab/assets/expansion_batch03/t4_measure/biolin_thetaflex/asset.contract.json

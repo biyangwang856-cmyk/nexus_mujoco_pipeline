@@ -1,0 +1,70 @@
+id: chemlab_binder_kbf115
+kind: instrument
+description: Constant climate (T/RH) chamber (BINDER KBF 115) — 恒温恒湿试验箱BINDER KBF
+  115（102 L，KBF115-230V，9020-0320）
+geometry:
+  type: chemlab
+tags:
+- binder
+- chamber
+- chem-198
+- chemlab
+- climate
+- constant
+- environment
+- lab
+- rh
+- touchscreen
+- utilities
+attributes:
+  chem_id: CHEM-198
+  maker: BINDER
+  model: KBF 115
+  domain_name: Lab Environment & Utilities
+  panel_ui: touchscreen
+  n_joints: 3
+  size_m:
+  - 0.9055
+  - 0.7971
+  - 1.05
+footprint:
+  half_size:
+  - 0.4527
+  - 0.3986
+placement:
+  support: table
+controls:
+  glass_door:
+    body: glass_door
+    joint: glass_door_joint
+    joints:
+    - glass_door_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.65
+  outer_door:
+    body: outer_door
+    joint: outer_door_joint
+    joints:
+    - outer_door_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.75
+  power_switch:
+    body: power_switch
+    joint: power_switch_joint
+    joints:
+    - power_switch_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.004
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: binder_kbf115
+  chem_id: CHEM-198
+  urdf: assets/chemlab/assets/expansion_batch04/t2_vacuum/binder_kbf115/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t2_vacuum/binder_kbf115/asset.contract.json

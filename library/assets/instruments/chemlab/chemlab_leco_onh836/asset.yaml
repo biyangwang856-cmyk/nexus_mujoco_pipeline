@@ -1,0 +1,76 @@
+id: chemlab_leco_onh836
+kind: instrument
+description: Inert-gas fusion O/N/H analyzer (LECO ONH836) — LECO ONH836 惰气熔融氧氮氢分析仪
+geometry:
+  type: chemlab
+tags:
+- analyzer
+- chem-089
+- chemlab
+- elemental
+- fusion
+- inert-gas
+- leco
+- mass
+- spectrometry
+attributes:
+  chem_id: CHEM-089
+  maker: LECO
+  model: ONH836
+  domain_name: Elemental & Mass Spectrometry
+  panel_ui: none
+  n_joints: 4
+  size_m:
+  - 0.71
+  - 0.7601
+  - 0.915
+footprint:
+  half_size:
+  - 0.355
+  - 0.38
+placement:
+  support: table
+controls:
+  lower_electrode:
+    body: lower_electrode
+    joint: lower_electrode_joint
+    joints:
+    - lower_electrode_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.1
+  loading_slide:
+    body: loading_slide
+    joint: loading_slide_joint
+    joints:
+    - loading_slide_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.045
+  drop_gate:
+    body: drop_gate
+    joint: drop_gate_joint
+    joints:
+    - drop_gate_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.04
+  load_head_cover:
+    body: load_head_cover
+    joint: load_head_cover_joint
+    joints:
+    - load_head_cover_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.16
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: leco_onh836
+  chem_id: CHEM-089
+  urdf: assets/chemlab/assets/expansion_batch04/t3_analytical/leco_onh836/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t3_analytical/leco_onh836/asset.contract.json

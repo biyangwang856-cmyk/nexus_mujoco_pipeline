@@ -1,0 +1,44 @@
+id: chemlab_eco_ncld822
+kind: instrument
+description: Chemiluminescence NO/NOx analyzer (ECO PHYSICS nCLD 822 M) — ECO PHYSICS
+  nCLD 822 M 化学发光氮氧化物分析仪
+geometry:
+  type: chemlab
+tags:
+- analyzer
+- chem-091
+- chemiluminescence
+- chemlab
+- eco
+- elemental
+- mass
+- 'no'
+- nox
+- physics
+- spectrometry
+- touchscreen
+attributes:
+  chem_id: CHEM-091
+  maker: ECO PHYSICS
+  model: nCLD 822 M
+  domain_name: Elemental & Mass Spectrometry
+  panel_ui: touchscreen
+  n_joints: 1
+  size_m:
+  - 0.495
+  - 0.564
+  - 0.133
+footprint:
+  half_size:
+  - 0.2475
+  - 0.282
+placement:
+  support: table
+controls: {}
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: eco_ncld822
+  chem_id: CHEM-091
+  urdf: assets/chemlab/assets/expansion_batch04/t3_analytical/eco_ncld822/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t3_analytical/eco_ncld822/asset.contract.json

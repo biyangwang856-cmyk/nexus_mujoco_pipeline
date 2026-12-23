@@ -1,0 +1,99 @@
+id: chemlab_jena_multix
+kind: instrument
+description: Total organic halogen (AOX/TOX) analyzer (Analytik Jena multi X 2500)
+  — Analytik Jena multi X 2500 总有机卤素分析仪
+geometry:
+  type: chemlab
+tags:
+- analytik
+- analyzer
+- aox
+- chem-085
+- chemlab
+- elemental
+- halogen
+- jena
+- mass
+- organic
+- spectrometry
+- total
+- tox
+attributes:
+  chem_id: CHEM-085
+  maker: Analytik Jena
+  model: multi X 2500
+  domain_name: Elemental & Mass Spectrometry
+  panel_ui: none
+  n_joints: 8
+  size_m:
+  - 1.4
+  - 0.55
+  - 0.671
+footprint:
+  half_size:
+  - 0.7
+  - 0.275
+placement:
+  support: table
+controls:
+  base_door_left:
+    body: base_door_left
+    joint: base_door_left_joint
+    joints:
+    - base_door_left_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.6
+  base_door_right:
+    body: base_door_right
+    joint: base_door_right_joint
+    joints:
+    - base_door_right_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.6
+  cl_door:
+    body: cl_door
+    joint: cl_door_joint
+    joints:
+    - cl_door_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.6
+  furnace_tilt:
+    body: furnace_tilt
+    joint: furnace_tilt_joint
+    joints:
+    - furnace_tilt_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.5708
+  abd_carriage:
+    body: abd_carriage
+    joint: abd_carriage_joint
+    joints:
+    - abd_carriage_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.285
+  abd_lid:
+    body: abd_lid
+    joint: abd_lid_joint
+    joints:
+    - abd_lid_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.4
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: jena_multix
+  chem_id: CHEM-085
+  urdf: assets/chemlab/assets/expansion_batch04/t3_analytical/jena_multix/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t3_analytical/jena_multix/asset.contract.json

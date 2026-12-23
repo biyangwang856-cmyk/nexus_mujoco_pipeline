@@ -1,0 +1,68 @@
+id: chemlab_shimadzu_edx7200
+kind: instrument
+description: Energy-dispersive XRF spectrometer (Shimadzu EDX-7200) — Shimadzu EDX-7200
+  能量色散X射线荧光分析仪
+geometry:
+  type: chemlab
+tags:
+- chem-084
+- chemlab
+- elemental
+- energy-dispersive
+- mass
+- shimadzu
+- spectrometer
+- spectrometry
+- xrf
+attributes:
+  chem_id: CHEM-084
+  maker: Shimadzu
+  model: EDX-7200
+  domain_name: Elemental & Mass Spectrometry
+  panel_ui: none
+  n_joints: 3
+  size_m:
+  - 0.785
+  - 0.59
+  - 0.36
+footprint:
+  half_size:
+  - 0.3925
+  - 0.295
+placement:
+  support: table
+controls:
+  sample_lid:
+    body: sample_lid
+    joint: sample_lid_joint
+    joints:
+    - sample_lid_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.48
+  filter_slide:
+    body: filter_slide
+    joint: filter_slide_joint
+    joints:
+    - filter_slide_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.06
+  collimator_slide:
+    body: collimator_slide
+    joint: collimator_slide_joint
+    joints:
+    - collimator_slide_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.045
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: shimadzu_edx7200
+  chem_id: CHEM-084
+  urdf: assets/chemlab/assets/expansion_batch04/t3_analytical/shimadzu_edx7200/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t3_analytical/shimadzu_edx7200/asset.contract.json

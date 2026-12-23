@@ -1,0 +1,78 @@
+id: chemlab_pine_wavevortex10
+kind: instrument
+description: Rotating ring-disk electrode rotator (Pine Research WaveVortex 10) —
+  Pine Research WaveVortex 10旋转环盘驱动
+geometry:
+  type: chemlab
+tags:
+- chem-107
+- chemlab
+- electrochemistry
+- electrode
+- pine
+- research
+- ring-disk
+- rotating
+- rotator
+- titration
+attributes:
+  chem_id: CHEM-107
+  maker: Pine Research
+  model: WaveVortex 10
+  domain_name: Electrochemistry & Titration
+  panel_ui: none
+  n_joints: 4
+  size_m:
+  - 0.38
+  - 0.28
+  - 0.38
+footprint:
+  half_size:
+  - 0.19
+  - 0.14
+placement:
+  support: table
+controls:
+  speed_knob:
+    body: speed_knob
+    joint: speed_knob_joint
+    joints:
+    - speed_knob_joint
+    type: hinge
+    range:
+    - 0.0
+    - 62.8319
+  motor_head:
+    body: motor_head
+    joint: motor_head_joint
+    joints:
+    - motor_head_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.06
+  rotor:
+    body: rotor
+    joint: rotor_joint
+    joints:
+    - rotor_joint
+    type: hinge
+    range:
+    - -1000000.0
+    - 1000000.0
+  window:
+    body: window
+    joint: window_joint
+    joints:
+    - window_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.285
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: pine_wavevortex10
+  chem_id: CHEM-107
+  urdf: assets/chemlab/assets/expansion_batch04/t4_measure/pine_wavevortex10/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t4_measure/pine_wavevortex10/asset.contract.json

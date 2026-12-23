@@ -1,0 +1,50 @@
+id: chemlab_magritek_spinsolve80
+kind: instrument
+description: Benchtop NMR spectrometer (Magritek Spinsolve 80 Carbon) — 核磁共振结构光谱仪
+  — Magritek Spinsolve 80 Carbon
+geometry:
+  type: chemlab
+tags:
+- benchtop
+- chem-068
+- chemlab
+- magritek
+- molecular
+- nmr
+- spectrometer
+- spectroscopy
+- structure
+attributes:
+  chem_id: CHEM-068
+  maker: Magritek
+  model: Spinsolve 80 Carbon
+  domain_name: Molecular Spectroscopy & Structure
+  panel_ui: none
+  n_joints: 1
+  size_m:
+  - 0.5814
+  - 0.4005
+  - 0.675
+footprint:
+  half_size:
+  - 0.2907
+  - 0.2003
+placement:
+  support: table
+controls:
+  sample_tube:
+    body: sample_tube
+    joint: sample_tube_joint
+    joints:
+    - sample_tube_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.16
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: magritek_spinsolve80
+  chem_id: CHEM-068
+  urdf: assets/chemlab/assets/basic40_batch02/t4_measure/magritek_spinsolve80/model.urdf
+  contract: assets/chemlab/assets/basic40_batch02/t4_measure/magritek_spinsolve80/asset.contract.json

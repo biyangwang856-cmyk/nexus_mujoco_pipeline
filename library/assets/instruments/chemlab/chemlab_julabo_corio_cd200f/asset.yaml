@@ -1,0 +1,51 @@
+id: chemlab_julabo_corio_cd200f
+kind: instrument
+description: Heating/refrigerated circulator (JULABO CORIO CD-200F) — JULABO CORIO
+  CD-200F 9012701.N1.03 加热制冷循环浴
+geometry:
+  type: chemlab
+tags:
+- chem-187
+- chemlab
+- circulator
+- environment
+- heating
+- julabo
+- lab
+- parameter_cycle
+- refrigerated
+- utilities
+attributes:
+  chem_id: CHEM-187
+  maker: JULABO
+  model: CORIO CD-200F
+  domain_name: Lab Environment & Utilities
+  panel_ui: parameter_cycle
+  n_joints: 6
+  size_m:
+  - 0.23
+  - 0.3898
+  - 0.65
+footprint:
+  half_size:
+  - 0.115
+  - 0.1949
+placement:
+  support: table
+controls:
+  bath_lid:
+    body: bath_lid
+    joint: bath_lid_joint
+    joints:
+    - bath_lid_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.5708
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: julabo_corio_cd200f
+  chem_id: CHEM-187
+  urdf: assets/chemlab/assets/basic40_batch02/t1_thermal/julabo_corio_cd200f/model.urdf
+  contract: assets/chemlab/assets/basic40_batch02/t1_thermal/julabo_corio_cd200f/asset.contract.json

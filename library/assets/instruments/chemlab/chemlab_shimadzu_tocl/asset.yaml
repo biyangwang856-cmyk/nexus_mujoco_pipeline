@@ -1,0 +1,88 @@
+id: chemlab_shimadzu_tocl
+kind: instrument
+description: Total organic carbon analyzer (Shimadzu TOC-L CSH) — Shimadzu TOC-L CSH
+  总有机碳分析仪
+geometry:
+  type: chemlab
+tags:
+- analyzer
+- carbon
+- chem-080
+- chemlab
+- elemental
+- mass
+- organic
+- shimadzu
+- spectrometry
+- text_menu
+- total
+attributes:
+  chem_id: CHEM-080
+  maker: Shimadzu
+  model: TOC-L CSH
+  domain_name: Elemental & Mass Spectrometry
+  panel_ui: text_menu
+  n_joints: 40
+  size_m:
+  - 0.3534
+  - 0.6747
+  - 0.48
+footprint:
+  half_size:
+  - 0.1767
+  - 0.3373
+placement:
+  support: table
+controls:
+  top_cover:
+    body: top_cover
+    joint: top_cover_joint
+    joints:
+    - top_cover_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.15
+  front_door:
+    body: front_door
+    joint: front_door_joint
+    joints:
+    - front_door_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.6
+  syringe_plunger:
+    body: syringe_plunger
+    joint: syringe_plunger_joint
+    joints:
+    - syringe_plunger_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.06
+  selector_valve:
+    body: selector_valve
+    joint: selector_valve_joint
+    joints:
+    - selector_valve_joint
+    type: hinge
+    range:
+    - 0.0
+    - 5.49779
+  ic_pump_rotor:
+    body: ic_pump_rotor
+    joint: ic_pump_rotor_joint
+    joints:
+    - ic_pump_rotor_joint
+    type: hinge
+    range:
+    - 0.0
+    - 6.28319
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: shimadzu_tocl
+  chem_id: CHEM-080
+  urdf: assets/chemlab/assets/expansion_batch03/t3_analytical/shimadzu_tocl/model.urdf
+  contract: assets/chemlab/assets/expansion_batch03/t3_analytical/shimadzu_tocl/asset.contract.json

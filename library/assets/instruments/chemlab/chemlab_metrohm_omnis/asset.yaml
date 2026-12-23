@@ -1,0 +1,58 @@
+id: chemlab_metrohm_omnis
+kind: instrument
+description: Automatic potentiometric titrator (Metrohm OMNIS Professional Titrator)
+  — Metrohm OMNIS Professional Titrator 2.1001.0320 自动电位滴定仪
+geometry:
+  type: chemlab
+tags:
+- automatic
+- chem-101
+- chemlab
+- electrochemistry
+- metrohm
+- potentiometric
+- titration
+- titrator
+attributes:
+  chem_id: CHEM-101
+  maker: Metrohm
+  model: OMNIS Professional Titrator
+  domain_name: Electrochemistry & Titration
+  panel_ui: none
+  n_joints: 2
+  size_m:
+  - 0.142
+  - 0.3996
+  - 0.358
+footprint:
+  half_size:
+  - 0.071
+  - 0.1998
+placement:
+  support: table
+controls:
+  stir_bar:
+    body: stir_bar
+    joint: stir_bar_joint
+    joints:
+    - stir_bar_joint
+    type: hinge
+    range:
+    - 0.0
+    - 0.0
+  piston_proxy:
+    body: piston_proxy
+    joint: piston_proxy_joint
+    joints:
+    - piston_proxy_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.08
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: metrohm_omnis
+  chem_id: CHEM-101
+  urdf: assets/chemlab/assets/basic40_batch02/t4_measure/metrohm_omnis/model.urdf
+  contract: assets/chemlab/assets/basic40_batch02/t4_measure/metrohm_omnis/asset.contract.json

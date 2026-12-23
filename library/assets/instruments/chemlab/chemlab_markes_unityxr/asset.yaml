@@ -1,0 +1,94 @@
+id: chemlab_markes_unityxr
+kind: instrument
+description: Thermal desorber (Markes International UNITY-xr) — Markes UNITY-xr 热脱附进样器
+geometry:
+  type: chemlab
+tags:
+- analytical
+- chem-112
+- chemlab
+- desorber
+- interfaces
+- international
+- markes
+- sampling
+- thermal
+attributes:
+  chem_id: CHEM-112
+  maker: Markes International
+  model: UNITY-xr
+  domain_name: Analytical Sampling & Interfaces
+  panel_ui: none
+  n_joints: 6
+  size_m:
+  - 0.16
+  - 0.54
+  - 0.46
+footprint:
+  half_size:
+  - 0.08
+  - 0.27
+placement:
+  support: table
+controls:
+  top_lid:
+    body: top_lid
+    joint: top_lid_joint
+    joints:
+    - top_lid_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.18
+  rear_cover:
+    body: rear_cover
+    joint: rear_cover_joint
+    joints:
+    - rear_cover_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.15
+  valve_guard:
+    body: valve_guard
+    joint: valve_guard_joint
+    joints:
+    - valve_guard_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.12
+  sample_lever:
+    body: sample_lever
+    joint: sample_lever_joint
+    joints:
+    - sample_lever_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.1
+  recollect_lever:
+    body: recollect_lever
+    joint: recollect_lever_joint
+    joints:
+    - recollect_lever_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.1
+  power_switch:
+    body: power_switch
+    joint: power_switch_joint
+    joints:
+    - power_switch_joint
+    type: hinge
+    range:
+    - 0.0
+    - 0.2
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: markes_unityxr
+  chem_id: CHEM-112
+  urdf: assets/chemlab/assets/expansion_batch03/t3_analytical/markes_unityxr/model.urdf
+  contract: assets/chemlab/assets/expansion_batch03/t3_analytical/markes_unityxr/asset.contract.json

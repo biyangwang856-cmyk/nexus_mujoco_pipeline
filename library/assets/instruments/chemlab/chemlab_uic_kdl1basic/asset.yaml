@@ -1,0 +1,69 @@
+id: chemlab_uic_kdl1basic
+kind: instrument
+description: Short-path wiped-film molecular still (UIC KDL1 Basic) — UIC KDL1 Basic
+  刮膜短程分子蒸馏装置
+geometry:
+  type: chemlab
+tags:
+- chem-038
+- chemlab
+- drying
+- extraction
+- molecular
+- purification
+- short-path
+- still
+- uic
+- wiped-film
+attributes:
+  chem_id: CHEM-038
+  maker: UIC
+  model: KDL1 Basic
+  domain_name: Extraction, Purification & Drying
+  panel_ui: none
+  n_joints: 5
+  size_m:
+  - 0.9
+  - 0.42
+  - 1.2
+footprint:
+  half_size:
+  - 0.45
+  - 0.21
+placement:
+  support: table
+controls:
+  wiper_rotor:
+    body: wiper_rotor
+    joint: wiper_rotor_joint
+    joints:
+    - wiper_rotor_joint
+    type: hinge
+    range:
+    - -3.14159
+    - 3.14159
+  distillate_valve:
+    body: distillate_valve
+    joint: distillate_valve_joint
+    joints:
+    - distillate_valve_joint
+    type: hinge
+    range:
+    - 0.0
+    - 3.14159
+  concentrate_valve:
+    body: concentrate_valve
+    joint: concentrate_valve_joint
+    joints:
+    - concentrate_valve_joint
+    type: hinge
+    range:
+    - 0.0
+    - 3.14159
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: uic_kdl1basic
+  chem_id: CHEM-038
+  urdf: assets/chemlab/assets/expansion_batch03/t2_vacuum/uic_kdl1basic/model.urdf
+  contract: assets/chemlab/assets/expansion_batch03/t2_vacuum/uic_kdl1basic/asset.contract.json

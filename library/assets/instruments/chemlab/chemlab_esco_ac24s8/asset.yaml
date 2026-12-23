@@ -1,0 +1,124 @@
+id: chemlab_esco_ac24s8
+kind: instrument
+description: Biological safety cabinet (Esco Lifesciences AC2-4S8-TU) — 生物安全柜Esco
+  Airstream Plus AC2-4S8-TU（II级A2型，4 ft，不锈钢侧壁，UV-30A）
+geometry:
+  type: chemlab
+tags:
+- biological
+- cabinet
+- chem-193
+- chemlab
+- environment
+- esco
+- lab
+- lifesciences
+- safety
+- text_menu
+- utilities
+attributes:
+  chem_id: CHEM-193
+  maker: Esco Lifesciences
+  model: AC2-4S8-TU
+  domain_name: Lab Environment & Utilities
+  panel_ui: text_menu
+  n_joints: 9
+  size_m:
+  - 1.34
+  - 0.823
+  - 1.4
+footprint:
+  half_size:
+  - 0.67
+  - 0.4115
+placement:
+  support: table
+controls:
+  fan_button:
+    body: fan_button
+    joint: fan_button_joint
+    joints:
+    - fan_button_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0015
+  lamp_button:
+    body: lamp_button
+    joint: lamp_button_joint
+    joints:
+    - lamp_button_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0015
+  socket_button:
+    body: socket_button
+    joint: socket_button_joint
+    joints:
+    - socket_button_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0015
+  uv_button:
+    body: uv_button
+    joint: uv_button_joint
+    joints:
+    - uv_button_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0015
+  up_button:
+    body: up_button
+    joint: up_button_joint
+    joints:
+    - up_button_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0015
+  down_button:
+    body: down_button
+    joint: down_button_joint
+    joints:
+    - down_button_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0015
+  set_button:
+    body: set_button
+    joint: set_button_joint
+    joints:
+    - set_button_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0015
+  key_switch:
+    body: key_switch
+    joint: key_switch_joint
+    joints:
+    - key_switch_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.002
+  sash_window:
+    body: sash_window
+    joint: sash_window_joint
+    joints:
+    - sash_window_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.47
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: esco_ac24s8
+  chem_id: CHEM-193
+  urdf: assets/chemlab/assets/expansion_batch04/t2_vacuum/esco_ac24s8/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t2_vacuum/esco_ac24s8/asset.contract.json

@@ -1,0 +1,48 @@
+id: chemlab_jasco_ftir4700
+kind: instrument
+description: FT-IR spectrometer (JASCO FT/IR-4700) — JASCO FT/IR-4700 傅里叶变换红外光谱仪
+geometry:
+  type: chemlab
+tags:
+- chem-072
+- chemlab
+- ft-ir
+- jasco
+- molecular
+- spectrometer
+- spectroscopy
+- structure
+attributes:
+  chem_id: CHEM-072
+  maker: JASCO
+  model: FT/IR-4700
+  domain_name: Molecular Spectroscopy & Structure
+  panel_ui: none
+  n_joints: 1
+  size_m:
+  - 0.46
+  - 0.645
+  - 0.29
+footprint:
+  half_size:
+  - 0.23
+  - 0.3225
+placement:
+  support: table
+controls:
+  joint_sample_lid:
+    body: joint_sample_lid_link
+    joint: joint_sample_lid
+    joints:
+    - joint_sample_lid
+    type: hinge
+    range:
+    - -3.14159
+    - 3.14159
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: jasco_ftir4700
+  chem_id: CHEM-072
+  urdf: assets/chemlab/assets/basic40_batch02/t3_analytical/jasco_ftir4700/model.urdf
+  contract: assets/chemlab/assets/basic40_batch02/t3_analytical/jasco_ftir4700/asset.contract.json

@@ -1,0 +1,79 @@
+id: chemlab_radleys_mya4
+kind: instrument
+description: Parallel reaction station (4 independent zones) (Radleys Mya 4) — 独立温区并行反应工作站
+  Radleys Mya 4
+geometry:
+  type: chemlab
+tags:
+- chem-021
+- chemlab
+- independent
+- molecular
+- parallel
+- radleys
+- reaction
+- station
+- synthesis
+- touchscreen
+- zones
+attributes:
+  chem_id: CHEM-021
+  maker: Radleys
+  model: Mya 4
+  domain_name: Reaction & Molecular Synthesis
+  panel_ui: touchscreen
+  n_joints: 4
+  size_m:
+  - 0.6
+  - 0.611
+  - 0.4992
+footprint:
+  half_size:
+  - 0.3
+  - 0.3055
+placement:
+  support: table
+controls:
+  zone_1_rotor:
+    body: zone_1_rotor
+    joint: zone_1_rotor_joint
+    joints:
+    - zone_1_rotor_joint
+    type: hinge
+    range:
+    - -3.14159
+    - 3.14159
+  zone_2_rotor:
+    body: zone_2_rotor
+    joint: zone_2_rotor_joint
+    joints:
+    - zone_2_rotor_joint
+    type: hinge
+    range:
+    - -3.14159
+    - 3.14159
+  zone_3_rotor:
+    body: zone_3_rotor
+    joint: zone_3_rotor_joint
+    joints:
+    - zone_3_rotor_joint
+    type: hinge
+    range:
+    - -3.14159
+    - 3.14159
+  zone_4_rotor:
+    body: zone_4_rotor
+    joint: zone_4_rotor_joint
+    joints:
+    - zone_4_rotor_joint
+    type: hinge
+    range:
+    - -3.14159
+    - 3.14159
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: radleys_mya4
+  chem_id: CHEM-021
+  urdf: assets/chemlab/assets/basic40_batch02/t1_thermal/radleys_mya4/model.urdf
+  contract: assets/chemlab/assets/basic40_batch02/t1_thermal/radleys_mya4/asset.contract.json

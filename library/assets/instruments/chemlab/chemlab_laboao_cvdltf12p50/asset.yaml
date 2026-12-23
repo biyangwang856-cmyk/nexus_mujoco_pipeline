@@ -1,0 +1,132 @@
+id: chemlab_laboao_cvdltf12p50
+kind: instrument
+description: Chemical vapour deposition system (LABOAO CVD-LTF12P50) — LABOAO CVD-LTF12P50单温区化学气相沉积系统
+geometry:
+  type: chemlab
+tags:
+- chem-063
+- chemical
+- chemlab
+- deposition
+- functional
+- laboao
+- materials
+- parameter_cycle
+- system
+- thin-film
+- vapour
+attributes:
+  chem_id: CHEM-063
+  maker: LABOAO
+  model: CVD-LTF12P50
+  domain_name: Thin-Film & Functional Materials
+  panel_ui: parameter_cycle
+  n_joints: 10
+  size_m:
+  - 1.9073
+  - 0.62
+  - 1.378
+footprint:
+  half_size:
+  - 0.9536
+  - 0.31
+placement:
+  support: table
+controls:
+  gas_valve_0:
+    body: gas_valve_0
+    joint: gas_valve_0_joint
+    joints:
+    - gas_valve_0_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.5708
+  gas_valve_1:
+    body: gas_valve_1
+    joint: gas_valve_1_joint
+    joints:
+    - gas_valve_1_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.5708
+  gas_valve_2:
+    body: gas_valve_2
+    joint: gas_valve_2_joint
+    joints:
+    - gas_valve_2_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.5708
+  mains_switch:
+    body: mains_switch
+    joint: mains_switch_joint
+    joints:
+    - mains_switch_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.5708
+  furnace_lid:
+    body: furnace_lid
+    joint: furnace_lid_joint
+    joints:
+    - furnace_lid_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.74533
+  sample_boat:
+    body: sample_boat
+    joint: sample_boat_joint
+    joints:
+    - sample_boat_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.65
+  flange_right:
+    body: flange_right
+    joint: flange_right_joint
+    joints:
+    - flange_right_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.12
+  flange_left:
+    body: flange_left
+    joint: flange_left_joint
+    joints:
+    - flange_left_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.12
+  vent_valve:
+    body: vent_valve
+    joint: vent_valve_joint
+    joints:
+    - vent_valve_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.5708
+  vacuum_valve:
+    body: vacuum_valve
+    joint: vacuum_valve_joint
+    joints:
+    - vacuum_valve_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.5708
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: laboao_cvdltf12p50
+  chem_id: CHEM-063
+  urdf: assets/chemlab/assets/expansion_batch04/t5_automation/laboao_cvdltf12p50/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t5_automation/laboao_cvdltf12p50/asset.contract.json

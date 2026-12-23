@@ -1,0 +1,43 @@
+id: chemlab_alicat_mc_1slpm_rev6
+kind: instrument
+description: Gas mass-flow controller (Alicat Scientific MC, 1 SLPM full scale, Rev6)
+  — 气体质量流量控制器（Alicat MC，1 SLPM，标准精度，Rev6）
+geometry:
+  type: chemlab
+tags:
+- alicat
+- automation
+- chem-180
+- chemlab
+- controller
+- gas
+- liquid
+- mass-flow
+- scientific
+- supply
+- text_menu
+attributes:
+  chem_id: CHEM-180
+  maker: Alicat Scientific
+  model: MC, 1 SLPM full scale, Rev6
+  domain_name: Automation & Gas/Liquid Supply
+  panel_ui: text_menu
+  n_joints: 7
+  size_m:
+  - 0.0911
+  - 0.0267
+  - 0.1033
+footprint:
+  half_size:
+  - 0.0456
+  - 0.0134
+placement:
+  support: table
+controls: {}
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: alicat_mc_1slpm_rev6
+  chem_id: CHEM-180
+  urdf: assets/chemlab/assets/basic40_batch02/t5_automation/alicat_mc/model.urdf
+  contract: assets/chemlab/assets/basic40_batch02/t5_automation/alicat_mc/asset.contract.json

@@ -1,0 +1,51 @@
+id: chemlab_ch_chi440c
+kind: instrument
+description: Electrochemical quartz crystal microbalance (CH Instruments CHI440C)
+  — CH Instruments CHI440C 电化学石英晶体微天平
+geometry:
+  type: chemlab
+tags:
+- ch
+- chem-105
+- chemlab
+- crystal
+- electrochemical
+- electrochemistry
+- instruments
+- microbalance
+- quartz
+- titration
+attributes:
+  chem_id: CHEM-105
+  maker: CH Instruments
+  model: CHI440C
+  domain_name: Electrochemistry & Titration
+  panel_ui: none
+  n_joints: 1
+  size_m:
+  - 0.6
+  - 0.31
+  - 0.1247
+footprint:
+  half_size:
+  - 0.3
+  - 0.155
+placement:
+  support: table
+controls:
+  cell_lid:
+    body: cell_lid
+    joint: cell_lid_joint
+    joints:
+    - cell_lid_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.05
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: ch_chi440c
+  chem_id: CHEM-105
+  urdf: assets/chemlab/assets/expansion_batch04/t4_measure/ch_chi440c/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t4_measure/ch_chi440c/asset.contract.json

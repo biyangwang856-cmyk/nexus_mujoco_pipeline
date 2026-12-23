@@ -1,0 +1,50 @@
+id: chemlab_hach_tl2300epa
+kind: instrument
+description: Benchtop turbidimeter (Hach TL2300 EPA) — Hach TL2300 EPA钨灯台式浊度仪
+geometry:
+  type: chemlab
+tags:
+- basic
+- benchtop
+- chem-014
+- chemlab
+- hach
+- handling
+- metrology
+- sample
+- touchscreen
+- turbidimeter
+attributes:
+  chem_id: CHEM-014
+  maker: Hach
+  model: TL2300 EPA
+  domain_name: Basic Metrology & Sample Handling
+  panel_ui: touchscreen
+  n_joints: 2
+  size_m:
+  - 0.3956
+  - 0.309
+  - 0.1534
+footprint:
+  half_size:
+  - 0.1978
+  - 0.1545
+placement:
+  support: table
+controls:
+  lid:
+    body: lid
+    joint: lid_joint
+    joints:
+    - lid_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.7
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: hach_tl2300epa
+  chem_id: CHEM-014
+  urdf: assets/chemlab/assets/expansion_batch03/t4_measure/hach_tl2300epa/model.urdf
+  contract: assets/chemlab/assets/expansion_batch03/t4_measure/hach_tl2300epa/asset.contract.json

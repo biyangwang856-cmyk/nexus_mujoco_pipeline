@@ -1,0 +1,150 @@
+id: chemlab_eppendorf_cryocubef570n
+kind: instrument
+description: Ultra-low temperature freezer (Eppendorf CryoCube F570n) — 超低温冰箱Eppendorf
+  CryoCube F570n（570 L，230 V，F571300031）
+geometry:
+  type: chemlab
+tags:
+- chem-197
+- chemlab
+- environment
+- eppendorf
+- freezer
+- lab
+- parameter_cycle
+- temperature
+- ultra-low
+- utilities
+attributes:
+  chem_id: CHEM-197
+  maker: Eppendorf
+  model: CryoCube F570n
+  domain_name: Lab Environment & Utilities
+  panel_ui: parameter_cycle
+  n_joints: 12
+  size_m:
+  - 1.1415
+  - 1.009
+  - 1.95
+footprint:
+  half_size:
+  - 0.5707
+  - 0.5045
+placement:
+  support: table
+controls:
+  outer_door:
+    body: outer_door
+    joint: outer_door_joint
+    joints:
+    - outer_door_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.75
+  lock_key:
+    body: lock_key
+    joint: lock_key_joint
+    joints:
+    - lock_key_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.002
+  mute_key:
+    body: mute_key
+    joint: mute_key_joint
+    joints:
+    - mute_key_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.002
+  auto_vent_button:
+    body: auto_vent_button
+    joint: auto_vent_button_joint
+    joints:
+    - auto_vent_button_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.004
+  door_handle:
+    body: door_handle
+    joint: door_handle_joint
+    joints:
+    - door_handle_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.0
+  inner_door_1:
+    body: inner_door_1
+    joint: inner_door_1_joint
+    joints:
+    - inner_door_1_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.75
+  inner_door_2:
+    body: inner_door_2
+    joint: inner_door_2_joint
+    joints:
+    - inner_door_2_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.75
+  inner_door_3:
+    body: inner_door_3
+    joint: inner_door_3_joint
+    joints:
+    - inner_door_3_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.75
+  inner_door_4:
+    body: inner_door_4
+    joint: inner_door_4_joint
+    joints:
+    - inner_door_4_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.75
+  inner_door_5:
+    body: inner_door_5
+    joint: inner_door_5_joint
+    joints:
+    - inner_door_5_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.75
+  battery_switch:
+    body: battery_switch
+    joint: battery_switch_joint
+    joints:
+    - battery_switch_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.004
+  mains_switch:
+    body: mains_switch
+    joint: mains_switch_joint
+    joints:
+    - mains_switch_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.004
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: eppendorf_cryocubef570n
+  chem_id: CHEM-197
+  urdf: assets/chemlab/assets/expansion_batch04/t2_vacuum/eppendorf_cryocubef570n/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t2_vacuum/eppendorf_cryocubef570n/asset.contract.json

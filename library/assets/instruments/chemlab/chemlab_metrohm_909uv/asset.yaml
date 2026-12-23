@@ -1,0 +1,50 @@
+id: chemlab_metrohm_909uv
+kind: instrument
+description: UV digester (Metrohm 909 UV Digester) — Metrohm909UV紫外消解仪
+geometry:
+  type: chemlab
+tags:
+- chem-046
+- chemlab
+- digester
+- digestion
+- metrohm
+- prep
+- sample
+- solid
+- text_menu
+- uv
+attributes:
+  chem_id: CHEM-046
+  maker: Metrohm
+  model: 909 UV Digester
+  domain_name: Digestion & Solid Sample Prep
+  panel_ui: text_menu
+  n_joints: 10
+  size_m:
+  - 0.33
+  - 0.3164
+  - 0.5
+footprint:
+  half_size:
+  - 0.165
+  - 0.1582
+placement:
+  support: table
+controls:
+  shield:
+    body: shield
+    joint: shield_joint
+    joints:
+    - shield_joint
+    type: hinge
+    range:
+    - 0.0
+    - 3.14159
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: metrohm_909uv
+  chem_id: CHEM-046
+  urdf: assets/chemlab/assets/expansion_batch03/t1_thermal/metrohm_909uv/model.urdf
+  contract: assets/chemlab/assets/expansion_batch03/t1_thermal/metrohm_909uv/asset.contract.json

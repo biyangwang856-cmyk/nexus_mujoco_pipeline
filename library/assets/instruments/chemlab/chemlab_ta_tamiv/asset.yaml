@@ -1,0 +1,59 @@
+id: chemlab_ta_tamiv
+kind: instrument
+description: Isothermal microcalorimeter (TA Instruments TAM IV) — TA Instruments
+  TAM IV 20 mL 等温微量热仪
+geometry:
+  type: chemlab
+tags:
+- chem-138
+- chemlab
+- instruments
+- isothermal
+- mechanical
+- microcalorimeter
+- ta
+- thermal
+- transport
+attributes:
+  chem_id: CHEM-138
+  maker: TA Instruments
+  model: TAM IV
+  domain_name: Thermal, Mechanical & Transport
+  panel_ui: none
+  n_joints: 2
+  size_m:
+  - 0.58
+  - 0.76
+  - 1.0
+footprint:
+  half_size:
+  - 0.29
+  - 0.38
+placement:
+  support: table
+controls:
+  sample_lift:
+    body: sample_lift
+    joint: sample_lift_joint
+    joints:
+    - sample_lift_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.48
+  power_switch:
+    body: power_switch
+    joint: power_switch_joint
+    joints:
+    - power_switch_joint
+    type: hinge
+    range:
+    - 0.0
+    - 0.28
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: ta_tamiv
+  chem_id: CHEM-138
+  urdf: assets/chemlab/assets/expansion_batch04/t1_thermal/ta_tamiv/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t1_thermal/ta_tamiv/asset.contract.json

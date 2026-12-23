@@ -1,0 +1,61 @@
+id: chemlab_eppendorf_5910ri
+kind: instrument
+description: Refrigerated multipurpose centrifuge (Eppendorf 5910 Ri) — CHEM-010 冷冻多用途离心机
+  Eppendorf 5910 Ri
+geometry:
+  type: chemlab
+tags:
+- basic
+- centrifuge
+- chem-010
+- chemlab
+- eppendorf
+- handling
+- metrology
+- multipurpose
+- refrigerated
+- sample
+- touchscreen
+attributes:
+  chem_id: CHEM-010
+  maker: Eppendorf
+  model: 5910 Ri
+  domain_name: Basic Metrology & Sample Handling
+  panel_ui: touchscreen
+  n_joints: 2
+  size_m:
+  - 0.72
+  - 0.68
+  - 0.37
+footprint:
+  half_size:
+  - 0.36
+  - 0.34
+placement:
+  support: table
+controls:
+  lid:
+    body: sample_lid
+    joint: lid_joint
+    joints:
+    - lid_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.5708
+  rotor:
+    body: rotor
+    joint: rotor_joint
+    joints:
+    - rotor_joint
+    type: hinge
+    range:
+    - -3.14159
+    - 3.14159
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: eppendorf_5910ri
+  chem_id: CHEM-010
+  urdf: assets/chemlab/assets/basic40_batch02/t3_analytical/eppendorf_5910ri/model.urdf
+  contract: assets/chemlab/assets/basic40_batch02/t3_analytical/eppendorf_5910ri/asset.contract.json

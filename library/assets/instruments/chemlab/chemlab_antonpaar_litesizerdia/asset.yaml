@@ -1,0 +1,107 @@
+id: chemlab_antonpaar_litesizerdia
+kind: instrument
+description: Dynamic image analyzer (particle shape) (Anton Paar Litesizer DIA 700)
+  — Anton Paar Litesizer DIA700 Liquid Flow 动态颗粒图像分析仪
+geometry:
+  type: chemlab
+tags:
+- analyzer
+- anton
+- chem-119
+- chemlab
+- dynamic
+- image
+- interfaces
+- paar
+- particle
+- particles
+- pores
+- shape
+attributes:
+  chem_id: CHEM-119
+  maker: Anton Paar
+  model: Litesizer DIA 700
+  domain_name: Particles, Pores & Interfaces
+  panel_ui: none
+  n_joints: 7
+  size_m:
+  - 0.79
+  - 0.311
+  - 0.4
+footprint:
+  half_size:
+  - 0.395
+  - 0.1555
+placement:
+  support: table
+controls:
+  service_cover:
+    body: service_cover
+    joint: service_cover_joint
+    joints:
+    - service_cover_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.16
+  objective_turret:
+    body: objective_turret
+    joint: objective_turret_joint
+    joints:
+    - objective_turret_joint
+    type: hinge
+    range:
+    - 0.0
+    - 4.18879
+  power_switch:
+    body: power_switch
+    joint: power_switch_joint
+    joints:
+    - power_switch_joint
+    type: hinge
+    range:
+    - 0.0
+    - 0.32
+  module_carriage:
+    body: module_carriage
+    joint: module_carriage_joint
+    joints:
+    - module_carriage_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.32
+  module_latch:
+    body: module_latch
+    joint: module_latch_joint
+    joints:
+    - module_latch_joint
+    type: hinge
+    range:
+    - 0.0
+    - 0.65
+  tank_lid:
+    body: tank_lid
+    joint: tank_lid_joint
+    joints:
+    - tank_lid_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.55
+  pump_rotor:
+    body: pump_rotor
+    joint: pump_rotor_joint
+    joints:
+    - pump_rotor_joint
+    type: hinge
+    range:
+    - 0.0
+    - 6.28319
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: antonpaar_litesizerdia
+  chem_id: CHEM-119
+  urdf: assets/chemlab/assets/expansion_batch03/t4_measure/antonpaar_litesizerdia/model.urdf
+  contract: assets/chemlab/assets/expansion_batch03/t4_measure/antonpaar_litesizerdia/asset.contract.json

@@ -1,0 +1,96 @@
+id: chemlab_applied_sx20
+kind: instrument
+description: Stopped-flow kinetics spectrometer (Applied Photophysics SX20) — Applied
+  Photophysics SX20 停流反应动力学光谱仪
+geometry:
+  type: chemlab
+tags:
+- applied
+- chem-074
+- chemlab
+- kinetics
+- molecular
+- photophysics
+- spectrometer
+- spectroscopy
+- stopped-flow
+- structure
+attributes:
+  chem_id: CHEM-074
+  maker: Applied Photophysics
+  model: SX20
+  domain_name: Molecular Spectroscopy & Structure
+  panel_ui: none
+  n_joints: 6
+  size_m:
+  - 1.56
+  - 0.5502
+  - 0.632
+footprint:
+  half_size:
+  - 0.78
+  - 0.2751
+placement:
+  support: table
+controls:
+  bath_cover:
+    body: bath_cover
+    joint: bath_cover_joint
+    joints:
+    - bath_cover_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.48353
+  drive_yoke:
+    body: drive_yoke
+    joint: drive_yoke_joint
+    joints:
+    - drive_yoke_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.08
+  valve_a:
+    body: valve_a
+    joint: valve_a_joint
+    joints:
+    - valve_a_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.5708
+  valve_b:
+    body: valve_b
+    joint: valve_b_joint
+    joints:
+    - valve_b_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.5708
+  stop_plunger:
+    body: stop_plunger
+    joint: stop_plunger_joint
+    joints:
+    - stop_plunger_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.08
+  stop_valve:
+    body: stop_valve
+    joint: stop_valve_joint
+    joints:
+    - stop_valve_joint
+    type: hinge
+    range:
+    - 0.0
+    - 3.14159
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: applied_sx20
+  chem_id: CHEM-074
+  urdf: assets/chemlab/assets/expansion_batch04/t3_analytical/applied_sx20/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t3_analytical/applied_sx20/asset.contract.json

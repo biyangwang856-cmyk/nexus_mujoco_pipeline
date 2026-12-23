@@ -1,0 +1,67 @@
+id: chemlab_agilent_1290infinity
+kind: instrument
+description: GPC/SEC system (Agilent 1290 Infinity II GPC/SEC) — Agilent 1290 Infinity
+  II GPC/SEC 凝胶渗透体积排阻色谱系统
+geometry:
+  type: chemlab
+tags:
+- agilent
+- chem-099
+- chemlab
+- chromatography
+- electrophoresis
+- gpc
+- sec
+- system
+attributes:
+  chem_id: CHEM-099
+  maker: Agilent
+  model: 1290 Infinity II GPC/SEC
+  domain_name: Chromatography & Electrophoresis
+  panel_ui: none
+  n_joints: 3
+  size_m:
+  - 0.4365
+  - 0.481
+  - 0.9
+footprint:
+  half_size:
+  - 0.2182
+  - 0.2405
+placement:
+  support: table
+controls:
+  sampler_door:
+    body: sampler_door
+    joint: sampler_door_joint
+    joints:
+    - sampler_door_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.8
+  sample_drawer:
+    body: sample_drawer
+    joint: sample_drawer_joint
+    joints:
+    - sample_drawer_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.22
+  column_cover:
+    body: column_cover
+    joint: column_cover_joint
+    joints:
+    - column_cover_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.75
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: agilent_1290infinity
+  chem_id: CHEM-099
+  urdf: assets/chemlab/assets/expansion_batch04/t3_analytical/agilent_1290infinity/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t3_analytical/agilent_1290infinity/asset.contract.json

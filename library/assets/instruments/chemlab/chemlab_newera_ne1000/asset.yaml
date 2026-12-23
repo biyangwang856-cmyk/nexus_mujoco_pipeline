@@ -1,0 +1,153 @@
+id: chemlab_newera_ne1000
+kind: instrument
+description: Programmable syringe pump (New Era Pump Systems NE-1000 Multi-Phaser)
+  — 可编程注射泵New Era NE-1000 Multi-Phaser（单通道，12 V DC）
+geometry:
+  type: chemlab
+tags:
+- automation
+- chem-184
+- chemlab
+- era
+- gas
+- liquid
+- new
+- parameter_cycle
+- programmable
+- pump
+- supply
+- syringe
+- systems
+attributes:
+  chem_id: CHEM-184
+  maker: New Era Pump Systems
+  model: NE-1000 Multi-Phaser
+  domain_name: Automation & Gas/Liquid Supply
+  panel_ui: parameter_cycle
+  n_joints: 12
+  size_m:
+  - 0.2965
+  - 0.1527
+  - 0.1151
+footprint:
+  half_size:
+  - 0.1482
+  - 0.0764
+placement:
+  support: table
+controls:
+  key_up_1:
+    body: key_up_1
+    joint: key_up_1_joint
+    joints:
+    - key_up_1_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.001
+  key_up_2:
+    body: key_up_2
+    joint: key_up_2_joint
+    joints:
+    - key_up_2_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.001
+  key_up_3:
+    body: key_up_3
+    joint: key_up_3_joint
+    joints:
+    - key_up_3_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.001
+  key_up_4:
+    body: key_up_4
+    joint: key_up_4_joint
+    joints:
+    - key_up_4_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.001
+  key_rate:
+    body: key_rate
+    joint: key_rate_joint
+    joints:
+    - key_rate_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.001
+  key_volume:
+    body: key_volume
+    joint: key_volume_joint
+    joints:
+    - key_volume_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.001
+  key_diameter:
+    body: key_diameter
+    joint: key_diameter_joint
+    joints:
+    - key_diameter_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.001
+  key_direction:
+    body: key_direction
+    joint: key_direction_joint
+    joints:
+    - key_direction_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.001
+  key_start:
+    body: key_start
+    joint: key_start_joint
+    joints:
+    - key_start_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.001
+  power_switch:
+    body: power_switch
+    joint: power_switch_joint
+    joints:
+    - power_switch_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0015
+  pusher_block:
+    body: pusher_block
+    joint: pusher_block_joint
+    joints:
+    - pusher_block_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.1204
+  guide_collar:
+    body: guide_collar
+    joint: guide_collar_joint
+    joints:
+    - guide_collar_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.11328
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: newera_ne1000
+  chem_id: CHEM-184
+  urdf: assets/chemlab/assets/expansion_batch05/t5_automation/newera_ne1000/model.urdf
+  contract: assets/chemlab/assets/expansion_batch05/t5_automation/newera_ne1000/asset.contract.json

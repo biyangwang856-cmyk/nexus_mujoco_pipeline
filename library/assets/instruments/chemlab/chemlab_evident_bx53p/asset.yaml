@@ -1,0 +1,167 @@
+id: chemlab_evident_bx53p
+kind: instrument
+description: Polarizing microscope (Evident / Olympus BX53-P) — Evident / Olympus
+  BX53-P偏光显微镜（锥光/正交配置：U-CPA勃氏镜、U-AN360P检偏镜、U-POC-2偏光聚光镜、U-SRP旋转台、四孔物镜转盘、倾斜三目筒）
+geometry:
+  type: chemlab
+tags:
+- chem-162
+- chemlab
+- diffraction
+- evident
+- imaging
+- microscope
+- microscopy
+- olympus
+- polarizing
+attributes:
+  chem_id: CHEM-162
+  maker: Evident / Olympus
+  model: BX53-P
+  domain_name: Microscopy, Imaging & Diffraction
+  panel_ui: none
+  n_joints: 14
+  size_m:
+  - 0.282
+  - 0.5124
+  - 0.534
+footprint:
+  half_size:
+  - 0.141
+  - 0.2562
+placement:
+  support: table
+controls:
+  knob_light:
+    body: knob_light
+    joint: knob_light_joint
+    joints:
+    - knob_light_joint
+    type: hinge
+    range:
+    - 0.0
+    - 4.71239
+  switch_power:
+    body: switch_power
+    joint: switch_power_joint
+    joints:
+    - switch_power_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.002
+  stage_carrier:
+    body: stage_carrier
+    joint: stage_carrier_joint
+    joints:
+    - stage_carrier_joint
+    type: slide
+    range:
+    - -0.015
+    - 0.01
+  knob_coarse_focus:
+    body: knob_coarse_focus
+    joint: knob_coarse_focus_joint
+    joints:
+    - knob_coarse_focus_joint
+    type: hinge
+    range:
+    - -5.12216
+    - 3.41477
+  polarizer_ring:
+    body: polarizer_ring
+    joint: polarizer_ring_joint
+    joints:
+    - polarizer_ring_joint
+    type: hinge
+    range:
+    - 0.0
+    - 6.28319
+  condenser_top_lens:
+    body: condenser_top_lens
+    joint: condenser_top_lens_joint
+    joints:
+    - condenser_top_lens_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.4
+  condenser_iris_lever:
+    body: condenser_iris_lever
+    joint: condenser_iris_lever_joint
+    joints:
+    - condenser_iris_lever_joint
+    type: hinge
+    range:
+    - -0.52632
+    - 0.47368
+  stage:
+    body: stage
+    joint: stage_joint
+    joints:
+    - stage_joint
+    type: hinge
+    range:
+    - 0.0
+    - 6.28319
+  nosepiece:
+    body: nosepiece
+    joint: nosepiece_joint
+    joints:
+    - nosepiece_joint
+    type: hinge
+    range:
+    - 0.0
+    - 4.71239
+  compensator_slider:
+    body: compensator_slider
+    joint: compensator_slider_joint
+    joints:
+    - compensator_slider_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.03
+  analyzer_slider:
+    body: analyzer_slider
+    joint: analyzer_slider_joint
+    joints:
+    - analyzer_slider_joint
+    type: slide
+    range:
+    - -0.035
+    - 0.0
+  analyzer_dial:
+    body: analyzer_dial
+    joint: analyzer_dial_joint
+    joints:
+    - analyzer_dial_joint
+    type: hinge
+    range:
+    - -1.5708
+    - 4.71239
+  bertrand_slider:
+    body: bertrand_slider
+    joint: bertrand_slider_joint
+    joints:
+    - bertrand_slider_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.01
+  knob_bertrand_focus:
+    body: knob_bertrand_focus
+    joint: knob_bertrand_focus_joint
+    joints:
+    - knob_bertrand_focus_joint
+    type: hinge
+    range:
+    - -6.28319
+    - 6.28319
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: evident_bx53p
+  chem_id: CHEM-162
+  urdf: assets/chemlab/assets/expansion_batch04/t3_analytical/evident_bx53p/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t3_analytical/evident_bx53p/asset.contract.json

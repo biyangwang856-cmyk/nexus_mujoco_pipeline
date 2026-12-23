@@ -1,0 +1,96 @@
+id: chemlab_milestone_dma80
+kind: instrument
+description: Direct mercury analyzer (Milestone DMA-80 evo) — Milestone DMA-80 evo
+  DoubleBeam 直接测汞仪
+geometry:
+  type: chemlab
+tags:
+- analyzer
+- chem-086
+- chemlab
+- direct
+- elemental
+- mass
+- mercury
+- milestone
+- spectrometry
+- touchscreen
+attributes:
+  chem_id: CHEM-086
+  maker: Milestone
+  model: DMA-80 evo
+  domain_name: Elemental & Mass Spectrometry
+  panel_ui: touchscreen
+  n_joints: 6
+  size_m:
+  - 1.1
+  - 0.42
+  - 0.3
+footprint:
+  half_size:
+  - 0.55
+  - 0.21
+placement:
+  support: table
+controls:
+  main_cover:
+    body: main_cover
+    joint: main_cover_joint
+    joints:
+    - main_cover_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.35
+  power_rocker:
+    body: power_rocker
+    joint: power_rocker_joint
+    joints:
+    - power_rocker_joint
+    type: hinge
+    range:
+    - -0.20944
+    - 0.20944
+  dust_cover:
+    body: dust_cover
+    joint: dust_cover_joint
+    joints:
+    - dust_cover_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.65
+  carousel:
+    body: carousel
+    joint: carousel_joint
+    joints:
+    - carousel_joint
+    type: hinge
+    range:
+    - 0.0
+    - 6.28319
+  transfer_lift:
+    body: transfer_lift
+    joint: transfer_lift_joint
+    joints:
+    - transfer_lift_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.05
+  transfer_carriage:
+    body: transfer_carriage
+    joint: transfer_carriage_joint
+    joints:
+    - transfer_carriage_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.23
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: milestone_dma80
+  chem_id: CHEM-086
+  urdf: assets/chemlab/assets/expansion_batch04/t3_analytical/milestone_dma80/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t3_analytical/milestone_dma80/asset.contract.json

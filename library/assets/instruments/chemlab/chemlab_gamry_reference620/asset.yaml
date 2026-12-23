@@ -1,0 +1,40 @@
+id: chemlab_gamry_reference620
+kind: instrument
+description: Potentiostat / electrochemical workstation (Gamry Reference 620) — Gamry
+  Reference 620 电化学工作站
+geometry:
+  type: chemlab
+tags:
+- chem-103
+- chemlab
+- electrochemical
+- electrochemistry
+- gamry
+- potentiostat
+- titration
+- workstation
+attributes:
+  chem_id: CHEM-103
+  maker: Gamry
+  model: Reference 620
+  domain_name: Electrochemistry & Titration
+  panel_ui: none
+  n_joints: 0
+  size_m:
+  - 0.09
+  - 0.2744
+  - 0.19
+footprint:
+  half_size:
+  - 0.045
+  - 0.1372
+placement:
+  support: table
+controls: {}
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: gamry_reference620
+  chem_id: CHEM-103
+  urdf: assets/chemlab/assets/basic40_batch02/t4_measure/gamry_ref620/model.urdf
+  contract: assets/chemlab/assets/basic40_batch02/t4_measure/gamry_ref620/asset.contract.json

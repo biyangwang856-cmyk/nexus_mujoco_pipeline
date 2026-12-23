@@ -1,0 +1,121 @@
+id: chemlab_glatt_miniglatt
+kind: instrument
+description: Fluid-bed granulator / coater (Glatt Mini-Glatt) — Glatt Mini-Glatt2012流化床制粒包衣仪
+geometry:
+  type: chemlab
+tags:
+- chem-061
+- chemlab
+- coater
+- fluid-bed
+- functional
+- glatt
+- granulator
+- materials
+- thin-film
+attributes:
+  chem_id: CHEM-061
+  maker: Glatt
+  model: Mini-Glatt
+  domain_name: Thin-Film & Functional Materials
+  panel_ui: none
+  n_joints: 12
+  size_m:
+  - 0.7057
+  - 0.7587
+  - 0.84
+footprint:
+  half_size:
+  - 0.3528
+  - 0.3794
+placement:
+  support: table
+controls:
+  air_dial:
+    body: air_dial
+    joint: air_dial_joint
+    joints:
+    - air_dial_joint
+    type: hinge
+    range:
+    - 0.0
+    - 2.5
+  spray_dial:
+    body: spray_dial
+    joint: spray_dial_joint
+    joints:
+    - spray_dial_joint
+    type: hinge
+    range:
+    - 0.0
+    - 2.5
+  mains_switch:
+    body: mains_switch
+    joint: mains_switch_joint
+    joints:
+    - mains_switch_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.5708
+  process_cup:
+    body: process_cup
+    joint: process_cup_joint
+    joints:
+    - process_cup_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.16
+  clamp_bottom:
+    body: clamp_bottom
+    joint: clamp_bottom_joint
+    joints:
+    - clamp_bottom_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.2
+  clamp_mid:
+    body: clamp_mid
+    joint: clamp_mid_joint
+    joints:
+    - clamp_mid_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.2
+  clamp_top:
+    body: clamp_top
+    joint: clamp_top_joint
+    joints:
+    - clamp_top_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.2
+  tower_cap:
+    body: tower_cap
+    joint: tower_cap_joint
+    joints:
+    - tower_cap_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.12
+  pump_rotor:
+    body: pump_rotor
+    joint: pump_rotor_joint
+    joints:
+    - pump_rotor_joint
+    type: hinge
+    range:
+    - 0.0
+    - 6.28319
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: glatt_miniglatt
+  chem_id: CHEM-061
+  urdf: assets/chemlab/assets/expansion_batch04/t5_automation/glatt_miniglatt/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t5_automation/glatt_miniglatt/asset.contract.json

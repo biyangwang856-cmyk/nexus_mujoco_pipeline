@@ -1,0 +1,104 @@
+id: chemlab_biolin_sigma700
+kind: instrument
+description: Force tensiometer (Biolin Scientific Sigma 700) — Biolin Scientific Sigma700
+  力学式表面张力仪
+geometry:
+  type: chemlab
+tags:
+- biolin
+- chem-120
+- chemlab
+- force
+- interfaces
+- particles
+- pores
+- scientific
+- tensiometer
+attributes:
+  chem_id: CHEM-120
+  maker: Biolin Scientific
+  model: Sigma 700
+  domain_name: Particles, Pores & Interfaces
+  panel_ui: none
+  n_joints: 7
+  size_m:
+  - 0.244
+  - 0.333
+  - 0.62
+footprint:
+  half_size:
+  - 0.122
+  - 0.1665
+placement:
+  support: table
+controls:
+  door:
+    body: door
+    joint: door_joint
+    joints:
+    - door_joint
+    type: hinge
+    range:
+    - 0.0
+    - 2.35
+  stage:
+    body: stage
+    joint: stage_joint
+    joints:
+    - stage_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.109
+  stirrer_rotor:
+    body: stirrer_rotor
+    joint: stirrer_rotor_joint
+    joints:
+    - stirrer_rotor_joint
+    type: hinge
+    range:
+    - 0.0
+    - 6.28319
+  probe_plate:
+    body: probe_plate
+    joint: probe_plate_joint
+    joints:
+    - probe_plate_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.065
+  probe_ring:
+    body: probe_ring
+    joint: probe_ring_joint
+    joints:
+    - probe_ring_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.065
+  service_cover:
+    body: service_cover
+    joint: service_cover_joint
+    joints:
+    - service_cover_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.1
+  power_switch:
+    body: power_switch
+    joint: power_switch_joint
+    joints:
+    - power_switch_joint
+    type: hinge
+    range:
+    - 0.0
+    - 0.32
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: biolin_sigma700
+  chem_id: CHEM-120
+  urdf: assets/chemlab/assets/expansion_batch03/t4_measure/biolin_sigma700/model.urdf
+  contract: assets/chemlab/assets/expansion_batch03/t4_measure/biolin_sigma700/asset.contract.json

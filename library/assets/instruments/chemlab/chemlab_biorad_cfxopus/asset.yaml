@@ -1,0 +1,68 @@
+id: chemlab_biorad_cfxopus
+kind: instrument
+description: Real-time qPCR system (Bio-Rad CFX Opus 96) — Bio-Rad CFX Opus 96实时荧光定量PCR仪（12011319）
+geometry:
+  type: chemlab
+tags:
+- assays
+- bio-rad
+- biochemical
+- chem-167
+- chemlab
+- qpcr
+- real-time
+- system
+- touchscreen
+- wet-chemistry
+attributes:
+  chem_id: CHEM-167
+  maker: Bio-Rad
+  model: CFX Opus 96
+  domain_name: Biochemical & Wet-Chemistry Assays
+  panel_ui: touchscreen
+  n_joints: 3
+  size_m:
+  - 0.33
+  - 0.5608
+  - 0.36
+footprint:
+  half_size:
+  - 0.165
+  - 0.2804
+placement:
+  support: table
+controls:
+  lid:
+    body: lid
+    joint: lid_joint
+    joints:
+    - lid_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.232
+  touch_screen:
+    body: touch_screen
+    joint: touch_screen_joint
+    joints:
+    - touch_screen_joint
+    type: hinge
+    range:
+    - 0.0
+    - 0.75049
+  switch_power:
+    body: switch_power
+    joint: switch_power_joint
+    joints:
+    - switch_power_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.002
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: biorad_cfxopus
+  chem_id: CHEM-167
+  urdf: assets/chemlab/assets/expansion_batch04/t4_measure/biorad_cfxopus/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t4_measure/biorad_cfxopus/asset.contract.json

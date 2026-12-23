@@ -1,0 +1,95 @@
+id: chemlab_agilent_1260infinity
+kind: instrument
+description: Supercritical fluid chromatograph (SFC) (Agilent 1260 Infinity III SFC)
+  — Agilent 1260 Infinity III SFC 超临界流体色谱系统
+geometry:
+  type: chemlab
+tags:
+- agilent
+- chem-094
+- chemlab
+- chromatograph
+- chromatography
+- electrophoresis
+- fluid
+- sfc
+- supercritical
+attributes:
+  chem_id: CHEM-094
+  maker: Agilent
+  model: 1260 Infinity III SFC
+  domain_name: Chromatography & Electrophoresis
+  panel_ui: none
+  n_joints: 11
+  size_m:
+  - 0.6945
+  - 0.494
+  - 1.061
+footprint:
+  half_size:
+  - 0.3473
+  - 0.247
+placement:
+  support: table
+controls:
+  drawer_1:
+    body: drawer_1
+    joint: drawer_1_joint
+    joints:
+    - drawer_1_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.3
+  drawer_2:
+    body: drawer_2
+    joint: drawer_2_joint
+    joints:
+    - drawer_2_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.3
+  drawer_3:
+    body: drawer_3
+    joint: drawer_3_joint
+    joints:
+    - drawer_3_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.3
+  drawer_4:
+    body: drawer_4
+    joint: drawer_4_joint
+    joints:
+    - drawer_4_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.3
+  sampler_door:
+    body: sampler_door
+    joint: sampler_door_joint
+    joints:
+    - sampler_door_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.75
+  mct_door:
+    body: mct_door
+    joint: mct_door_joint
+    joints:
+    - mct_door_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.5
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: agilent_1260infinity
+  chem_id: CHEM-094
+  urdf: assets/chemlab/assets/expansion_batch04/t3_analytical/agilent_1260infinity/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t3_analytical/agilent_1260infinity/asset.contract.json

@@ -1,0 +1,59 @@
+id: chemlab_ossila_spincoater
+kind: instrument
+description: Spin coater (Ossila Spin Coater V3) — Ossila Spin Coater Standard V3
+  L2001A3旋涂机
+geometry:
+  type: chemlab
+tags:
+- chem-053
+- chemlab
+- coater
+- functional
+- materials
+- ossila
+- parameter_cycle
+- spin
+- thin-film
+attributes:
+  chem_id: CHEM-053
+  maker: Ossila
+  model: Spin Coater V3
+  domain_name: Thin-Film & Functional Materials
+  panel_ui: parameter_cycle
+  n_joints: 15
+  size_m:
+  - 0.171
+  - 0.234
+  - 0.1399
+footprint:
+  half_size:
+  - 0.0855
+  - 0.117
+placement:
+  support: table
+controls:
+  chuck:
+    body: chuck
+    joint: chuck_joint
+    joints:
+    - chuck_joint
+    type: hinge
+    range:
+    - -3.14159
+    - 3.14159
+  lid:
+    body: lid
+    joint: lid_joint
+    joints:
+    - lid_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.7
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: ossila_spincoater
+  chem_id: CHEM-053
+  urdf: assets/chemlab/assets/expansion_batch04/t5_automation/ossila_spincoater/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t5_automation/ossila_spincoater/asset.contract.json

@@ -1,0 +1,126 @@
+id: chemlab_cytiva_nanoassemblrignite
+kind: instrument
+description: Microfluidic nanoparticle formulation system (Cytiva / Precision NanoSystems
+  NanoAssemblr Ignite) — NanoAssemblr Ignite NIN0001微流控制备仪
+geometry:
+  type: chemlab
+tags:
+- chem-060
+- chemlab
+- cytiva
+- formulation
+- functional
+- materials
+- microfluidic
+- nanoparticle
+- nanosystems
+- precision
+- system
+- thin-film
+- touchscreen
+attributes:
+  chem_id: CHEM-060
+  maker: Cytiva / Precision NanoSystems
+  model: NanoAssemblr Ignite
+  domain_name: Thin-Film & Functional Materials
+  panel_ui: touchscreen
+  n_joints: 9
+  size_m:
+  - 0.381
+  - 0.3527
+  - 0.38
+footprint:
+  half_size:
+  - 0.1905
+  - 0.1764
+placement:
+  support: table
+controls:
+  lid:
+    body: lid
+    joint: lid_joint
+    joints:
+    - lid_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.4
+  paddle_left:
+    body: paddle_left
+    joint: paddle_left_joint
+    joints:
+    - paddle_left_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.16
+  paddle_center:
+    body: paddle_center
+    joint: paddle_center_joint
+    joints:
+    - paddle_center_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.16
+  paddle_right:
+    body: paddle_right
+    joint: paddle_right_joint
+    joints:
+    - paddle_right_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.16
+  rotating_block:
+    body: rotating_block
+    joint: rotating_block_joint
+    joints:
+    - rotating_block_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.35
+  plunger_left:
+    body: plunger_left
+    joint: plunger_left_joint
+    joints:
+    - plunger_left_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.1
+  plunger_center:
+    body: plunger_center
+    joint: plunger_center_joint
+    joints:
+    - plunger_center_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.1
+  plunger_right:
+    body: plunger_right
+    joint: plunger_right_joint
+    joints:
+    - plunger_right_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.1
+  sample_arm:
+    body: sample_arm
+    joint: sample_arm_joint
+    joints:
+    - sample_arm_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.04
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: cytiva_nanoassemblrignite
+  chem_id: CHEM-060
+  urdf: assets/chemlab/assets/expansion_batch04/t5_automation/cytiva_nanoassemblrignite/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t5_automation/cytiva_nanoassemblrignite/asset.contract.json

@@ -1,0 +1,78 @@
+id: chemlab_buchi_speedextractore
+kind: instrument
+description: Pressurized solvent extractor (BUCHI SpeedExtractor E-916) — BUCHI SpeedExtractor
+  E-916 六位四溶剂加压萃取仪
+geometry:
+  type: chemlab
+tags:
+- buchi
+- chem-028
+- chemlab
+- drying
+- extraction
+- extractor
+- pressurized
+- purification
+- solvent
+- text_menu
+attributes:
+  chem_id: CHEM-028
+  maker: BUCHI
+  model: SpeedExtractor E-916
+  domain_name: Extraction, Purification & Drying
+  panel_ui: text_menu
+  n_joints: 4
+  size_m:
+  - 0.6698
+  - 0.5
+  - 0.725
+footprint:
+  half_size:
+  - 0.3349
+  - 0.25
+placement:
+  support: table
+controls:
+  shield:
+    body: shield
+    joint: shield_joint
+    joints:
+    - shield_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.18
+  heater_drawer:
+    body: heater_drawer
+    joint: heater_drawer_joint
+    joints:
+    - heater_drawer_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.16
+  heater_lift:
+    body: heater_lift
+    joint: heater_lift_joint
+    joints:
+    - heater_lift_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.035
+  collection_rack:
+    body: collection_rack
+    joint: collection_rack_joint
+    joints:
+    - collection_rack_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.035
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: buchi_speedextractore
+  chem_id: CHEM-028
+  urdf: assets/chemlab/assets/expansion_batch03/t2_vacuum/buchi_speedextractore/model.urdf
+  contract: assets/chemlab/assets/expansion_batch03/t2_vacuum/buchi_speedextractore/asset.contract.json

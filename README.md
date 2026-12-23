@@ -72,7 +72,7 @@ git -C "$tmp/linker" checkout -q d0224b8da58802fe7cb2e35dcc9771693c4543b6
 cp -R "$tmp/linker/src/linker_robot_assets/assets/components/hands/linkerhand_o6" assets/linkerhand_o6
 ```
 
-从 Hugging Face 按需拉取并注册 MBZUAI/ChemLab-Assets 仪器（支持任意 203 种仪器的 slug 或 CHEM ID）：
+从 Hugging Face 按需拉取并注册 MBZUAI/ChemLab-Assets 仪器（支持任意 203 种仪器的 slug 或 CHEM ID；仓库 `library/assets/instruments/chemlab/` 已预置全部 203 种资产清单）：
 
 ```bash
 nexus asset import-chemlab --fetch --ids mt_xpr204e ika_plate_rctdigital elma_elmasonics60h metrohm_914 mt_mp70 ohaus_px224e --overwrite
@@ -300,6 +300,7 @@ CELL_CYCLE_SOURCE=assets/cell-cycle pytest -q          # 额外启用真机采�
 ## 11. 更多文档
 
 - [使用指南](docs/USER_GUIDE.md)：提交 MJCF 资产、注册技能、设备与验收扩展、路线 B 导入细节、写实渲染接口
+- [资产目录](docs/ASSET_CATALOG.md)：全部 256 个已注册资产（含 203 种 ChemLab 仪器）的预览图、尺寸与可操作控件，执行 `nexus asset catalog --render` 刷新
 - [场景目录](docs/SCENE_CATALOG.md)：每个场景的全景图和包含的资产，执行 `nexus scene catalog` 刷新
 
 ## 待办

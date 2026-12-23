@@ -1,0 +1,98 @@
+id: chemlab_antonpaar_ultrapyc5000
+kind: instrument
+description: Gas pycnometer (true density) (Anton Paar Ultrapyc 5000) — Anton Paar
+  Ultrapyc 5000 气体置换真密度仪
+geometry:
+  type: chemlab
+tags:
+- anton
+- chem-114
+- chemlab
+- density
+- gas
+- interfaces
+- paar
+- particles
+- pores
+- pycnometer
+- touchscreen
+- 'true'
+attributes:
+  chem_id: CHEM-114
+  maker: Anton Paar
+  model: Ultrapyc 5000
+  domain_name: Particles, Pores & Interfaces
+  panel_ui: touchscreen
+  n_joints: 6
+  size_m:
+  - 0.3988
+  - 0.4895
+  - 0.25
+footprint:
+  half_size:
+  - 0.1994
+  - 0.2447
+placement:
+  support: table
+controls:
+  home_button:
+    body: home_button
+    joint: home_button_joint
+    joints:
+    - home_button_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0015
+  lid_lift:
+    body: lid_lift
+    joint: lid_lift_joint
+    joints:
+    - lid_lift_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.13
+  lower_ring:
+    body: lower_ring
+    joint: lower_ring_joint
+    joints:
+    - lower_ring_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.1
+  upper_ring:
+    body: upper_ring
+    joint: upper_ring_joint
+    joints:
+    - upper_ring_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.4
+  sample_cup:
+    body: sample_cup
+    joint: sample_cup_joint
+    joints:
+    - sample_cup_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.12
+  power_switch:
+    body: power_switch
+    joint: power_switch_joint
+    joints:
+    - power_switch_joint
+    type: hinge
+    range:
+    - 0.0
+    - 0.2
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: antonpaar_ultrapyc5000
+  chem_id: CHEM-114
+  urdf: assets/chemlab/assets/expansion_batch03/t4_measure/antonpaar_ultrapyc5000/model.urdf
+  contract: assets/chemlab/assets/expansion_batch03/t4_measure/antonpaar_ultrapyc5000/asset.contract.json

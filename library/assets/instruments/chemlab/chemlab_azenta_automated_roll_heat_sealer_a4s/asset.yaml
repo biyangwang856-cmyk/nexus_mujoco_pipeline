@@ -1,0 +1,55 @@
+id: chemlab_azenta_automated_roll_heat_sealer_a4s
+kind: instrument
+description: Automated microplate heat sealer (Azenta Life Sciences Automated Roll
+  Heat Sealer (a4S)) — 自动微孔板热封膜机
+geometry:
+  type: chemlab
+tags:
+- automated
+- automation
+- azenta
+- chem-176
+- chemlab
+- gas
+- heat
+- life
+- liquid
+- microplate
+- sciences
+- sealer
+- supply
+- touchscreen
+attributes:
+  chem_id: CHEM-176
+  maker: Azenta Life Sciences
+  model: Automated Roll Heat Sealer (a4S)
+  domain_name: Automation & Gas/Liquid Supply
+  panel_ui: touchscreen
+  n_joints: 1
+  size_m:
+  - 0.2312
+  - 0.5075
+  - 0.403
+footprint:
+  half_size:
+  - 0.1156
+  - 0.2537
+placement:
+  support: table
+controls:
+  press:
+    body: press_head
+    joint: press_joint
+    joints:
+    - press_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.074
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: azenta_automated_roll_heat_sealer_a4s
+  chem_id: CHEM-176
+  urdf: assets/chemlab/assets/basic40_batch02/t5_automation/azenta_heat_sealer/model.urdf
+  contract: assets/chemlab/assets/basic40_batch02/t5_automation/azenta_heat_sealer/asset.contract.json

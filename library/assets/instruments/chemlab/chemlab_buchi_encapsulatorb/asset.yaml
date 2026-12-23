@@ -1,0 +1,77 @@
+id: chemlab_buchi_encapsulatorb
+kind: instrument
+description: Vibrating-nozzle encapsulator (BUCHI Encapsulator B-390) — BUCHI Encapsulator
+  B-390振动喷嘴微胶囊制备仪
+geometry:
+  type: chemlab
+tags:
+- buchi
+- chem-052
+- chemlab
+- encapsulator
+- functional
+- materials
+- thin-film
+- touchscreen
+- vibrating-nozzle
+attributes:
+  chem_id: CHEM-052
+  maker: BUCHI
+  model: Encapsulator B-390
+  domain_name: Thin-Film & Functional Materials
+  panel_ui: touchscreen
+  n_joints: 8
+  size_m:
+  - 0.4351
+  - 0.4133
+  - 0.29
+footprint:
+  half_size:
+  - 0.2175
+  - 0.2067
+placement:
+  support: table
+controls:
+  pressure_regulator:
+    body: pressure_regulator
+    joint: pressure_regulator_joint
+    joints:
+    - pressure_regulator_joint
+    type: hinge
+    range:
+    - 0.0
+    - 2.4
+  membrane:
+    body: membrane
+    joint: membrane_joint
+    joints:
+    - membrane_joint
+    type: slide
+    range:
+    - -2.0e-05
+    - 2.0e-05
+  electrode:
+    body: electrode
+    joint: electrode_joint
+    joints:
+    - electrode_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.005
+  flow_valve:
+    body: flow_valve
+    joint: flow_valve_joint
+    joints:
+    - flow_valve_joint
+    type: hinge
+    range:
+    - 0.0
+    - 2.4
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: buchi_encapsulatorb
+  chem_id: CHEM-052
+  urdf: assets/chemlab/assets/expansion_batch04/t5_automation/buchi_encapsulatorb/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t5_automation/buchi_encapsulatorb/asset.contract.json

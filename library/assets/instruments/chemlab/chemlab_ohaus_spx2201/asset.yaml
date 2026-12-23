@@ -1,0 +1,96 @@
+id: chemlab_ohaus_spx2201
+kind: instrument
+description: Portable precision balance (OHAUS Scout SPX2201) — OHAUS Scout SPX2201
+  电子天平（2200 g × 0.1 g）
+geometry:
+  type: chemlab
+tags:
+- balance
+- basic
+- chemlab
+- handling
+- metrology
+- ohaus
+- portable
+- precision
+- sample
+- text_menu
+attributes:
+  chem_id: ''
+  maker: OHAUS
+  model: Scout SPX2201
+  domain_name: Basic Metrology & Sample Handling
+  panel_ui: text_menu
+  n_joints: 15
+  size_m:
+  - 0.202
+  - 0.2255
+  - 0.054
+footprint:
+  half_size:
+  - 0.101
+  - 0.1128
+placement:
+  support: table
+controls:
+  button_zero:
+    body: button_zero
+    joint: button_zero_joint
+    joints:
+    - button_zero_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0008
+  button_print:
+    body: button_print
+    joint: button_print_joint
+    joints:
+    - button_print_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0008
+  button_function:
+    body: button_function
+    joint: button_function_joint
+    joints:
+    - button_function_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0008
+  button_tare:
+    body: button_tare
+    joint: button_tare_joint
+    joints:
+    - button_tare_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0008
+  transport_lock:
+    body: transport_lock
+    joint: transport_lock_joint
+    joints:
+    - transport_lock_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.5708
+  pan:
+    body: pan
+    joint: pan_joint
+    joints:
+    - pan_joint
+    type: hinge
+    range:
+    - -0.34907
+    - 0.0
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: ohaus_spx2201
+  chem_id: ''
+  urdf: assets/chemlab/assets/SPX2201/SPX2201.urdf
+  contract: assets/chemlab/assets/SPX2201/asset.contract.json

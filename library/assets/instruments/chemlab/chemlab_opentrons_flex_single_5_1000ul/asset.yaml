@@ -1,0 +1,79 @@
+id: chemlab_opentrons_flex_single_5_1000ul
+kind: instrument
+description: Automated liquid-handling robot (Opentrons Flex (1-channel 5–1000 µL))
+  — 自动移液工作站 — Opentrons Flex 单通道5–1000 µL
+geometry:
+  type: chemlab
+tags:
+- automated
+- automation
+- chem-175
+- chemlab
+- gas
+- liquid
+- liquid-handling
+- opentrons
+- robot
+- supply
+- touchscreen
+attributes:
+  chem_id: CHEM-175
+  maker: Opentrons
+  model: Flex (1-channel 5–1000 µL)
+  domain_name: Automation & Gas/Liquid Supply
+  panel_ui: touchscreen
+  n_joints: 4
+  size_m:
+  - 0.87
+  - 0.6909
+  - 0.84
+footprint:
+  half_size:
+  - 0.435
+  - 0.3454
+placement:
+  support: table
+controls:
+  gantry_y:
+    body: gantry_y
+    joint: gantry_y_joint
+    joints:
+    - gantry_y_joint
+    type: slide
+    range:
+    - -0.21
+    - 0.21
+  carriage_x:
+    body: carriage_x
+    joint: carriage_x_joint
+    joints:
+    - carriage_x_joint
+    type: slide
+    range:
+    - -0.24
+    - 0.24
+  carriage_z:
+    body: carriage_z
+    joint: carriage_z_joint
+    joints:
+    - carriage_z_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.22
+  rear_power_rocker:
+    body: rear_power_switch
+    joint: rear_power_rocker_joint
+    joints:
+    - rear_power_rocker_joint
+    type: hinge
+    range:
+    - -0.15
+    - 0.15
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: opentrons_flex_single_5_1000ul
+  chem_id: CHEM-175
+  urdf: assets/chemlab/assets/basic40_batch02/t5_automation/opentrons_flex/model.urdf
+  contract: assets/chemlab/assets/basic40_batch02/t5_automation/opentrons_flex/asset.contract.json

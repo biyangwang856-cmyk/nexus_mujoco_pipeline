@@ -1,0 +1,133 @@
+id: chemlab_kratos_axissupra
+kind: instrument
+description: X-ray photoelectron spectrometer (Kratos / Shimadzu AXIS Supra+) — Kratos
+  / Shimadzu AXIS Supra+ 成像X射线光电子能谱仪（单色Al Kα、半球+球面镜分析器、DLD、电子中和器、Minibeam 4离子枪、Flexi-lock
+  3架仓、五轴样品台，含冷水机与ESCApe工作站）
+geometry:
+  type: chemlab
+tags:
+- chem-154
+- chemlab
+- diffraction
+- imaging
+- kratos
+- microscopy
+- photoelectron
+- shimadzu
+- spectrometer
+- x-ray
+attributes:
+  chem_id: CHEM-154
+  maker: Kratos / Shimadzu
+  model: AXIS Supra+
+  domain_name: Microscopy, Imaging & Diffraction
+  panel_ui: none
+  n_joints: 10
+  size_m:
+  - 2.77
+  - 2.064
+  - 1.97
+footprint:
+  half_size:
+  - 1.385
+  - 1.032
+placement:
+  support: table
+controls:
+  stage_x:
+    body: stage_x
+    joint: stage_x_joint
+    joints:
+    - stage_x_joint
+    type: slide
+    range:
+    - -0.05
+    - 0.05
+  stage_y:
+    body: stage_y
+    joint: stage_y_joint
+    joints:
+    - stage_y_joint
+    type: slide
+    range:
+    - -0.02
+    - 0.02
+  stage_z:
+    body: stage_z
+    joint: stage_z_joint
+    joints:
+    - stage_z_joint
+    type: slide
+    range:
+    - -0.02
+    - 0.012
+  stage_tilt:
+    body: stage_tilt
+    joint: stage_tilt_joint
+    joints:
+    - stage_tilt_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.39626
+  stage_azimuth:
+    body: stage_azimuth
+    joint: stage_azimuth_joint
+    joints:
+    - stage_azimuth_joint
+    type: hinge
+    range:
+    - -3.14159
+    - 3.14159
+  flexilock_lid:
+    body: flexilock_lid
+    joint: flexilock_lid_joint
+    joints:
+    - flexilock_lid_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.74533
+  magazine:
+    body: magazine
+    joint: magazine_joint
+    joints:
+    - magazine_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.044
+  transfer_arm:
+    body: transfer_arm
+    joint: transfer_arm_joint
+    joints:
+    - transfer_arm_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.6581
+  gate_valve_plate:
+    body: gate_valve_plate
+    joint: gate_valve_plate_joint
+    joints:
+    - gate_valve_plate_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.085
+  input_tray:
+    body: input_tray
+    joint: input_tray_joint
+    joints:
+    - input_tray_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.25
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: kratos_axissupra
+  chem_id: CHEM-154
+  urdf: assets/chemlab/assets/expansion_batch04/t3_analytical/kratos_axissupra/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t3_analytical/kratos_axissupra/asset.contract.json

@@ -1,0 +1,81 @@
+id: chemlab_mt_quantos_q2_xpe206dr
+kind: instrument
+description: Automated powder dosing system (METTLER TOLEDO Quantos Q2 + XPE206DR)
+  — 自动粉末定量分配仪 — METTLER TOLEDO Quantos Q2 + XPE206DR
+geometry:
+  type: chemlab
+tags:
+- automated
+- automation
+- chem-174
+- chemlab
+- dosing
+- gas
+- liquid
+- mettler
+- powder
+- supply
+- system
+- toledo
+- touchscreen
+attributes:
+  chem_id: CHEM-174
+  maker: METTLER TOLEDO
+  model: Quantos Q2 + XPE206DR
+  domain_name: Automation & Gas/Liquid Supply
+  panel_ui: touchscreen
+  n_joints: 6
+  size_m:
+  - 0.263
+  - 0.542
+  - 0.495
+footprint:
+  half_size:
+  - 0.1315
+  - 0.271
+placement:
+  support: table
+controls:
+  front_door:
+    body: draft_door
+    joint: front_door_joint
+    joints:
+    - front_door_joint
+    type: hinge
+    range:
+    - -1.42261
+    - 0.0
+  front_door_lever:
+    body: draft_door_lever
+    joint: front_door_lever_joint
+    joints:
+    - front_door_lever_joint
+    type: hinge
+    range:
+    - 0.0
+    - 2.77507
+  side_door_left:
+    body: side_door_left
+    joint: side_door_left_joint
+    joints:
+    - side_door_left_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.16
+  side_door_right:
+    body: side_door_right
+    joint: side_door_right_joint
+    joints:
+    - side_door_right_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.16
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: mt_quantos_q2_xpe206dr
+  chem_id: CHEM-174
+  urdf: assets/chemlab/assets/basic40_batch02/t5_automation/mt_quantos_q2/model.urdf
+  contract: assets/chemlab/assets/basic40_batch02/t5_automation/mt_quantos_q2/asset.contract.json

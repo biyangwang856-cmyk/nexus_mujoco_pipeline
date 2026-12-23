@@ -1,0 +1,160 @@
+id: chemlab_antonpaar_saxspace
+kind: instrument
+description: Small-angle X-ray scattering system (Anton Paar SAXSpace) — Anton Paar
+  SAXSpace 小角/广角X射线散射仪（Cu密封管、Kratky块线/点准直、TCStage、MYTHEN2 R 1K探测器2θ臂、ASX自动进样器，含实验桌与柜体）
+geometry:
+  type: chemlab
+tags:
+- anton
+- chem-153
+- chemlab
+- diffraction
+- imaging
+- microscopy
+- paar
+- scattering
+- small-angle
+- system
+- x-ray
+attributes:
+  chem_id: CHEM-153
+  maker: Anton Paar
+  model: SAXSpace
+  domain_name: Microscopy, Imaging & Diffraction
+  panel_ui: none
+  n_joints: 13
+  size_m:
+  - 1.8
+  - 0.922
+  - 1.685
+footprint:
+  half_size:
+  - 0.9
+  - 0.461
+placement:
+  support: table
+controls:
+  button_xray_off:
+    body: button_xray_off
+    joint: button_xray_off_joint
+    joints:
+    - button_xray_off_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0015
+  button_standby:
+    body: button_standby
+    joint: button_standby_joint
+    joints:
+    - button_standby_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0015
+  button_xray_on:
+    body: button_xray_on
+    joint: button_xray_on_joint
+    joints:
+    - button_xray_on_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0015
+  button_emergency_stop:
+    body: button_emergency_stop
+    joint: button_emergency_stop_joint
+    joints:
+    - button_emergency_stop_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.006
+  hv_enable_selector:
+    body: hv_enable_selector
+    joint: hv_enable_selector_joint
+    joints:
+    - hv_enable_selector_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.5708
+  door_sample_chamber:
+    body: door_sample_chamber
+    joint: door_sample_chamber_joint
+    joints:
+    - door_sample_chamber_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.8326
+  stage_y:
+    body: stage_y
+    joint: stage_y_joint
+    joints:
+    - stage_y_joint
+    type: slide
+    range:
+    - -0.01
+    - 0.01
+  stage_z:
+    body: stage_z
+    joint: stage_z_joint
+    joints:
+    - stage_z_joint
+    type: slide
+    range:
+    - -0.01
+    - 0.01
+  detector_arm:
+    body: detector_arm
+    joint: detector_arm_joint
+    joints:
+    - detector_arm_joint
+    type: hinge
+    range:
+    - 0.0
+    - 0.85405
+  door_autosampler:
+    body: door_autosampler
+    joint: door_autosampler_joint
+    joints:
+    - door_autosampler_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.65806
+  asx_gantry_x:
+    body: asx_gantry_x
+    joint: asx_gantry_x_joint
+    joints:
+    - asx_gantry_x_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.24
+  asx_gantry_y:
+    body: asx_gantry_y
+    joint: asx_gantry_y_joint
+    joints:
+    - asx_gantry_y_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.3
+  asx_needle_z:
+    body: asx_needle_z
+    joint: asx_needle_z_joint
+    joints:
+    - asx_needle_z_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.06
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: antonpaar_saxspace
+  chem_id: CHEM-153
+  urdf: assets/chemlab/assets/expansion_batch04/t3_analytical/antonpaar_saxspace/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t3_analytical/antonpaar_saxspace/asset.contract.json

@@ -1,0 +1,61 @@
+id: chemlab_peak_precisionhydrogen
+kind: instrument
+description: Laboratory hydrogen generator (PEAK Scientific Precision Hydrogen Trace
+  500) — 实验室氢气发生器PEAK Precision Hydrogen Trace 500（存档型号）
+geometry:
+  type: chemlab
+tags:
+- chem-196
+- chemlab
+- environment
+- generator
+- hydrogen
+- lab
+- laboratory
+- peak
+- scientific
+- touchscreen
+- utilities
+attributes:
+  chem_id: CHEM-196
+  maker: PEAK Scientific
+  model: Precision Hydrogen Trace 500
+  domain_name: Lab Environment & Utilities
+  panel_ui: touchscreen
+  n_joints: 2
+  size_m:
+  - 0.3814
+  - 0.5656
+  - 0.4067
+footprint:
+  half_size:
+  - 0.1907
+  - 0.2828
+placement:
+  support: table
+controls:
+  start_stop_key:
+    body: start_stop_key
+    joint: start_stop_key_joint
+    joints:
+    - start_stop_key_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0005
+  mains_switch:
+    body: mains_switch
+    joint: mains_switch_joint
+    joints:
+    - mains_switch_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.003
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: peak_precisionhydrogen
+  chem_id: CHEM-196
+  urdf: assets/chemlab/assets/expansion_batch04/t2_vacuum/peak_precisionhydrogen/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t2_vacuum/peak_precisionhydrogen/asset.contract.json

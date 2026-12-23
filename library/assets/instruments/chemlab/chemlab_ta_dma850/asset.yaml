@@ -1,0 +1,87 @@
+id: chemlab_ta_dma850
+kind: instrument
+description: Dynamic mechanical analyzer (TA Instruments DMA 850) — TA Instruments
+  DMA 850 动态机械分析仪
+geometry:
+  type: chemlab
+tags:
+- analyzer
+- chem-133
+- chemlab
+- dynamic
+- instruments
+- mechanical
+- ta
+- thermal
+- touchscreen
+- transport
+attributes:
+  chem_id: CHEM-133
+  maker: TA Instruments
+  model: DMA 850
+  domain_name: Thermal, Mechanical & Transport
+  panel_ui: touchscreen
+  n_joints: 5
+  size_m:
+  - 0.64
+  - 0.47
+  - 0.535
+footprint:
+  half_size:
+  - 0.32
+  - 0.235
+placement:
+  support: table
+controls:
+  drive_shaft:
+    body: drive_shaft
+    joint: drive_shaft_joint
+    joints:
+    - drive_shaft_joint
+    type: slide
+    range:
+    - -0.005
+    - 0.02
+  clamp_jaw:
+    body: clamp_jaw
+    joint: clamp_jaw_joint
+    joints:
+    - clamp_jaw_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.002
+  lower_clamp_jaw:
+    body: lower_clamp_jaw
+    joint: lower_clamp_jaw_joint
+    joints:
+    - lower_clamp_jaw_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.002
+  furnace:
+    body: furnace
+    joint: furnace_joint
+    joints:
+    - furnace_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.15
+  power_switch:
+    body: power_switch
+    joint: power_switch_joint
+    joints:
+    - power_switch_joint
+    type: hinge
+    range:
+    - 0.0
+    - 0.28
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: ta_dma850
+  chem_id: CHEM-133
+  urdf: assets/chemlab/assets/expansion_batch04/t1_thermal/ta_dma850/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t1_thermal/ta_dma850/asset.contract.json

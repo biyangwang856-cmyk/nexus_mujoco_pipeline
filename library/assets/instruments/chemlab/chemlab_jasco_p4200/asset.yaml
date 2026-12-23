@@ -1,0 +1,58 @@
+id: chemlab_jasco_p4200
+kind: instrument
+description: Digital polarimeter (JASCO P-4200) — JASCO P-4200 数字旋光仪
+geometry:
+  type: chemlab
+tags:
+- chem-070
+- chemlab
+- digital
+- jasco
+- molecular
+- polarimeter
+- spectroscopy
+- structure
+- touchscreen
+attributes:
+  chem_id: CHEM-070
+  maker: JASCO
+  model: P-4200
+  domain_name: Molecular Spectroscopy & Structure
+  panel_ui: touchscreen
+  n_joints: 2
+  size_m:
+  - 0.55
+  - 0.3582
+  - 0.21
+footprint:
+  half_size:
+  - 0.275
+  - 0.1791
+placement:
+  support: table
+controls:
+  sample_lid:
+    body: sample_lid
+    joint: sample_lid_joint
+    joints:
+    - sample_lid_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.5708
+  analyzer:
+    body: analyzer
+    joint: analyzer_joint
+    joints:
+    - analyzer_joint
+    type: hinge
+    range:
+    - -1.5708
+    - 1.5708
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: jasco_p4200
+  chem_id: CHEM-070
+  urdf: assets/chemlab/assets/expansion_batch03/t3_analytical/jasco_p4200/model.urdf
+  contract: assets/chemlab/assets/expansion_batch03/t3_analytical/jasco_p4200/asset.contract.json

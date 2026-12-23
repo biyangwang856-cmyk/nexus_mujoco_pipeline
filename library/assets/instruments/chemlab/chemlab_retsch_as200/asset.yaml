@@ -1,0 +1,70 @@
+id: chemlab_retsch_as200
+kind: instrument
+description: Vibratory sieve shaker (RETSCH AS 200 control) — RETSCH AS 200 control
+  振动筛分仪
+geometry:
+  type: chemlab
+tags:
+- chem-041
+- chemlab
+- digestion
+- parameter_cycle
+- prep
+- retsch
+- sample
+- shaker
+- sieve
+- solid
+- vibratory
+attributes:
+  chem_id: CHEM-041
+  maker: RETSCH
+  model: AS 200 control
+  domain_name: Digestion & Solid Sample Prep
+  panel_ui: parameter_cycle
+  n_joints: 16
+  size_m:
+  - 0.417
+  - 0.4031
+  - 0.842
+footprint:
+  half_size:
+  - 0.2085
+  - 0.2016
+placement:
+  support: table
+controls:
+  shaker:
+    body: shaker
+    joint: shaker_joint
+    joints:
+    - shaker_joint
+    type: slide
+    range:
+    - -0.0015
+    - 0.0015
+  platform:
+    body: platform
+    joint: platform_joint
+    joints:
+    - platform_joint
+    type: hinge
+    range:
+    - -0.03
+    - 0.03
+  cover:
+    body: cover
+    joint: cover_joint
+    joints:
+    - cover_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.14
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: retsch_as200
+  chem_id: CHEM-041
+  urdf: assets/chemlab/assets/expansion_batch03/t1_thermal/retsch_as200/model.urdf
+  contract: assets/chemlab/assets/expansion_batch03/t1_thermal/retsch_as200/asset.contract.json

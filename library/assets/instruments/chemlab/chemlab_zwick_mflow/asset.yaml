@@ -1,0 +1,77 @@
+id: chemlab_zwick_mflow
+kind: instrument
+description: Melt flow indexer (ZwickRoell Mflow) — ZwickRoell Mflow 熔体流动速率仪
+geometry:
+  type: chemlab
+tags:
+- chem-146
+- chemlab
+- flow
+- indexer
+- mechanical
+- melt
+- thermal
+- touchscreen
+- transport
+- zwickroell
+attributes:
+  chem_id: CHEM-146
+  maker: ZwickRoell
+  model: Mflow
+  domain_name: Thermal, Mechanical & Transport
+  panel_ui: touchscreen
+  n_joints: 9
+  size_m:
+  - 0.479
+  - 0.524
+  - 0.548
+footprint:
+  half_size:
+  - 0.2395
+  - 0.262
+placement:
+  support: table
+controls:
+  cutter:
+    body: cutter
+    joint: cutter_joint
+    joints:
+    - cutter_joint
+    type: hinge
+    range:
+    - 0.0
+    - 3.14159
+  piston:
+    body: piston
+    joint: piston_joint
+    joints:
+    - piston_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.18
+  sensor_arm:
+    body: sensor_arm
+    joint: sensor_arm_joint
+    joints:
+    - sensor_arm_joint
+    type: hinge
+    range:
+    - 0.0
+    - 0.78521
+  power_switch:
+    body: power_switch
+    joint: power_switch_joint
+    joints:
+    - power_switch_joint
+    type: hinge
+    range:
+    - 0.0
+    - 0.28
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: zwick_mflow
+  chem_id: CHEM-146
+  urdf: assets/chemlab/assets/expansion_batch04/t1_thermal/zwick_mflow/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t1_thermal/zwick_mflow/asset.contract.json

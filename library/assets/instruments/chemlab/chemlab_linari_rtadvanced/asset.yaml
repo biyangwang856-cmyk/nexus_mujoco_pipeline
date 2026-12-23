@@ -1,0 +1,150 @@
+id: chemlab_linari_rtadvanced
+kind: instrument
+description: Electrospinning system (Linari Nanotech RT Advanced) — Linari Nanotech
+  RT Advanced静电纺丝系统
+geometry:
+  type: chemlab
+tags:
+- chem-059
+- chemlab
+- electrospinning
+- functional
+- linari
+- materials
+- nanotech
+- system
+- thin-film
+- touchscreen
+attributes:
+  chem_id: CHEM-059
+  maker: Linari Nanotech
+  model: RT Advanced
+  domain_name: Thin-Film & Functional Materials
+  panel_ui: touchscreen
+  n_joints: 14
+  size_m:
+  - 1.05
+  - 1.035
+  - 2.2
+footprint:
+  half_size:
+  - 0.525
+  - 0.5175
+placement:
+  support: table
+controls:
+  front_door:
+    body: front_door
+    joint: front_door_joint
+    joints:
+    - front_door_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.3
+  collector:
+    body: collector
+    joint: collector_joint
+    joints:
+    - collector_joint
+    type: hinge
+    range:
+    - 0.0
+    - 6.28319
+  needle_group_0:
+    body: needle_group_0
+    joint: needle_group_0_joint
+    joints:
+    - needle_group_0_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.5
+  plunger_0:
+    body: plunger_0
+    joint: plunger_0_joint
+    joints:
+    - plunger_0_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.16
+  plunger_1:
+    body: plunger_1
+    joint: plunger_1_joint
+    joints:
+    - plunger_1_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.16
+  plunger_2:
+    body: plunger_2
+    joint: plunger_2_joint
+    joints:
+    - plunger_2_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.16
+  plunger_3:
+    body: plunger_3
+    joint: plunger_3_joint
+    joints:
+    - plunger_3_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.16
+  needle_group_1:
+    body: needle_group_1
+    joint: needle_group_1_joint
+    joints:
+    - needle_group_1_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.5
+  plunger_4:
+    body: plunger_4
+    joint: plunger_4_joint
+    joints:
+    - plunger_4_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.16
+  plunger_5:
+    body: plunger_5
+    joint: plunger_5_joint
+    joints:
+    - plunger_5_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.16
+  plunger_6:
+    body: plunger_6
+    joint: plunger_6_joint
+    joints:
+    - plunger_6_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.16
+  plunger_7:
+    body: plunger_7
+    joint: plunger_7_joint
+    joints:
+    - plunger_7_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.16
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: linari_rtadvanced
+  chem_id: CHEM-059
+  urdf: assets/chemlab/assets/expansion_batch04/t5_automation/linari_rtadvanced/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t5_automation/linari_rtadvanced/asset.contract.json

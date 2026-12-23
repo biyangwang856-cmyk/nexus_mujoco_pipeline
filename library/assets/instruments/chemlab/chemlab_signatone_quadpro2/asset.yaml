@@ -1,0 +1,88 @@
+id: chemlab_signatone_quadpro2
+kind: instrument
+description: Automated four-point-probe sheet-resistance mapper (Signatone QuadPro2)
+  — Signatone QuadPro2-DAC0 自动四探针面电阻测绘系统
+geometry:
+  type: chemlab
+tags:
+- automated
+- chem-142
+- chemlab
+- four-point-probe
+- mapper
+- mechanical
+- sheet-resistance
+- signatone
+- thermal
+- touchscreen
+- transport
+attributes:
+  chem_id: CHEM-142
+  maker: Signatone
+  model: QuadPro2
+  domain_name: Thermal, Mechanical & Transport
+  panel_ui: touchscreen
+  n_joints: 5
+  size_m:
+  - 0.572
+  - 0.978
+  - 1.676
+footprint:
+  half_size:
+  - 0.286
+  - 0.489
+placement:
+  support: table
+controls:
+  power_switch:
+    body: power_switch
+    joint: power_switch_joint
+    joints:
+    - power_switch_joint
+    type: hinge
+    range:
+    - 0.0
+    - 0.28
+  hood:
+    body: hood
+    joint: hood_joint
+    joints:
+    - hood_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.1
+  stage_x:
+    body: stage_x
+    joint: stage_x_joint
+    joints:
+    - stage_x_joint
+    type: slide
+    range:
+    - -0.13
+    - 0.13
+  sample_stage:
+    body: sample_stage
+    joint: sample_stage_joint
+    joints:
+    - sample_stage_joint
+    type: slide
+    range:
+    - -0.13
+    - 0.13
+  probe_head:
+    body: probe_head
+    joint: probe_head_joint
+    joints:
+    - probe_head_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.01
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: signatone_quadpro2
+  chem_id: CHEM-142
+  urdf: assets/chemlab/assets/expansion_batch04/t1_thermal/signatone_quadpro2/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t1_thermal/signatone_quadpro2/asset.contract.json

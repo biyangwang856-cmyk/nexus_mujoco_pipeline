@@ -1,0 +1,53 @@
+id: chemlab_multiwave_7101
+kind: instrument
+description: Microwave acid digestion system (Anton Paar Multiwave 7101) — 微波酸消解仪
+  Anton Paar Multiwave 7101（24×8 mL架）
+geometry:
+  type: chemlab
+tags:
+- acid
+- anton
+- chem-047
+- chemlab
+- digestion
+- microwave
+- paar
+- prep
+- sample
+- solid
+- system
+- touchscreen
+attributes:
+  chem_id: CHEM-047
+  maker: Anton Paar
+  model: Multiwave 7101
+  domain_name: Digestion & Solid Sample Prep
+  panel_ui: touchscreen
+  n_joints: 1
+  size_m:
+  - 0.497
+  - 0.742
+  - 0.47
+footprint:
+  half_size:
+  - 0.2485
+  - 0.371
+placement:
+  support: table
+controls:
+  door:
+    body: door
+    joint: door_joint
+    joints:
+    - door_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.5708
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: multiwave_7101
+  chem_id: CHEM-047
+  urdf: assets/chemlab/assets/basic40_batch02/t1_thermal/multiwave_7101/model.urdf
+  contract: assets/chemlab/assets/basic40_batch02/t1_thermal/multiwave_7101/asset.contract.json

@@ -1,0 +1,85 @@
+id: chemlab_ja_alphase
+kind: instrument
+description: Spectroscopic ellipsometer (J.A. Woollam alpha-SE) — J.A. Woollam alpha-SE光谱椭偏仪（2015规格：旋转补偿器+CCD，380–900
+  nm 180个波长，入射角65/70/75°与90°直通，手动换角，电动Z对准，真空吸盘，选配液池；含操作电脑）
+geometry:
+  type: chemlab
+tags:
+- chem-157
+- chemlab
+- diffraction
+- ellipsometer
+- imaging
+- microscopy
+- spectroscopic
+- woollam
+attributes:
+  chem_id: CHEM-157
+  maker: J.A. Woollam
+  model: alpha-SE
+  domain_name: Microscopy, Imaging & Diffraction
+  panel_ui: none
+  n_joints: 5
+  size_m:
+  - 1.23
+  - 0.485
+  - 0.434
+footprint:
+  half_size:
+  - 0.615
+  - 0.2425
+placement:
+  support: table
+controls:
+  button_power:
+    body: button_power
+    joint: button_power_joint
+    joints:
+    - button_power_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0015
+  sample_stage:
+    body: sample_stage
+    joint: sample_stage_joint
+    joints:
+    - sample_stage_joint
+    type: slide
+    range:
+    - -0.0052
+    - 0.0148
+  source_arm:
+    body: source_arm
+    joint: source_arm_joint
+    joints:
+    - source_arm_joint
+    type: hinge
+    range:
+    - 0.0
+    - 0.43633
+  detector_arm:
+    body: detector_arm
+    joint: detector_arm_joint
+    joints:
+    - detector_arm_joint
+    type: hinge
+    range:
+    - 0.0
+    - 0.43633
+  switch_vacuum:
+    body: switch_vacuum
+    joint: switch_vacuum_joint
+    joints:
+    - switch_vacuum_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.003
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: ja_alphase
+  chem_id: CHEM-157
+  urdf: assets/chemlab/assets/expansion_batch04/t3_analytical/ja_alphase/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t3_analytical/ja_alphase/asset.contract.json

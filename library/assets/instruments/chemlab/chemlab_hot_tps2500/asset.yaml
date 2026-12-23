@@ -1,0 +1,71 @@
+id: chemlab_hot_tps2500
+kind: instrument
+description: Transient plane source thermal-conductivity analyzer (Hot Disk TPS 2500
+  S) — Hot Disk TPS 2500 S 瞬态平面热源导热仪
+geometry:
+  type: chemlab
+tags:
+- analyzer
+- chem-136
+- chemlab
+- disk
+- hot
+- mechanical
+- plane
+- source
+- thermal
+- thermal-conductivity
+- transient
+- transport
+attributes:
+  chem_id: CHEM-136
+  maker: Hot Disk
+  model: TPS 2500 S
+  domain_name: Thermal, Mechanical & Transport
+  panel_ui: none
+  n_joints: 4
+  size_m:
+  - 0.6975
+  - 0.5663
+  - 0.325
+footprint:
+  half_size:
+  - 0.3488
+  - 0.2832
+placement:
+  support: table
+controls:
+  power_switch:
+    body: power_switch
+    joint: power_switch_joint
+    joints:
+    - power_switch_joint
+    type: hinge
+    range:
+    - 0.0
+    - 0.28
+  clamp_head:
+    body: clamp_head
+    joint: clamp_head_joint
+    joints:
+    - clamp_head_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.035
+  hood:
+    body: hood
+    joint: hood_joint
+    joints:
+    - hood_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.23
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: hot_tps2500
+  chem_id: CHEM-136
+  urdf: assets/chemlab/assets/expansion_batch04/t1_thermal/hot_tps2500/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t1_thermal/hot_tps2500/asset.contract.json

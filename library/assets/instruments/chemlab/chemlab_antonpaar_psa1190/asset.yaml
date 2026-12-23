@@ -1,0 +1,123 @@
+id: chemlab_antonpaar_psa1190
+kind: instrument
+description: Laser-diffraction particle sizer (Anton Paar PSA 1190) — Anton Paar PSA1190
+  L/D 激光衍射粒度仪
+geometry:
+  type: chemlab
+tags:
+- anton
+- chem-118
+- chemlab
+- interfaces
+- laser-diffraction
+- paar
+- particle
+- particles
+- pores
+- sizer
+attributes:
+  chem_id: CHEM-118
+  maker: Anton Paar
+  model: PSA 1190
+  domain_name: Particles, Pores & Interfaces
+  panel_ui: none
+  n_joints: 9
+  size_m:
+  - 0.895
+  - 0.547
+  - 0.4304
+footprint:
+  half_size:
+  - 0.4475
+  - 0.2735
+placement:
+  support: table
+controls:
+  service_cover:
+    body: service_cover
+    joint: service_cover_joint
+    joints:
+    - service_cover_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.2
+  tank_lid:
+    body: tank_lid
+    joint: tank_lid_joint
+    joints:
+    - tank_lid_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.17
+  stirrer:
+    body: stirrer
+    joint: stirrer_joint
+    joints:
+    - stirrer_joint
+    type: hinge
+    range:
+    - 0.0
+    - 6.28319
+  ultrasound_knob:
+    body: ultrasound_knob
+    joint: ultrasound_knob_joint
+    joints:
+    - ultrasound_knob_joint
+    type: hinge
+    range:
+    - 0.0
+    - 3.14159
+  circulation_pump:
+    body: circulation_pump
+    joint: circulation_pump_joint
+    joints:
+    - circulation_pump_joint
+    type: hinge
+    range:
+    - 0.0
+    - 6.28319
+  drain_pump:
+    body: drain_pump
+    joint: drain_pump_joint
+    joints:
+    - drain_pump_joint
+    type: hinge
+    range:
+    - 0.0
+    - 6.28319
+  distributor_ring:
+    body: distributor_ring
+    joint: distributor_ring_joint
+    joints:
+    - distributor_ring_joint
+    type: hinge
+    range:
+    - 0.0
+    - 3.14159
+  dry_hood:
+    body: dry_hood
+    joint: dry_hood_joint
+    joints:
+    - dry_hood_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.2
+  power_switch:
+    body: power_switch
+    joint: power_switch_joint
+    joints:
+    - power_switch_joint
+    type: hinge
+    range:
+    - 0.0
+    - 0.32
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: antonpaar_psa1190
+  chem_id: CHEM-118
+  urdf: assets/chemlab/assets/expansion_batch03/t4_measure/antonpaar_psa1190/model.urdf
+  contract: assets/chemlab/assets/expansion_batch03/t4_measure/antonpaar_psa1190/asset.contract.json

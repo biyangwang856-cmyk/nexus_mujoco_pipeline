@@ -1,0 +1,96 @@
+id: chemlab_inficon_ul1000fab
+kind: instrument
+description: Helium leak detector (INFICON UL1000 Fab) — 氦质谱检漏仪INFICON UL1000 Fab（移动式，干式涡旋泵，230
+  V 50 Hz）
+geometry:
+  type: chemlab
+tags:
+- chem-194
+- chemlab
+- detector
+- environment
+- helium
+- inficon
+- lab
+- leak
+- text_menu
+- utilities
+attributes:
+  chem_id: CHEM-194
+  maker: INFICON
+  model: UL1000 Fab
+  domain_name: Lab Environment & Utilities
+  panel_ui: text_menu
+  n_joints: 6
+  size_m:
+  - 1.068
+  - 0.525
+  - 0.85
+footprint:
+  half_size:
+  - 0.534
+  - 0.2625
+placement:
+  support: table
+controls:
+  mains_switch:
+    body: mains_switch
+    joint: mains_switch_joint
+    joints:
+    - mains_switch_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.003
+  display_panel:
+    body: display_panel
+    joint: display_panel_joint
+    joints:
+    - display_panel_joint
+    type: hinge
+    range:
+    - -1.5708
+    - 1.5708
+  start_key:
+    body: start_key
+    joint: start_key_joint
+    joints:
+    - start_key_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0015
+  stop_key:
+    body: stop_key
+    joint: stop_key_joint
+    joints:
+    - stop_key_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0015
+  zero_key:
+    body: zero_key
+    joint: zero_key_joint
+    joints:
+    - zero_key_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0015
+  cal_key:
+    body: cal_key
+    joint: cal_key_joint
+    joints:
+    - cal_key_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0015
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: inficon_ul1000fab
+  chem_id: CHEM-194
+  urdf: assets/chemlab/assets/expansion_batch04/t2_vacuum/inficon_ul1000fab/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t2_vacuum/inficon_ul1000fab/asset.contract.json

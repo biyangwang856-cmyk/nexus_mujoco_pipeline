@@ -1,0 +1,79 @@
+id: chemlab_brooks_preciseflex_400
+kind: instrument
+description: Lab sample-transfer robot arm (Brooks Automation PreciseFlex 400) — 实验室样品转运机械臂
+  — Brooks Automation PreciseFlex 400 标准臂400 mm行程
+geometry:
+  type: chemlab
+tags:
+- arm
+- automation
+- brooks
+- chem-178
+- chemlab
+- gas
+- lab
+- liquid
+- robot
+- sample-transfer
+- supply
+attributes:
+  chem_id: CHEM-178
+  maker: Brooks Automation
+  model: PreciseFlex 400
+  domain_name: Automation & Gas/Liquid Supply
+  panel_ui: none
+  n_joints: 4
+  size_m:
+  - 0.715
+  - 0.2111
+  - 0.682
+footprint:
+  half_size:
+  - 0.3575
+  - 0.1056
+placement:
+  support: table
+controls:
+  j1_z:
+    body: lift
+    joint: j1_z
+    joints:
+    - j1_z
+    type: slide
+    range:
+    - 0.0
+    - 0.4
+  j2_shoulder:
+    body: upper_arm
+    joint: j2_shoulder
+    joints:
+    - j2_shoulder
+    type: hinge
+    range:
+    - -1.62316
+    - 1.62316
+  j3_elbow:
+    body: forearm
+    joint: j3_elbow
+    joints:
+    - j3_elbow
+    type: hinge
+    range:
+    - -2.93215
+    - 2.93215
+  j4_wrist:
+    body: wrist
+    joint: j4_wrist
+    joints:
+    - j4_wrist
+    type: hinge
+    range:
+    - -16.75516
+    - 16.75516
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: brooks_preciseflex_400
+  chem_id: CHEM-178
+  urdf: assets/chemlab/assets/basic40_batch02/t5_automation/preciseflex_400/model.urdf
+  contract: assets/chemlab/assets/basic40_batch02/t5_automation/preciseflex_400/asset.contract.json

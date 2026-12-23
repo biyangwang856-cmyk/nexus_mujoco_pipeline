@@ -1,0 +1,96 @@
+id: chemlab_freeman_ft4powder
+kind: instrument
+description: Powder rheometer (Freeman Technology / Micromeritics FT4 Powder Rheometer)
+  — Freeman Technology / Micromeritics FT4 Powder Rheometer 粉体流动性流变仪
+geometry:
+  type: chemlab
+tags:
+- chem-124
+- chemlab
+- freeman
+- interfaces
+- micromeritics
+- particles
+- pores
+- powder
+- rheometer
+- technology
+attributes:
+  chem_id: CHEM-124
+  maker: Freeman Technology / Micromeritics
+  model: FT4 Powder Rheometer
+  domain_name: Particles, Pores & Interfaces
+  panel_ui: none
+  n_joints: 6
+  size_m:
+  - 0.48
+  - 0.306
+  - 0.76
+footprint:
+  half_size:
+  - 0.24
+  - 0.153
+placement:
+  support: table
+controls:
+  drive_head:
+    body: drive_head
+    joint: drive_head_joint
+    joints:
+    - drive_head_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.185
+  spindle:
+    body: spindle
+    joint: spindle_joint
+    joints:
+    - spindle_joint
+    type: hinge
+    range:
+    - -3.14159
+    - 3.14159
+  clamp_left:
+    body: clamp_left
+    joint: clamp_left_joint
+    joints:
+    - clamp_left_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.003
+  clamp_right:
+    body: clamp_right
+    joint: clamp_right_joint
+    joints:
+    - clamp_right_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.003
+  safety_door:
+    body: safety_door
+    joint: safety_door_joint
+    joints:
+    - safety_door_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.65
+  service_cover:
+    body: service_cover
+    joint: service_cover_joint
+    joints:
+    - service_cover_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.06
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: freeman_ft4powder
+  chem_id: CHEM-124
+  urdf: assets/chemlab/assets/expansion_batch03/t4_measure/freeman_ft4powder/model.urdf
+  contract: assets/chemlab/assets/expansion_batch03/t4_measure/freeman_ft4powder/asset.contract.json

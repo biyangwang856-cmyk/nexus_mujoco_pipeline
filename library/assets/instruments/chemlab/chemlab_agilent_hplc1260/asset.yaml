@@ -1,0 +1,48 @@
+id: chemlab_agilent_hplc1260
+kind: instrument
+description: HPLC system (Agilent 1260 Infinity III LC) — 高效液相色谱仪 Agilent | 1260 Infinity
+  III LC
+geometry:
+  type: chemlab
+tags:
+- agilent
+- chem-097
+- chemlab
+- chromatography
+- electrophoresis
+- hplc
+- system
+attributes:
+  chem_id: CHEM-097
+  maker: Agilent
+  model: 1260 Infinity III LC
+  domain_name: Chromatography & Electrophoresis
+  panel_ui: none
+  n_joints: 1
+  size_m:
+  - 0.396
+  - 0.468
+  - 0.66
+footprint:
+  half_size:
+  - 0.198
+  - 0.234
+placement:
+  support: table
+controls:
+  injector_door:
+    body: injector_door
+    joint: injector_door_joint
+    joints:
+    - injector_door_joint
+    type: hinge
+    range:
+    - -3.14159
+    - 3.14159
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: agilent_hplc1260
+  chem_id: CHEM-097
+  urdf: assets/chemlab/assets/basic40_batch02/t3_analytical/agilent_hplc1260/model.urdf
+  contract: assets/chemlab/assets/basic40_batch02/t3_analytical/agilent_hplc1260/asset.contract.json

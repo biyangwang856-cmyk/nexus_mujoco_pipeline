@@ -1,0 +1,86 @@
+id: chemlab_elementar_varioel
+kind: instrument
+description: Organic elemental (CHNS) analyzer (Elementar vario EL cube) — Elementar
+  vario EL cube 有机元素分析仪
+geometry:
+  type: chemlab
+tags:
+- analyzer
+- chem-079
+- chemlab
+- chns
+- elemental
+- elementar
+- mass
+- organic
+- spectrometry
+attributes:
+  chem_id: CHEM-079
+  maker: Elementar
+  model: vario EL cube
+  domain_name: Elemental & Mass Spectrometry
+  panel_ui: none
+  n_joints: 5
+  size_m:
+  - 0.815
+  - 0.562
+  - 0.57
+footprint:
+  half_size:
+  - 0.4075
+  - 0.281
+placement:
+  support: table
+controls:
+  autosampler_carousel:
+    body: autosampler_carousel
+    joint: autosampler_carousel_joint
+    joints:
+    - autosampler_carousel_joint
+    type: hinge
+    range:
+    - 0.0
+    - 6.28319
+  front_door:
+    body: front_door
+    joint: front_door_joint
+    joints:
+    - front_door_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.75
+  furnace_carriage:
+    body: furnace_carriage
+    joint: furnace_carriage_joint
+    joints:
+    - furnace_carriage_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.12
+  ball_valve:
+    body: ball_valve
+    joint: ball_valve_joint
+    joints:
+    - ball_valve_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.5708
+  oxygen_valve:
+    body: oxygen_valve
+    joint: oxygen_valve_joint
+    joints:
+    - oxygen_valve_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.5708
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: elementar_varioel
+  chem_id: CHEM-079
+  urdf: assets/chemlab/assets/expansion_batch04/t3_analytical/elementar_varioel/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t3_analytical/elementar_varioel/asset.contract.json

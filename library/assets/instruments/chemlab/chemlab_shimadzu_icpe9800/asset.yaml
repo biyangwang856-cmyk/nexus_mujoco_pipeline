@@ -1,0 +1,69 @@
+id: chemlab_shimadzu_icpe9800
+kind: instrument
+description: ICP optical emission spectrometer (Shimadzu ICPE-9800) — Shimadzu ICPE-9820
+  电感耦合等离子体发射光谱仪（9800系列）
+geometry:
+  type: chemlab
+tags:
+- chem-082
+- chemlab
+- elemental
+- emission
+- icp
+- mass
+- optical
+- shimadzu
+- spectrometer
+- spectrometry
+attributes:
+  chem_id: CHEM-082
+  maker: Shimadzu
+  model: ICPE-9800
+  domain_name: Elemental & Mass Spectrometry
+  panel_ui: none
+  n_joints: 3
+  size_m:
+  - 1.3
+  - 0.72
+  - 0.91
+footprint:
+  half_size:
+  - 0.65
+  - 0.36
+placement:
+  support: table
+controls:
+  plasma_door:
+    body: plasma_door
+    joint: plasma_door_joint
+    joints:
+    - plasma_door_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.5
+  view_mirror:
+    body: view_mirror
+    joint: view_mirror_joint
+    joints:
+    - view_mirror_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.04
+  vacuum_isolation_valve:
+    body: vacuum_isolation_valve
+    joint: vacuum_isolation_valve_joint
+    joints:
+    - vacuum_isolation_valve_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.003
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: shimadzu_icpe9800
+  chem_id: CHEM-082
+  urdf: assets/chemlab/assets/expansion_batch04/t3_analytical/shimadzu_icpe9800/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t3_analytical/shimadzu_icpe9800/asset.contract.json

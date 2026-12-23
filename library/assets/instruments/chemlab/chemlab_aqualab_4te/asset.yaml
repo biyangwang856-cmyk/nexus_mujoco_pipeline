@@ -1,0 +1,59 @@
+id: chemlab_aqualab_4te
+kind: instrument
+description: Water-activity meter (AQUALAB 4TE) — AQUALAB 4TE水活度仪
+geometry:
+  type: chemlab
+tags:
+- aqualab
+- basic
+- chem-007
+- chemlab
+- handling
+- meter
+- metrology
+- sample
+- text_menu
+- water-activity
+attributes:
+  chem_id: CHEM-007
+  maker: AQUALAB
+  model: 4TE
+  domain_name: Basic Metrology & Sample Handling
+  panel_ui: text_menu
+  n_joints: 10
+  size_m:
+  - 0.267
+  - 0.184
+  - 0.129
+footprint:
+  half_size:
+  - 0.1335
+  - 0.092
+placement:
+  support: table
+controls:
+  lid:
+    body: lid
+    joint: lid_joint
+    joints:
+    - lid_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.5708
+  lever_lock:
+    body: lever_lock
+    joint: lever_lock_joint
+    joints:
+    - lever_lock_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.5708
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: aqualab_4te
+  chem_id: CHEM-007
+  urdf: assets/chemlab/assets/expansion_batch04/t4_measure/aqualab_4te/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t4_measure/aqualab_4te/asset.contract.json

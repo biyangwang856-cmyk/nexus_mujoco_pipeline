@@ -1,0 +1,51 @@
+id: chemlab_ziath_dp5_mirage_2023
+kind: instrument
+description: 2D-barcode rack reader (Azenta Ziath DP5 Mirage) — 样品管二维条码读架仪
+geometry:
+  type: chemlab
+tags:
+- 2d-barcode
+- automation
+- azenta
+- chem-179
+- chemlab
+- gas
+- liquid
+- rack
+- reader
+- supply
+- ziath
+attributes:
+  chem_id: CHEM-179
+  maker: Azenta Ziath
+  model: DP5 Mirage
+  domain_name: Automation & Gas/Liquid Supply
+  panel_ui: none
+  n_joints: 1
+  size_m:
+  - 0.208
+  - 0.135
+  - 0.1214
+footprint:
+  half_size:
+  - 0.104
+  - 0.0675
+placement:
+  support: table
+controls:
+  rack_lift:
+    body: rack_carriage
+    joint: rack_lift
+    joints:
+    - rack_lift
+    type: slide
+    range:
+    - 0.0
+    - 0.1
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: ziath_dp5_mirage_2023
+  chem_id: CHEM-179
+  urdf: assets/chemlab/assets/basic40_batch02/t5_automation/ziath_dp5/model.urdf
+  contract: assets/chemlab/assets/basic40_batch02/t5_automation/ziath_dp5/asset.contract.json

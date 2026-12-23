@@ -1,0 +1,52 @@
+id: chemlab_antonpaar_abbematadvanced
+kind: instrument
+description: Digital refractometer (Anton Paar Abbemat Advanced 5201) — Anton Paar
+  Abbemat Advanced 5201数字折射仪
+geometry:
+  type: chemlab
+tags:
+- anton
+- basic
+- chem-004
+- chemlab
+- digital
+- handling
+- metrology
+- paar
+- refractometer
+- sample
+- touchscreen
+attributes:
+  chem_id: CHEM-004
+  maker: Anton Paar
+  model: Abbemat Advanced 5201
+  domain_name: Basic Metrology & Sample Handling
+  panel_ui: touchscreen
+  n_joints: 5
+  size_m:
+  - 0.2261
+  - 0.3338
+  - 0.1242
+footprint:
+  half_size:
+  - 0.113
+  - 0.1669
+placement:
+  support: table
+controls:
+  lid:
+    body: lid
+    joint: lid_joint
+    joints:
+    - lid_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.5708
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: antonpaar_abbematadvanced
+  chem_id: CHEM-004
+  urdf: assets/chemlab/assets/expansion_batch03/t4_measure/antonpaar_abbematadvanced/model.urdf
+  contract: assets/chemlab/assets/expansion_batch03/t4_measure/antonpaar_abbematadvanced/asset.contract.json

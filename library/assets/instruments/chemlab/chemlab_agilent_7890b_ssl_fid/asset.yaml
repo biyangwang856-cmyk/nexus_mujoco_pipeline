@@ -1,0 +1,87 @@
+id: chemlab_agilent_7890b_ssl_fid
+kind: instrument
+description: Gas chromatograph (S/SL inlet + FID) (Agilent 7890B) — Agilent 7890B
+  气相色谱仪（分流/不分流进样口 + FID）
+geometry:
+  type: chemlab
+tags:
+- agilent
+- chemlab
+- chromatograph
+- chromatography
+- electrophoresis
+- fid
+- gas
+- inlet
+- sl
+- text_menu
+attributes:
+  chem_id: ''
+  maker: Agilent
+  model: 7890B
+  domain_name: Chromatography & Electrophoresis
+  panel_ui: text_menu
+  n_joints: 50
+  size_m:
+  - 0.5803
+  - 0.545
+  - 0.4905
+footprint:
+  half_size:
+  - 0.2902
+  - 0.2725
+placement:
+  support: table
+controls:
+  oven_door:
+    body: oven_door
+    joint: oven_door_joint
+    joints:
+    - oven_door_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.92
+  detector_cover:
+    body: detector_cover
+    joint: detector_cover_joint
+    joints:
+    - detector_cover_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.92
+  start_key:
+    body: start_key
+    joint: start_key_joint
+    joints:
+    - start_key_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.001
+  stop_key:
+    body: stop_key
+    joint: stop_key_joint
+    joints:
+    - stop_key_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.001
+  power_switch:
+    body: power_switch
+    joint: power_switch_joint
+    joints:
+    - power_switch_joint
+    type: hinge
+    range:
+    - -0.15
+    - 0.15
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: agilent_7890b_ssl_fid
+  chem_id: ''
+  urdf: assets/chemlab/assets/GC7890B/GC7890B.urdf
+  contract: assets/chemlab/assets/GC7890B/asset.contract.json

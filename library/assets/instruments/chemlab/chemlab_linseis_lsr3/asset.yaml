@@ -1,0 +1,67 @@
+id: chemlab_linseis_lsr3
+kind: instrument
+description: Thermoelectric (Seebeck) tester (Linseis LSR-3) — Linseis LSR-3 红外炉800°C热电性能测试仪
+geometry:
+  type: chemlab
+tags:
+- chem-139
+- chemlab
+- linseis
+- mechanical
+- seebeck
+- tester
+- thermal
+- thermoelectric
+- transport
+attributes:
+  chem_id: CHEM-139
+  maker: Linseis
+  model: LSR-3
+  domain_name: Thermal, Mechanical & Transport
+  panel_ui: none
+  n_joints: 5
+  size_m:
+  - 0.7204
+  - 0.4278
+  - 0.53
+footprint:
+  half_size:
+  - 0.3602
+  - 0.2139
+placement:
+  support: table
+controls:
+  furnace:
+    body: furnace
+    joint: furnace_joint
+    joints:
+    - furnace_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.18
+  sample_electrode_cold:
+    body: sample_electrode_cold
+    joint: sample_electrode_cold_joint
+    joints:
+    - sample_electrode_cold_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.008
+  power_switch:
+    body: power_switch
+    joint: power_switch_joint
+    joints:
+    - power_switch_joint
+    type: hinge
+    range:
+    - 0.0
+    - 0.28
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: linseis_lsr3
+  chem_id: CHEM-139
+  urdf: assets/chemlab/assets/expansion_batch04/t1_thermal/linseis_lsr3/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t1_thermal/linseis_lsr3/asset.contract.json

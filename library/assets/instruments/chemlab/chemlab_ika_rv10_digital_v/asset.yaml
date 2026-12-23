@@ -1,0 +1,58 @@
+id: chemlab_ika_rv10_digital_v
+kind: instrument
+description: Rotary evaporator (IKA RV 10 digital V) — IKA RV 10 digital V 旋转蒸发仪
+geometry:
+  type: chemlab
+tags:
+- chem-024
+- chemlab
+- drying
+- evaporator
+- extraction
+- ika
+- parameter_cycle
+- purification
+- rotary
+attributes:
+  chem_id: CHEM-024
+  maker: IKA
+  model: RV 10 digital V
+  domain_name: Extraction, Purification & Drying
+  panel_ui: parameter_cycle
+  n_joints: 5
+  size_m:
+  - 0.5
+  - 0.44
+  - 0.6822
+footprint:
+  half_size:
+  - 0.25
+  - 0.22
+placement:
+  support: table
+controls:
+  lift:
+    body: lift_carriage
+    joint: lift_joint
+    joints:
+    - lift_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.14
+  rotation:
+    body: rotary_spindle
+    joint: rotation_joint
+    joints:
+    - rotation_joint
+    type: hinge
+    range:
+    - 0.0
+    - 0.0
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: ika_rv10_digital_v
+  chem_id: CHEM-024
+  urdf: assets/chemlab/assets/basic40_batch02/t2_vacuum/ika_rv10/model.urdf
+  contract: assets/chemlab/assets/basic40_batch02/t2_vacuum/ika_rv10/asset.contract.json

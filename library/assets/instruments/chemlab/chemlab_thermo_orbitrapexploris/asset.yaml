@@ -1,0 +1,79 @@
+id: chemlab_thermo_orbitrapexploris
+kind: instrument
+description: High-resolution Orbitrap mass spectrometer (Thermo Fisher Scientific
+  Orbitrap Exploris 120) — Thermo Fisher Scientific Orbitrap Exploris120 高分辨分子质谱仪
+geometry:
+  type: chemlab
+tags:
+- chem-088
+- chemlab
+- elemental
+- fisher
+- high-resolution
+- mass
+- orbitrap
+- scientific
+- spectrometer
+- spectrometry
+- thermo
+attributes:
+  chem_id: CHEM-088
+  maker: Thermo Fisher Scientific
+  model: Orbitrap Exploris 120
+  domain_name: Elemental & Mass Spectrometry
+  panel_ui: none
+  n_joints: 4
+  size_m:
+  - 0.534
+  - 0.9391
+  - 0.703
+footprint:
+  half_size:
+  - 0.267
+  - 0.4696
+placement:
+  support: table
+controls:
+  accessory_lid:
+    body: accessory_lid
+    joint: accessory_lid_joint
+    joints:
+    - accessory_lid_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.45
+  source_housing:
+    body: source_housing
+    joint: source_housing_joint
+    joints:
+    - source_housing_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.18
+  source_latch_left:
+    body: source_latch_left
+    joint: source_latch_left_joint
+    joints:
+    - source_latch_left_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.5708
+  source_latch_right:
+    body: source_latch_right
+    joint: source_latch_right_joint
+    joints:
+    - source_latch_right_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.5708
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: thermo_orbitrapexploris
+  chem_id: CHEM-088
+  urdf: assets/chemlab/assets/expansion_batch04/t3_analytical/thermo_orbitrapexploris/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t3_analytical/thermo_orbitrapexploris/asset.contract.json

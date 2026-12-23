@@ -1,0 +1,61 @@
+id: chemlab_stanford_rga100
+kind: instrument
+description: Residual gas analyzer (Stanford Research Systems RGA100) — Stanford Research
+  Systems RGA100 残余气体质谱分析仪
+geometry:
+  type: chemlab
+tags:
+- analyzer
+- chem-087
+- chemlab
+- elemental
+- gas
+- mass
+- research
+- residual
+- spectrometry
+- stanford
+- systems
+attributes:
+  chem_id: CHEM-087
+  maker: Stanford Research Systems
+  model: RGA100
+  domain_name: Elemental & Mass Spectrometry
+  panel_ui: none
+  n_joints: 2
+  size_m:
+  - 0.215
+  - 0.5812
+  - 0.264
+footprint:
+  half_size:
+  - 0.1075
+  - 0.2906
+placement:
+  support: table
+controls:
+  ecu_carriage:
+    body: ecu_carriage
+    joint: ecu_carriage_joint
+    joints:
+    - ecu_carriage_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.08
+  host_gate:
+    body: host_gate
+    joint: host_gate_joint
+    joints:
+    - host_gate_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.04
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: stanford_rga100
+  chem_id: CHEM-087
+  urdf: assets/chemlab/assets/expansion_batch04/t3_analytical/stanford_rga100/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t3_analytical/stanford_rga100/asset.contract.json

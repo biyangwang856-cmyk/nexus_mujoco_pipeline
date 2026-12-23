@@ -1,0 +1,80 @@
+id: chemlab_vici_euta_2sd6mwe
+kind: instrument
+description: Multi-position gas stream-selection valve (VICI Valco EUTA-2SD6MWE) —
+  多路气体自动切换阀 — VICI Valco EUTA-2SD6MWE（6位，2 inch隔热杆）
+geometry:
+  type: chemlab
+tags:
+- automation
+- chem-182
+- chemlab
+- gas
+- liquid
+- multi-position
+- stream-selection
+- supply
+- text_menu
+- valco
+- valve
+- vici
+attributes:
+  chem_id: CHEM-182
+  maker: VICI Valco
+  model: EUTA-2SD6MWE
+  domain_name: Automation & Gas/Liquid Supply
+  panel_ui: text_menu
+  n_joints: 4
+  size_m:
+  - 0.2338
+  - 0.1755
+  - 0.105
+footprint:
+  half_size:
+  - 0.1169
+  - 0.0877
+placement:
+  support: table
+controls:
+  rotor_index:
+    body: rotor
+    joint: rotor_index
+    joints:
+    - rotor_index
+    type: hinge
+    range:
+    - -3.14159
+    - 3.14159
+  manual_remote_key_up:
+    body: manual_remote_key_up
+    joint: manual_remote_key_up_joint
+    joints:
+    - manual_remote_key_up_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0015
+  manual_remote_key_home:
+    body: manual_remote_key_home
+    joint: manual_remote_key_home_joint
+    joints:
+    - manual_remote_key_home_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0015
+  manual_remote_key_down:
+    body: manual_remote_key_down
+    joint: manual_remote_key_down_joint
+    joints:
+    - manual_remote_key_down_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0015
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: vici_euta_2sd6mwe
+  chem_id: CHEM-182
+  urdf: assets/chemlab/assets/basic40_batch02/t5_automation/vici_euta/model.urdf
+  contract: assets/chemlab/assets/basic40_batch02/t5_automation/vici_euta/asset.contract.json

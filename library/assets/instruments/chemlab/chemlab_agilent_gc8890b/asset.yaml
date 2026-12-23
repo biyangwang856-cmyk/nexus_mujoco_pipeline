@@ -1,0 +1,76 @@
+id: chemlab_agilent_gc8890b
+kind: instrument
+description: Gas chromatograph (Agilent 8890B GC) — Agilent 8890B GC 气相色谱仪（单S/SL +
+  FID迁移配置）
+geometry:
+  type: chemlab
+tags:
+- agilent
+- chem-096
+- chemlab
+- chromatograph
+- chromatography
+- electrophoresis
+- gas
+- touchscreen
+attributes:
+  chem_id: CHEM-096
+  maker: Agilent
+  model: 8890B GC
+  domain_name: Chromatography & Electrophoresis
+  panel_ui: touchscreen
+  n_joints: 4
+  size_m:
+  - 0.5803
+  - 0.55
+  - 0.49
+footprint:
+  half_size:
+  - 0.2902
+  - 0.275
+placement:
+  support: table
+controls:
+  oven_door:
+    body: oven_door
+    joint: oven_door_joint
+    joints:
+    - oven_door_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.92
+  detector_cover:
+    body: detector_cover
+    joint: detector_cover_joint
+    joints:
+    - detector_cover_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.92
+  power_switch:
+    body: power_switch
+    joint: power_switch_joint
+    joints:
+    - power_switch_joint
+    type: hinge
+    range:
+    - -0.15
+    - 0.15
+  oven_door_button:
+    body: oven_door_button
+    joint: oven_door_button_joint
+    joints:
+    - oven_door_button_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.002
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: agilent_gc8890b
+  chem_id: CHEM-096
+  urdf: assets/chemlab/assets/basic40_batch02/t3_analytical/agilent_gc8890b/model.urdf
+  contract: assets/chemlab/assets/basic40_batch02/t3_analytical/agilent_gc8890b/asset.contract.json

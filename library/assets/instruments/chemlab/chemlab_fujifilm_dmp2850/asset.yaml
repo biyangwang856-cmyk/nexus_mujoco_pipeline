@@ -1,0 +1,77 @@
+id: chemlab_fujifilm_dmp2850
+kind: instrument
+description: Materials inkjet printer (FUJIFILM Dimatix DMP-2850) — FUJIFILM Dimatix
+  DMP-2850 S（SAMBA 12喷嘴）
+geometry:
+  type: chemlab
+tags:
+- chem-058
+- chemlab
+- dimatix
+- fujifilm
+- functional
+- inkjet
+- materials
+- printer
+- thin-film
+attributes:
+  chem_id: CHEM-058
+  maker: FUJIFILM Dimatix
+  model: DMP-2850
+  domain_name: Thin-Film & Functional Materials
+  panel_ui: none
+  n_joints: 4
+  size_m:
+  - 0.673
+  - 0.5917
+  - 0.419
+footprint:
+  half_size:
+  - 0.3365
+  - 0.2959
+placement:
+  support: table
+controls:
+  head_carriage:
+    body: head_carriage
+    joint: head_carriage_joint
+    joints:
+    - head_carriage_joint
+    type: slide
+    range:
+    - -0.23
+    - 0.23
+  head_lift:
+    body: head_lift
+    joint: head_lift_joint
+    joints:
+    - head_lift_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.03
+  cartridge:
+    body: cartridge
+    joint: cartridge_joint
+    joints:
+    - cartridge_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.5708
+  platen:
+    body: platen
+    joint: platen_joint
+    joints:
+    - platen_joint
+    type: slide
+    range:
+    - -0.16
+    - 0.16
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: fujifilm_dmp2850
+  chem_id: CHEM-058
+  urdf: assets/chemlab/assets/expansion_batch04/t5_automation/fujifilm_dmp2850/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t5_automation/fujifilm_dmp2850/asset.contract.json

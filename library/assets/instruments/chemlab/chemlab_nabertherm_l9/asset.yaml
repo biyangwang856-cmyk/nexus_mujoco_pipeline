@@ -1,0 +1,59 @@
+id: chemlab_nabertherm_l9
+kind: instrument
+description: Muffle furnace (Nabertherm L 9/11/SKM) — Nabertherm L 9/11/SKM 马弗炉（目录版
+  3.4 kW）
+geometry:
+  type: chemlab
+tags:
+- chem-185
+- chemlab
+- environment
+- furnace
+- lab
+- muffle
+- nabertherm
+- touchscreen
+- utilities
+attributes:
+  chem_id: CHEM-185
+  maker: Nabertherm
+  model: L 9/11/SKM
+  domain_name: Lab Environment & Utilities
+  panel_ui: touchscreen
+  n_joints: 2
+  size_m:
+  - 0.49
+  - 0.505
+  - 0.58
+footprint:
+  half_size:
+  - 0.245
+  - 0.2525
+placement:
+  support: table
+controls:
+  door:
+    body: door
+    joint: door_joint
+    joints:
+    - door_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.5708
+  power_switch:
+    body: power_switch
+    joint: power_switch_joint
+    joints:
+    - power_switch_joint
+    type: hinge
+    range:
+    - -0.20944
+    - 0.20944
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: nabertherm_l9
+  chem_id: CHEM-185
+  urdf: assets/chemlab/assets/basic40_batch02/t1_thermal/nabertherm_l9/model.urdf
+  contract: assets/chemlab/assets/basic40_batch02/t1_thermal/nabertherm_l9/asset.contract.json

@@ -1,0 +1,170 @@
+id: chemlab_parr_4591
+kind: instrument
+description: Micro high-pressure stirred reactor (Parr Instrument 4591) — 微型高压搅拌反应釜
+  Parr Instrument 4591（标准FKM密封）
+geometry:
+  type: chemlab
+tags:
+- chem-018
+- chemlab
+- high-pressure
+- instrument
+- micro
+- molecular
+- parameter_cycle
+- parr
+- reaction
+- reactor
+- stirred
+- synthesis
+attributes:
+  chem_id: CHEM-018
+  maker: Parr Instrument
+  model: '4591'
+  domain_name: Reaction & Molecular Synthesis
+  panel_ui: parameter_cycle
+  n_joints: 15
+  size_m:
+  - 0.639
+  - 0.4572
+  - 0.6858
+footprint:
+  half_size:
+  - 0.3195
+  - 0.2286
+placement:
+  support: table
+controls:
+  vessel:
+    body: vessel
+    joint: vessel_joint
+    joints:
+    - vessel_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.2
+  lid:
+    body: lid
+    joint: lid_joint
+    joints:
+    - lid_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.12
+  split_ring_left:
+    body: split_ring_left
+    joint: split_ring_left_joint
+    joints:
+    - split_ring_left_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.052
+  split_ring_right:
+    body: split_ring_right
+    joint: split_ring_right_joint
+    joints:
+    - split_ring_right_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.052
+  drop_band:
+    body: drop_band
+    joint: drop_band_joint
+    joints:
+    - drop_band_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.065
+  stirrer:
+    body: stirrer
+    joint: stirrer_joint
+    joints:
+    - stirrer_joint
+    type: hinge
+    range:
+    - -3.14159
+    - 3.14159
+  vent_handle:
+    body: vent_handle
+    joint: vent_handle_joint
+    joints:
+    - vent_handle_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.5708
+  gauge_needle:
+    body: gauge_needle
+    joint: gauge_needle_joint
+    joints:
+    - gauge_needle_joint
+    type: hinge
+    range:
+    - 0.0
+    - 4.71239
+  key_down:
+    body: key_down
+    joint: key_down_joint
+    joints:
+    - key_down_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.001
+  key_up:
+    body: key_up
+    joint: key_up_joint
+    joints:
+    - key_up_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.001
+  heater_switch:
+    body: heater_switch
+    joint: heater_switch_joint
+    joints:
+    - heater_switch_joint
+    type: hinge
+    range:
+    - -0.20944
+    - 0.20944
+  motor_switch:
+    body: motor_switch
+    joint: motor_switch_joint
+    joints:
+    - motor_switch_joint
+    type: hinge
+    range:
+    - -0.20944
+    - 0.20944
+  speed_knob:
+    body: speed_knob
+    joint: speed_knob_joint
+    joints:
+    - speed_knob_joint
+    type: hinge
+    range:
+    - 0.0
+    - 5.23599
+  power_switch:
+    body: power_switch
+    joint: power_switch_joint
+    joints:
+    - power_switch_joint
+    type: hinge
+    range:
+    - -0.20944
+    - 0.20944
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: parr_4591
+  chem_id: CHEM-018
+  urdf: assets/chemlab/assets/basic40_batch02/t1_thermal/parr_4591/model.urdf
+  contract: assets/chemlab/assets/basic40_batch02/t1_thermal/parr_4591/asset.contract.json

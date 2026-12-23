@@ -1,0 +1,142 @@
+id: chemlab_rigaku_xtalabsynergy
+kind: instrument
+description: Single-crystal X-ray diffractometer (Rigaku Oxford Diffraction XtaLAB
+  Synergy-R) — Rigaku XtaLAB Synergy-R单晶X射线衍射仪（HyPix-6000HE配置：PhotonJet-R转靶光源、1–10
+  mrad电动狭缝、κ测角仪与伸缩2θ臂、HyPix-6000HE混合光子计数探测器、两扇铰链前门与电气安全回路、Oxford Cryostream 1000）
+geometry:
+  type: chemlab
+tags:
+- chem-161
+- chemlab
+- diffraction
+- diffractometer
+- imaging
+- microscopy
+- oxford
+- rigaku
+- single-crystal
+- x-ray
+attributes:
+  chem_id: CHEM-161
+  maker: Rigaku Oxford Diffraction
+  model: XtaLAB Synergy-R
+  domain_name: Microscopy, Imaging & Diffraction
+  panel_ui: none
+  n_joints: 11
+  size_m:
+  - 1.3012
+  - 0.914
+  - 1.875
+footprint:
+  half_size:
+  - 0.6506
+  - 0.457
+placement:
+  support: table
+controls:
+  button_emergency_stop:
+    body: button_emergency_stop
+    joint: button_emergency_stop_joint
+    joints:
+    - button_emergency_stop_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.006
+  button_doors_ok:
+    body: button_doors_ok
+    joint: button_doors_ok_joint
+    joints:
+    - button_doors_ok_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.003
+  button_power:
+    body: button_power
+    joint: button_power_joint
+    joints:
+    - button_power_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.003
+  knob_xray_enable:
+    body: knob_xray_enable
+    joint: knob_xray_enable_joint
+    joints:
+    - knob_xray_enable_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.5708
+  door_left:
+    body: door_left
+    joint: door_left_joint
+    joints:
+    - door_left_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.74533
+  door_right:
+    body: door_right
+    joint: door_right_joint
+    joints:
+    - door_right_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.74533
+  omega_table:
+    body: omega_table
+    joint: omega_table_joint
+    joints:
+    - omega_table_joint
+    type: hinge
+    range:
+    - -3.14159
+    - 3.14159
+  kappa_block:
+    body: kappa_block
+    joint: kappa_block_joint
+    joints:
+    - kappa_block_joint
+    type: hinge
+    range:
+    - -3.14159
+    - 3.14159
+  phi_shaft:
+    body: phi_shaft
+    joint: phi_shaft_joint
+    joints:
+    - phi_shaft_joint
+    type: hinge
+    range:
+    - -6.28319
+    - 6.28319
+  theta_arm:
+    body: theta_arm
+    joint: theta_arm_joint
+    joints:
+    - theta_arm_joint
+    type: hinge
+    range:
+    - -1.74533
+    - 1.74533
+  detector_carriage:
+    body: detector_carriage
+    joint: detector_carriage_joint
+    joints:
+    - detector_carriage_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.118
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: rigaku_xtalabsynergy
+  chem_id: CHEM-161
+  urdf: assets/chemlab/assets/expansion_batch04/t3_analytical/rigaku_xtalabsynergy/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t3_analytical/rigaku_xtalabsynergy/asset.contract.json

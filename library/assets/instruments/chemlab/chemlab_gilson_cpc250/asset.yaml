@@ -1,0 +1,68 @@
+id: chemlab_gilson_cpc250
+kind: instrument
+description: Centrifugal partition chromatograph (Gilson CPC 250) — Gilson CPC250与PLC2050液液分配纯化系统
+geometry:
+  type: chemlab
+tags:
+- centrifugal
+- chem-029
+- chemlab
+- chromatograph
+- drying
+- extraction
+- gilson
+- partition
+- purification
+- touchscreen
+attributes:
+  chem_id: CHEM-029
+  maker: Gilson
+  model: CPC 250
+  domain_name: Extraction, Purification & Drying
+  panel_ui: touchscreen
+  n_joints: 3
+  size_m:
+  - 1.39
+  - 0.5935
+  - 0.66
+footprint:
+  half_size:
+  - 0.695
+  - 0.2968
+placement:
+  support: table
+controls:
+  rotor:
+    body: rotor
+    joint: rotor_joint
+    joints:
+    - rotor_joint
+    type: hinge
+    range:
+    - 0.0
+    - 6.28319
+  collector_x:
+    body: collector_x
+    joint: collector_x_joint
+    joints:
+    - collector_x_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.213
+  collector_y:
+    body: collector_y
+    joint: collector_y_joint
+    joints:
+    - collector_y_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.36
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: gilson_cpc250
+  chem_id: CHEM-029
+  urdf: assets/chemlab/assets/expansion_batch03/t2_vacuum/gilson_cpc250/model.urdf
+  contract: assets/chemlab/assets/expansion_batch03/t2_vacuum/gilson_cpc250/asset.contract.json

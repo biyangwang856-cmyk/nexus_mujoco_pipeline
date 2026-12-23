@@ -1,0 +1,52 @@
+id: chemlab_wyatt_eclipseaf4
+kind: instrument
+description: Asymmetric-flow field-flow fractionation (AF4) system (Wyatt Technology
+  Eclipse AF4) — 非对称流场流分离仪 Wyatt Technology Eclipse AF4（控制单元+长分析通道）
+geometry:
+  type: chemlab
+tags:
+- af4
+- asymmetric-flow
+- chem-095
+- chemlab
+- chromatography
+- electrophoresis
+- field-flow
+- fractionation
+- system
+- technology
+- wyatt
+attributes:
+  chem_id: CHEM-095
+  maker: Wyatt Technology
+  model: Eclipse AF4
+  domain_name: Chromatography & Electrophoresis
+  panel_ui: none
+  n_joints: 2
+  size_m:
+  - 0.496
+  - 0.6403
+  - 0.25
+footprint:
+  half_size:
+  - 0.248
+  - 0.3201
+placement:
+  support: table
+controls:
+  channel_top:
+    body: channel_top
+    joint: channel_top_joint
+    joints:
+    - channel_top_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.04
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: wyatt_eclipseaf4
+  chem_id: CHEM-095
+  urdf: assets/chemlab/assets/expansion_batch04/t3_analytical/wyatt_eclipseaf4/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t3_analytical/wyatt_eclipseaf4/asset.contract.json

@@ -1,0 +1,68 @@
+id: chemlab_pccell_ed64002
+kind: instrument
+description: Lab electrodialysis stack (PCCell ED 64002 + BED1-2 Basic) — PCCell ED64002
+  / BED1-2 Basic实验室电渗析组件
+geometry:
+  type: chemlab
+tags:
+- chem-035
+- chemlab
+- drying
+- electrodialysis
+- extraction
+- lab
+- pccell
+- purification
+- stack
+attributes:
+  chem_id: CHEM-035
+  maker: PCCell
+  model: ED 64002 + BED1-2 Basic
+  domain_name: Extraction, Purification & Drying
+  panel_ui: none
+  n_joints: 3
+  size_m:
+  - 0.64
+  - 0.364
+  - 0.5783
+footprint:
+  half_size:
+  - 0.32
+  - 0.182
+placement:
+  support: table
+controls:
+  knob_voltage:
+    body: knob_voltage
+    joint: knob_voltage_joint
+    joints:
+    - knob_voltage_joint
+    type: hinge
+    range:
+    - -2.6
+    - 2.6
+  knob_current:
+    body: knob_current
+    joint: knob_current_joint
+    joints:
+    - knob_current_joint
+    type: hinge
+    range:
+    - -2.6
+    - 2.6
+  knob_flow:
+    body: knob_flow
+    joint: knob_flow_joint
+    joints:
+    - knob_flow_joint
+    type: hinge
+    range:
+    - -2.6
+    - 2.6
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: pccell_ed64002
+  chem_id: CHEM-035
+  urdf: assets/chemlab/assets/expansion_batch03/t2_vacuum/pccell_ed64002/model.urdf
+  contract: assets/chemlab/assets/expansion_batch03/t2_vacuum/pccell_ed64002/asset.contract.json

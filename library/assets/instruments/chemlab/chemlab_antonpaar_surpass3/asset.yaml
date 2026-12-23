@@ -1,0 +1,105 @@
+id: chemlab_antonpaar_surpass3
+kind: instrument
+description: Solid-surface streaming-potential analyzer (Anton Paar SurPASS 3) — Anton
+  Paar SurPASS 3 固体表面流动电位分析仪
+geometry:
+  type: chemlab
+tags:
+- analyzer
+- anton
+- chem-113
+- chemlab
+- interfaces
+- paar
+- particles
+- pores
+- solid-surface
+- streaming-potential
+attributes:
+  chem_id: CHEM-113
+  maker: Anton Paar
+  model: SurPASS 3
+  domain_name: Particles, Pores & Interfaces
+  panel_ui: none
+  n_joints: 7
+  size_m:
+  - 0.5365
+  - 0.605
+  - 0.3508
+footprint:
+  half_size:
+  - 0.2682
+  - 0.3025
+placement:
+  support: table
+controls:
+  cell_carriage:
+    body: cell_carriage
+    joint: cell_carriage_joint
+    joints:
+    - cell_carriage_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.095
+  gap_jaw:
+    body: gap_jaw
+    joint: gap_jaw_joint
+    joints:
+    - gap_jaw_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0003
+  cell_lock:
+    body: cell_lock
+    joint: cell_lock_joint
+    joints:
+    - cell_lock_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.2
+  beaker_lid:
+    body: beaker_lid
+    joint: beaker_lid_joint
+    joints:
+    - beaker_lid_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.105
+  acid_piston:
+    body: acid_piston
+    joint: acid_piston_joint
+    joints:
+    - acid_piston_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.05
+  base_piston:
+    body: base_piston
+    joint: base_piston_joint
+    joints:
+    - base_piston_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.05
+  power_switch:
+    body: power_switch
+    joint: power_switch_joint
+    joints:
+    - power_switch_joint
+    type: hinge
+    range:
+    - 0.0
+    - 0.2
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: antonpaar_surpass3
+  chem_id: CHEM-113
+  urdf: assets/chemlab/assets/expansion_batch03/t4_measure/antonpaar_surpass3/model.urdf
+  contract: assets/chemlab/assets/expansion_batch03/t4_measure/antonpaar_surpass3/asset.contract.json

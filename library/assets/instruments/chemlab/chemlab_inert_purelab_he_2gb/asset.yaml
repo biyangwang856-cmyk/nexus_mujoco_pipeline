@@ -1,0 +1,59 @@
+id: chemlab_inert_purelab_he_2gb
+kind: instrument
+description: Inert-atmosphere glovebox (Inert PureLab HE 2GB) — Inert PureLab HE 2GB
+  惰性气氛手套箱
+geometry:
+  type: chemlab
+tags:
+- chem-189
+- chemlab
+- environment
+- glovebox
+- inert
+- inert-atmosphere
+- lab
+- touchscreen
+- utilities
+attributes:
+  chem_id: CHEM-189
+  maker: Inert
+  model: PureLab HE 2GB
+  domain_name: Lab Environment & Utilities
+  panel_ui: touchscreen
+  n_joints: 2
+  size_m:
+  - 2.0
+  - 1.067
+  - 1.921
+footprint:
+  half_size:
+  - 1.0
+  - 0.5335
+placement:
+  support: table
+controls:
+  inner_door:
+    body: inner_door
+    joint: inner_door_joint
+    joints:
+    - inner_door_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.5708
+  outer_door:
+    body: outer_door
+    joint: outer_door_joint
+    joints:
+    - outer_door_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.5708
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: inert_purelab_he_2gb
+  chem_id: CHEM-189
+  urdf: assets/chemlab/assets/basic40_batch02/t2_vacuum/inert_purelab_he/model.urdf
+  contract: assets/chemlab/assets/basic40_batch02/t2_vacuum/inert_purelab_he/asset.contract.json

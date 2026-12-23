@@ -1,0 +1,50 @@
+id: chemlab_bruker_magnettechesr5000
+kind: instrument
+description: Benchtop EPR spectrometer (Bruker Magnettech ESR5000) — Bruker Magnettech
+  ESR5000 电子顺磁共振谱仪
+geometry:
+  type: chemlab
+tags:
+- benchtop
+- bruker
+- chem-069
+- chemlab
+- epr
+- molecular
+- spectrometer
+- spectroscopy
+- structure
+attributes:
+  chem_id: CHEM-069
+  maker: Bruker
+  model: Magnettech ESR5000
+  domain_name: Molecular Spectroscopy & Structure
+  panel_ui: none
+  n_joints: 1
+  size_m:
+  - 0.397
+  - 0.426
+  - 0.2032
+footprint:
+  half_size:
+  - 0.1985
+  - 0.213
+placement:
+  support: table
+controls:
+  sample_lid:
+    body: sample_lid
+    joint: sample_lid_joint
+    joints:
+    - sample_lid_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.03
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: bruker_magnettechesr5000
+  chem_id: CHEM-069
+  urdf: assets/chemlab/assets/expansion_batch04/t3_analytical/bruker_magnettechesr5000/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t3_analytical/bruker_magnettechesr5000/asset.contract.json

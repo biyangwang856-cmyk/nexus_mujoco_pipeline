@@ -1,0 +1,96 @@
+id: chemlab_teledyne_analyteexcite
+kind: instrument
+description: Laser ablation sampling system (Teledyne CETAC Analyte Excite+) — Teledyne
+  CETAC Analyte Excite+ 激光剥蚀系统
+geometry:
+  type: chemlab
+tags:
+- ablation
+- analytical
+- cetac
+- chem-110
+- chemlab
+- interfaces
+- laser
+- sampling
+- system
+- teledyne
+attributes:
+  chem_id: CHEM-110
+  maker: Teledyne CETAC
+  model: Analyte Excite+
+  domain_name: Analytical Sampling & Interfaces
+  panel_ui: none
+  n_joints: 6
+  size_m:
+  - 0.76
+  - 0.87
+  - 1.5
+footprint:
+  half_size:
+  - 0.38
+  - 0.435
+placement:
+  support: table
+controls:
+  gas_door:
+    body: gas_door
+    joint: gas_door_joint
+    joints:
+    - gas_door_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.35
+  guard:
+    body: guard
+    joint: guard_joint
+    joints:
+    - guard_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.1
+  drawer:
+    body: drawer
+    joint: drawer_joint
+    joints:
+    - drawer_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.23
+  stage_x:
+    body: stage_x
+    joint: stage_x_joint
+    joints:
+    - stage_x_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.1
+  stage_y:
+    body: stage_y
+    joint: stage_y_joint
+    joints:
+    - stage_y_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.1
+  stage_z:
+    body: stage_z
+    joint: stage_z_joint
+    joints:
+    - stage_z_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.05
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: teledyne_analyteexcite
+  chem_id: CHEM-110
+  urdf: assets/chemlab/assets/expansion_batch03/t3_analytical/teledyne_analyteexcite/model.urdf
+  contract: assets/chemlab/assets/expansion_batch03/t3_analytical/teledyne_analyteexcite/asset.contract.json

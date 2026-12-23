@@ -1,0 +1,79 @@
+id: chemlab_edinburgh_fls1000tcspc
+kind: instrument
+description: Time-resolved fluorescence (TCSPC) spectrometer (Edinburgh Instruments
+  FLS1000) — Edinburgh Instruments FLS1000 TCSPC 时间分辨荧光寿命光谱仪
+geometry:
+  type: chemlab
+tags:
+- chem-075
+- chemlab
+- edinburgh
+- fluorescence
+- instruments
+- molecular
+- spectrometer
+- spectroscopy
+- structure
+- tcspc
+- time-resolved
+attributes:
+  chem_id: CHEM-075
+  maker: Edinburgh Instruments
+  model: FLS1000
+  domain_name: Molecular Spectroscopy & Structure
+  panel_ui: none
+  n_joints: 4
+  size_m:
+  - 1.5257
+  - 0.7857
+  - 0.5475
+footprint:
+  half_size:
+  - 0.7629
+  - 0.3928
+placement:
+  support: table
+controls:
+  sample_cover:
+    body: sample_cover
+    joint: sample_cover_joint
+    joints:
+    - sample_cover_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.15
+  em_grating:
+    body: em_grating
+    joint: em_grating_joint
+    joints:
+    - em_grating_joint
+    type: hinge
+    range:
+    - -0.8
+    - 0.8
+  slit_left:
+    body: slit_left
+    joint: slit_left_joint
+    joints:
+    - slit_left_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0055
+  slit_right:
+    body: slit_right
+    joint: slit_right_joint
+    joints:
+    - slit_right_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0055
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: edinburgh_fls1000tcspc
+  chem_id: CHEM-075
+  urdf: assets/chemlab/assets/expansion_batch04/t3_analytical/edinburgh_fls1000tcspc/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t3_analytical/edinburgh_fls1000tcspc/asset.contract.json

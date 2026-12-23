@@ -1,0 +1,142 @@
+id: chemlab_esco_efa5uduvw
+kind: instrument
+description: Chemical fume hood (Esco Lifesciences Frontier Acela EFA-5UDUVW-9) —
+  台式化学通风柜Esco Frontier Acela EFA-5UDUVW-9（1.5 m美国版，选配Sentinel XL风速监视器）
+geometry:
+  type: chemlab
+tags:
+- chem-199
+- chemical
+- chemlab
+- environment
+- esco
+- fume
+- hood
+- lab
+- lifesciences
+- parameter_cycle
+- utilities
+attributes:
+  chem_id: CHEM-199
+  maker: Esco Lifesciences
+  model: Frontier Acela EFA-5UDUVW-9
+  domain_name: Lab Environment & Utilities
+  panel_ui: parameter_cycle
+  n_joints: 11
+  size_m:
+  - 1.602
+  - 0.9097
+  - 1.521
+footprint:
+  half_size:
+  - 0.801
+  - 0.4548
+placement:
+  support: table
+controls:
+  sash:
+    body: sash
+    joint: sash_joint
+    joints:
+    - sash_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.67256
+  knob_water:
+    body: knob_water
+    joint: knob_water_joint
+    joints:
+    - knob_water_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.5708
+  knob_gas:
+    body: knob_gas
+    joint: knob_gas_joint
+    joints:
+    - knob_gas_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.5708
+  light_switch:
+    body: light_switch
+    joint: light_switch_joint
+    joints:
+    - light_switch_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0015
+  fan_switch:
+    body: fan_switch
+    joint: fan_switch_joint
+    joints:
+    - fan_switch_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.0015
+  key_menu:
+    body: key_menu
+    joint: key_menu_joint
+    joints:
+    - key_menu_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.001
+  key_up:
+    body: key_up
+    joint: key_up_joint
+    joints:
+    - key_up_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.001
+  key_test:
+    body: key_test
+    joint: key_test_joint
+    joints:
+    - key_test_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.001
+  key_set:
+    body: key_set
+    joint: key_set_joint
+    joints:
+    - key_set_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.001
+  key_down:
+    body: key_down
+    joint: key_down_joint
+    joints:
+    - key_down_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.001
+  key_mute:
+    body: key_mute
+    joint: key_mute_joint
+    joints:
+    - key_mute_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.001
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: esco_efa5uduvw
+  chem_id: CHEM-199
+  urdf: assets/chemlab/assets/expansion_batch05/t2_vacuum/esco_efa5uduvw/model.urdf
+  contract: assets/chemlab/assets/expansion_batch05/t2_vacuum/esco_efa5uduvw/asset.contract.json

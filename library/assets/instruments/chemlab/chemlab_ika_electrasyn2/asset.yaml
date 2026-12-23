@@ -1,0 +1,50 @@
+id: chemlab_ika_electrasyn2
+kind: instrument
+description: Electro-organic synthesis system (IKA ElectraSyn 2.0) — IKA ElectraSyn
+  2.0 Package电有机合成仪
+geometry:
+  type: chemlab
+tags:
+- chem-016
+- chemlab
+- electro-organic
+- ika
+- molecular
+- reaction
+- synthesis
+- system
+- text_menu
+attributes:
+  chem_id: CHEM-016
+  maker: IKA
+  model: ElectraSyn 2.0
+  domain_name: Reaction & Molecular Synthesis
+  panel_ui: text_menu
+  n_joints: 2
+  size_m:
+  - 0.13
+  - 0.2509
+  - 0.15
+footprint:
+  half_size:
+  - 0.065
+  - 0.1255
+placement:
+  support: table
+controls:
+  electrode_cap:
+    body: electrode_cap
+    joint: electrode_cap_joint
+    joints:
+    - electrode_cap_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.08
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: ika_electrasyn2
+  chem_id: CHEM-016
+  urdf: assets/chemlab/assets/expansion_batch03/t5_automation/ika_electrasyn2/model.urdf
+  contract: assets/chemlab/assets/expansion_batch03/t5_automation/ika_electrasyn2/asset.contract.json

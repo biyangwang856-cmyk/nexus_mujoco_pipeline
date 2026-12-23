@@ -1,0 +1,69 @@
+id: chemlab_binder_vd56
+kind: instrument
+description: Vacuum drying oven (BINDER VD 56) — BINDER VD 56 真空干燥箱（标准单铝搁板配置）
+geometry:
+  type: chemlab
+tags:
+- basic
+- binder
+- chem-012
+- chemlab
+- drying
+- handling
+- metrology
+- oven
+- sample
+- text_menu
+- vacuum
+attributes:
+  chem_id: CHEM-012
+  maker: BINDER
+  model: VD 56
+  domain_name: Basic Metrology & Sample Handling
+  panel_ui: text_menu
+  n_joints: 7
+  size_m:
+  - 0.638
+  - 0.538
+  - 0.815
+footprint:
+  half_size:
+  - 0.319
+  - 0.269
+placement:
+  support: table
+controls:
+  door:
+    body: door
+    joint: door_joint
+    joints:
+    - door_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.74533
+  vacuum_valve:
+    body: vacuum_valve
+    joint: vacuum_valve_joint
+    joints:
+    - vacuum_valve_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.5708
+  vent_valve:
+    body: vent_valve
+    joint: vent_valve_joint
+    joints:
+    - vent_valve_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.5708
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: binder_vd56
+  chem_id: CHEM-012
+  urdf: assets/chemlab/assets/basic40_batch02/t1_thermal/binder_vd56/model.urdf
+  contract: assets/chemlab/assets/basic40_batch02/t1_thermal/binder_vd56/asset.contract.json

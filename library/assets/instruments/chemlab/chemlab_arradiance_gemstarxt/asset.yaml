@@ -1,0 +1,114 @@
+id: chemlab_arradiance_gemstarxt
+kind: instrument
+description: Atomic layer deposition system (Arradiance GEMStar XT-SP (PEALD / thermal
+  ALD)) — Arradiance GEMStar XT-SP单歧管PEALD/热ALD系统
+geometry:
+  type: chemlab
+tags:
+- arradiance
+- atomic
+- chem-064
+- chemlab
+- deposition
+- functional
+- layer
+- materials
+- system
+- thin-film
+attributes:
+  chem_id: CHEM-064
+  maker: Arradiance
+  model: GEMStar XT-SP (PEALD / thermal ALD)
+  domain_name: Thin-Film & Functional Materials
+  panel_ui: none
+  n_joints: 8
+  size_m:
+  - 1.1726
+  - 0.6406
+  - 0.637
+footprint:
+  half_size:
+  - 0.5863
+  - 0.3203
+placement:
+  support: table
+controls:
+  door:
+    body: door
+    joint: door_joint
+    joints:
+    - door_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.74533
+  precursor_valve_0:
+    body: precursor_valve_0
+    joint: precursor_valve_0_joint
+    joints:
+    - precursor_valve_0_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.002
+  precursor_valve_1:
+    body: precursor_valve_1
+    joint: precursor_valve_1_joint
+    joints:
+    - precursor_valve_1_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.002
+  precursor_valve_2:
+    body: precursor_valve_2
+    joint: precursor_valve_2_joint
+    joints:
+    - precursor_valve_2_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.002
+  precursor_valve_3:
+    body: precursor_valve_3
+    joint: precursor_valve_3_joint
+    joints:
+    - precursor_valve_3_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.002
+  carrier_valve:
+    body: carrier_valve
+    joint: carrier_valve_joint
+    joints:
+    - carrier_valve_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.002
+  plasma_valve:
+    body: plasma_valve
+    joint: plasma_valve_joint
+    joints:
+    - plasma_valve_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.002
+  vacuum_valve:
+    body: vacuum_valve
+    joint: vacuum_valve_joint
+    joints:
+    - vacuum_valve_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.5708
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: arradiance_gemstarxt
+  chem_id: CHEM-064
+  urdf: assets/chemlab/assets/expansion_batch04/t5_automation/arradiance_gemstarxt/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t5_automation/arradiance_gemstarxt/asset.contract.json

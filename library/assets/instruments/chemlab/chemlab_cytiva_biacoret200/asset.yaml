@@ -1,0 +1,104 @@
+id: chemlab_cytiva_biacoret200
+kind: instrument
+description: Surface plasmon resonance system (Cytiva Biacore T200) — Biacore T200表面等离子共振生物传感器（处理单元）
+geometry:
+  type: chemlab
+tags:
+- assays
+- biochemical
+- chem-170
+- chemlab
+- cytiva
+- plasmon
+- resonance
+- surface
+- system
+- wet-chemistry
+attributes:
+  chem_id: CHEM-170
+  maker: Cytiva
+  model: Biacore T200
+  domain_name: Biochemical & Wet-Chemistry Assays
+  panel_ui: none
+  n_joints: 7
+  size_m:
+  - 0.6
+  - 0.615
+  - 0.69
+footprint:
+  half_size:
+  - 0.3
+  - 0.3075
+placement:
+  support: table
+controls:
+  chip_port_cover:
+    body: chip_port_cover
+    joint: chip_port_cover_joint
+    joints:
+    - chip_port_cover_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.2
+  left_pump_door:
+    body: left_pump_door
+    joint: left_pump_door_joint
+    joints:
+    - left_pump_door_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.6
+  peristaltic_clamp_lever:
+    body: peristaltic_clamp_lever
+    joint: peristaltic_clamp_lever_joint
+    joints:
+    - peristaltic_clamp_lever_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.4
+  right_pump_door:
+    body: right_pump_door
+    joint: right_pump_door_joint
+    joints:
+    - right_pump_door_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.6
+  rack_tray_carriage:
+    body: rack_tray_carriage
+    joint: rack_tray_carriage_joint
+    joints:
+    - rack_tray_carriage_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.14
+  sample_compartment_door:
+    body: sample_compartment_door
+    joint: sample_compartment_door_joint
+    joints:
+    - sample_compartment_door_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.75
+  power_switch:
+    body: power_switch
+    joint: power_switch_joint
+    joints:
+    - power_switch_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.002
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: cytiva_biacoret200
+  chem_id: CHEM-170
+  urdf: assets/chemlab/assets/expansion_batch04/t4_measure/cytiva_biacoret200/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t4_measure/cytiva_biacoret200/asset.contract.json

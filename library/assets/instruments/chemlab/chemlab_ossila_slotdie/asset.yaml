@@ -1,0 +1,77 @@
+id: chemlab_ossila_slotdie
+kind: instrument
+description: Slot-die coater (Ossila Slot-Die Coater V2) — Ossila Slot-Die Coater
+  V2 L2005A2（100mm标准模头/5mL注射器）
+geometry:
+  type: chemlab
+tags:
+- chem-056
+- chemlab
+- coater
+- functional
+- materials
+- ossila
+- slot-die
+- text_menu
+- thin-film
+attributes:
+  chem_id: CHEM-056
+  maker: Ossila
+  model: Slot-Die Coater V2
+  domain_name: Thin-Film & Functional Materials
+  panel_ui: text_menu
+  n_joints: 17
+  size_m:
+  - 0.28
+  - 0.3654
+  - 0.223
+footprint:
+  half_size:
+  - 0.14
+  - 0.1827
+placement:
+  support: table
+controls:
+  carriage:
+    body: carriage
+    joint: carriage_joint
+    joints:
+    - carriage_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.15
+  head_lift:
+    body: head_lift
+    joint: head_lift_joint
+    joints:
+    - head_lift_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.013
+  head:
+    body: head
+    joint: head_joint
+    joints:
+    - head_joint
+    type: hinge
+    range:
+    - -0.131
+    - 0.131
+  plunger:
+    body: plunger
+    joint: plunger_joint
+    joints:
+    - plunger_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.06001
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: ossila_slotdie
+  chem_id: CHEM-056
+  urdf: assets/chemlab/assets/expansion_batch04/t5_automation/ossila_slotdie/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t5_automation/ossila_slotdie/asset.contract.json

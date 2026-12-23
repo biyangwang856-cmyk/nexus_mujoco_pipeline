@@ -1,0 +1,60 @@
+id: chemlab_antonpaar_monowave400
+kind: instrument
+description: Microwave synthesis reactor (Anton Paar Monowave 400) — Anton Paar Monowave
+  400微波合成反应器
+geometry:
+  type: chemlab
+tags:
+- anton
+- chem-015
+- chemlab
+- microwave
+- molecular
+- paar
+- reaction
+- reactor
+- synthesis
+- touchscreen
+attributes:
+  chem_id: CHEM-015
+  maker: Anton Paar
+  model: Monowave 400
+  domain_name: Reaction & Molecular Synthesis
+  panel_ui: touchscreen
+  n_joints: 3
+  size_m:
+  - 0.4204
+  - 0.5594
+  - 0.3102
+footprint:
+  half_size:
+  - 0.2102
+  - 0.2797
+placement:
+  support: table
+controls:
+  lid:
+    body: lid
+    joint: lid_joint
+    joints:
+    - lid_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.15
+  lock_pin:
+    body: lock_pin
+    joint: lock_pin_joint
+    joints:
+    - lock_pin_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.01
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: antonpaar_monowave400
+  chem_id: CHEM-015
+  urdf: assets/chemlab/assets/expansion_batch03/t5_automation/antonpaar_monowave400/model.urdf
+  contract: assets/chemlab/assets/expansion_batch03/t5_automation/antonpaar_monowave400/asset.contract.json

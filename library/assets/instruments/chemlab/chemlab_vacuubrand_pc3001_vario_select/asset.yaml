@@ -1,0 +1,51 @@
+id: chemlab_vacuubrand_pc3001_vario_select
+kind: instrument
+description: Chemistry vacuum pumping unit (VACUUBRAND PC 3001 VARIO select) — 化学耐腐蚀真空工作站
+geometry:
+  type: chemlab
+tags:
+- chem-188
+- chemistry
+- chemlab
+- environment
+- lab
+- pumping
+- touchscreen
+- unit
+- utilities
+- vacuubrand
+- vacuum
+attributes:
+  chem_id: CHEM-188
+  maker: VACUUBRAND
+  model: PC 3001 VARIO select
+  domain_name: Lab Environment & Utilities
+  panel_ui: touchscreen
+  n_joints: 3
+  size_m:
+  - 0.306
+  - 0.303
+  - 0.4
+footprint:
+  half_size:
+  - 0.153
+  - 0.1515
+placement:
+  support: table
+controls:
+  gas_ballast:
+    body: gas_ballast
+    joint: gas_ballast_joint
+    joints:
+    - gas_ballast_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.5708
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: vacuubrand_pc3001_vario_select
+  chem_id: CHEM-188
+  urdf: assets/chemlab/assets/basic40_batch02/t2_vacuum/vacuubrand_pc3001/model.urdf
+  contract: assets/chemlab/assets/basic40_batch02/t2_vacuum/vacuubrand_pc3001/asset.contract.json

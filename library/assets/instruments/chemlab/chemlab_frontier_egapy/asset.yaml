@@ -1,0 +1,79 @@
+id: chemlab_frontier_egapy
+kind: instrument
+description: Multi-shot pyrolyzer (GC inlet) (Frontier Laboratories EGA/PY-3030D)
+  — Frontier EGA/PY-3030D 热裂解进样器
+geometry:
+  type: chemlab
+tags:
+- analytical
+- chem-111
+- chemlab
+- frontier
+- gc
+- inlet
+- interfaces
+- laboratories
+- multi-shot
+- pyrolyzer
+- sampling
+attributes:
+  chem_id: CHEM-111
+  maker: Frontier Laboratories
+  model: EGA/PY-3030D
+  domain_name: Analytical Sampling & Interfaces
+  panel_ui: none
+  n_joints: 4
+  size_m:
+  - 0.3355
+  - 0.346
+  - 0.3935
+footprint:
+  half_size:
+  - 0.1678
+  - 0.173
+placement:
+  support: table
+controls:
+  power_switch:
+    body: power_switch
+    joint: power_switch_joint
+    joints:
+    - power_switch_joint
+    type: hinge
+    range:
+    - 0.0
+    - 0.2
+  protective_guard:
+    body: protective_guard
+    joint: protective_guard_joint
+    joints:
+    - protective_guard_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.18
+  sampler:
+    body: sampler
+    joint: sampler_joint
+    joints:
+    - sampler_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.08
+  cup_drop:
+    body: cup_drop
+    joint: cup_drop_joint
+    joints:
+    - cup_drop_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.06
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: frontier_egapy
+  chem_id: CHEM-111
+  urdf: assets/chemlab/assets/expansion_batch03/t3_analytical/frontier_egapy/model.urdf
+  contract: assets/chemlab/assets/expansion_batch03/t3_analytical/frontier_egapy/asset.contract.json

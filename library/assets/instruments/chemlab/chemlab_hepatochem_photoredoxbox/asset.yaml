@@ -1,0 +1,50 @@
+id: chemlab_hepatochem_photoredoxbox
+kind: instrument
+description: Photochemical reactor (HepatoChem PhotoRedOx Box UV-Vis) — HepatoChem
+  PhotoRedOx Box UV-Vis HCK1022-01-001受控光反应器
+geometry:
+  type: chemlab
+tags:
+- chem-017
+- chemlab
+- hepatochem
+- molecular
+- parameter_cycle
+- photochemical
+- reaction
+- reactor
+- synthesis
+attributes:
+  chem_id: CHEM-017
+  maker: HepatoChem
+  model: PhotoRedOx Box UV-Vis
+  domain_name: Reaction & Molecular Synthesis
+  panel_ui: parameter_cycle
+  n_joints: 3
+  size_m:
+  - 0.3556
+  - 0.3556
+  - 0.3048
+footprint:
+  half_size:
+  - 0.1778
+  - 0.1778
+placement:
+  support: table
+controls:
+  lid:
+    body: lid
+    joint: lid_joint
+    joints:
+    - lid_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.12
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: hepatochem_photoredoxbox
+  chem_id: CHEM-017
+  urdf: assets/chemlab/assets/expansion_batch03/t5_automation/hepatochem_photoredoxbox/model.urdf
+  contract: assets/chemlab/assets/expansion_batch03/t5_automation/hepatochem_photoredoxbox/asset.contract.json

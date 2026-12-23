@@ -1,0 +1,69 @@
+id: chemlab_retsch_pm100
+kind: instrument
+description: Planetary ball mill (RETSCH PM 100) — RETSCH PM 100 单工位行星式球磨仪
+geometry:
+  type: chemlab
+tags:
+- ball
+- chem-040
+- chemlab
+- digestion
+- mill
+- planetary
+- prep
+- retsch
+- sample
+- solid
+- text_menu
+attributes:
+  chem_id: CHEM-040
+  maker: RETSCH
+  model: PM 100
+  domain_name: Digestion & Solid Sample Prep
+  panel_ui: text_menu
+  n_joints: 8
+  size_m:
+  - 0.64
+  - 0.432
+  - 0.48
+footprint:
+  half_size:
+  - 0.32
+  - 0.216
+placement:
+  support: table
+controls:
+  sunwheel:
+    body: sunwheel
+    joint: sunwheel_joint
+    joints:
+    - sunwheel_joint
+    type: hinge
+    range:
+    - -1000000.0
+    - 1000000.0
+  jar_spindle:
+    body: jar_spindle
+    joint: jar_spindle_joint
+    joints:
+    - jar_spindle_joint
+    type: hinge
+    range:
+    - -3000000.0
+    - 3000000.0
+  lid:
+    body: lid
+    joint: lid_joint
+    joints:
+    - lid_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.55
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: retsch_pm100
+  chem_id: CHEM-040
+  urdf: assets/chemlab/assets/expansion_batch03/t1_thermal/retsch_pm100/model.urdf
+  contract: assets/chemlab/assets/expansion_batch03/t1_thermal/retsch_pm100/asset.contract.json

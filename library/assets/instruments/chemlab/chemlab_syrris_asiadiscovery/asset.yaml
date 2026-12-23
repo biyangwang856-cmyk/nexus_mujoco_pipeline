@@ -1,0 +1,69 @@
+id: chemlab_syrris_asiadiscovery
+kind: instrument
+description: Continuous-flow chemistry system (Syrris Asia Discovery) — Syrris Asia
+  Discovery Regular 连续流化学合成系统
+geometry:
+  type: chemlab
+tags:
+- chem-019
+- chemistry
+- chemlab
+- continuous-flow
+- molecular
+- reaction
+- synthesis
+- syrris
+- system
+- text_menu
+attributes:
+  chem_id: CHEM-019
+  maker: Syrris
+  model: Asia Discovery
+  domain_name: Reaction & Molecular Synthesis
+  panel_ui: text_menu
+  n_joints: 4
+  size_m:
+  - 1.23
+  - 0.309
+  - 0.5124
+footprint:
+  half_size:
+  - 0.615
+  - 0.1545
+placement:
+  support: table
+controls:
+  chip_clamp:
+    body: chip_clamp
+    joint: chip_clamp_joint
+    joints:
+    - chip_clamp_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.04
+  collector_x:
+    body: collector_x
+    joint: collector_x_joint
+    joints:
+    - collector_x_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.3
+  collector_y:
+    body: collector_y
+    joint: collector_y_joint
+    joints:
+    - collector_y_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.1
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: syrris_asiadiscovery
+  chem_id: CHEM-019
+  urdf: assets/chemlab/assets/expansion_batch03/t5_automation/syrris_asiadiscovery/model.urdf
+  contract: assets/chemlab/assets/expansion_batch03/t5_automation/syrris_asiadiscovery/asset.contract.json

@@ -1,0 +1,58 @@
+id: chemlab_jasco_j1500
+kind: instrument
+description: Circular dichroism spectrometer (JASCO J-1500) — JASCO J-1500 150W标准PMT电子圆二色光谱仪
+geometry:
+  type: chemlab
+tags:
+- chem-065
+- chemlab
+- circular
+- dichroism
+- jasco
+- molecular
+- spectrometer
+- spectroscopy
+- structure
+attributes:
+  chem_id: CHEM-065
+  maker: JASCO
+  model: J-1500
+  domain_name: Molecular Spectroscopy & Structure
+  panel_ui: none
+  n_joints: 2
+  size_m:
+  - 1.055
+  - 0.6655
+  - 0.39
+footprint:
+  half_size:
+  - 0.5275
+  - 0.3327
+placement:
+  support: table
+controls:
+  sample_lid:
+    body: sample_lid
+    joint: sample_lid_joint
+    joints:
+    - sample_lid_joint
+    type: hinge
+    range:
+    - 0.0
+    - 1.5708
+  shutter:
+    body: shutter
+    joint: shutter_joint
+    joints:
+    - shutter_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.025
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: jasco_j1500
+  chem_id: CHEM-065
+  urdf: assets/chemlab/assets/expansion_batch04/t3_analytical/jasco_j1500/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t3_analytical/jasco_j1500/asset.contract.json

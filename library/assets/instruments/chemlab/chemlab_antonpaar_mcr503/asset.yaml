@@ -1,0 +1,70 @@
+id: chemlab_antonpaar_mcr503
+kind: instrument
+description: Rotational & oscillatory rheometer (Anton Paar MCR 503) — Anton Paar
+  MCR 503 旋转与振荡流变仪
+geometry:
+  type: chemlab
+tags:
+- anton
+- chem-137
+- chemlab
+- mechanical
+- oscillatory
+- paar
+- rheometer
+- rotational
+- thermal
+- touchscreen
+- transport
+attributes:
+  chem_id: CHEM-137
+  maker: Anton Paar
+  model: MCR 503
+  domain_name: Thermal, Mechanical & Transport
+  panel_ui: touchscreen
+  n_joints: 3
+  size_m:
+  - 0.453
+  - 0.673
+  - 0.775
+footprint:
+  half_size:
+  - 0.2265
+  - 0.3365
+placement:
+  support: table
+controls:
+  head_lift:
+    body: head_lift
+    joint: head_lift_joint
+    joints:
+    - head_lift_joint
+    type: slide
+    range:
+    - 0.0
+    - 0.08
+  rotor:
+    body: rotor
+    joint: rotor_joint
+    joints:
+    - rotor_joint
+    type: hinge
+    range:
+    - 0.0
+    - 0.0
+  power_switch:
+    body: power_switch
+    joint: power_switch_joint
+    joints:
+    - power_switch_joint
+    type: hinge
+    range:
+    - 0.0
+    - 0.28
+metadata:
+  source: MBZUAI/ChemLab-Assets
+  license: CC-BY-NC-4.0
+  slug: antonpaar_mcr503
+  chem_id: CHEM-137
+  urdf: assets/chemlab/assets/expansion_batch04/t1_thermal/antonpaar_mcr503/model.urdf
+  contract: assets/chemlab/assets/expansion_batch04/t1_thermal/antonpaar_mcr503/asset.contract.json
