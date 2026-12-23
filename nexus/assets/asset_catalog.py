@@ -51,7 +51,7 @@ def _preview_cell(asset: AssetSpec, preview_dir: Path, catalog_path: Path) -> st
         img = preview_dir / f"{asset.id}.{ext}"
         if img.is_file():
             rel = img.relative_to(catalog_path.parent).as_posix()
-            return f"![{asset.id}]({rel})"
+            return f'<img src="{rel}" width="240" alt="{asset.id}">'
     return "*(待生成预览图：运行 `nexus asset catalog --render`)*"
 
 
@@ -88,7 +88,7 @@ def _subtree_geoms(model: mj.MjModel, body_name: str | None) -> np.ndarray:
     return selected if len(selected) else np.arange(model.ngeom)
 
 
-def render_asset_preview(asset: AssetSpec, out_path: Path, width: int = 320, height: int = 240) -> Path:
+def render_asset_preview(asset: AssetSpec, out_path: Path, width: int = 480, height: int = 360) -> Path:
     """Render a compact isometric MuJoCo preview PNG for a registered asset."""
     spec = _preview_spec(asset)
     if not any(t.type == mj.mjtTexture.mjTEXTURE_SKYBOX for t in spec.textures):
@@ -123,7 +123,7 @@ def render_asset_preview(asset: AssetSpec, out_path: Path, width: int = 320, hei
     cam = mj.MjvCamera()
     cam.type = mj.mjtCamera.mjCAMERA_FREE
     cam.lookat[:] = center
-    cam.distance = radius * 2.55
+    cam.distance = radius * 2.05
     cam.azimuth = 135.0
     cam.elevation = -24.0
 

@@ -30,7 +30,7 @@ def _preview_cell(scene: SceneSpec, preview_dir: Path, catalog_path: Path) -> st
         img = preview_dir / f"{scene.id}.{ext}"
         if img.is_file():
             rel = img.relative_to(catalog_path.parent).as_posix()
-            return f"![{scene.id}]({rel})"
+            return f'<img src="{rel}" width="280" alt="{scene.id}">'
     return "*(待生成全景图：运行 `nexus scene catalog` 或补充授权资产包)*"
 
 
