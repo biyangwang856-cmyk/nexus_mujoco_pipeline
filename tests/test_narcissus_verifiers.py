@@ -11,6 +11,11 @@ from nexus.checks.physics_ablation import (
     verify_friction_ablation,
     verify_open_jaw_drop,
 )
+from nexus.checks.robosim_verifier import (
+    audit_model_facts,
+    run_robosim_physics_suite,
+    run_task_gauntlet,
+)
 from nexus.core.contracts import SceneGateReport, SkillPlan
 from nexus.core.errors import SceneGateError, ValidationError
 from nexus.core.skill_registry import SkillRegistry
@@ -279,3 +284,57 @@ def test_visual_audit_numeric_gates_and_fake_vlm_judge():
         HardwareStressConfig(transport_delay_steps=-1)
     with pytest.raises(ValidationError):
         HardwareStressConfig(friction_scale=0.0)
+
+
+# ---------------------------------------------------------------------------
+# P3: RoboSimStudio-Ported Counterfactual Physics Suite & Task Gauntlet
+# ---------------------------------------------------------------------------
+
+
+def test_robosim_model_facts_and_counterfactual_suite_on_live_panda(tmp_path):
+    task = TaskRegistry().get("stack_red_on_blue")
+    scene = SceneRegistry().get(task.scene)
+    plan = task_plan(task)
+    runner = EpisodeRunner()
+    ep_dir = tmp_path / "ep"
+    bundle = runner.run(scene, plan, ep_dir, seed=0, task=task)
+    assert bundle.acceptance.accepted
+
+    controls = np.load(ep_dir / "controls.npy")
+    _, meta = SceneCompiler().compile(scene, tmp_path / "meta", seed=0)
+
+    # 1. Model facts on clean scene
+    facts = audit_model_facts(bundle.scene_xml, meta)
+    assert facts["passed"], facts
+    assert facts["ties"] == [] and facts["kinematic"] == [] and facts["hidden_colliders"] == []
+
+    # 2. Broken twin: invisible static collider & absurdly tiny mass should be flagged
+    broken_xml = ep_dir / "broken.xml"
+    tree = ET.parse(bundle.scene_xml)
+    wb = tree.find("worldbody")
+    phantom = ET.SubElement(wb, "body", name="phantom_prop", pos="0.4 0.0 0.02")
+    ET.SubElement(phantom, "geom", name="phantom_col", type="box", size="0.02 0.02 0.02", group="3", rgba="0 0 0 0")
+    tree.write(broken_xml)
+    broken_facts = audit_model_facts(broken_xml, meta)
+    assert any("phantom_prop/phantom_col" in h for h in broken_facts["hidden_colliders"])
+
+    # 3. Full RoboSimStudio counterfactual suite (written, frozen, open, built, heavy, drop)
+    suite = run_robosim_physics_suite(
+        bundle.scene_xml, controls, meta, task, plan,
+        bundle.acceptance.details["spans"], runner.skills,
+        fps=bundle.fps,
+    )
+    assert suite["passed"], suite["report"]
+    assert suite["checks"]["written"] is True
+    assert suite["checks"]["flight"] is True
+    assert suite["checks"]["grip_force"] is True
+    assert suite["checks"]["frozen"] is True
+    assert suite["checks"]["open"] is True
+    assert suite["checks"]["built"] is True
+    assert suite["checks"]["drop"] is True
+
+    # 4. RoboSimStudio dynamic task gauntlet (non_trivial_start + do_nothing_floor)
+    gauntlet = run_task_gauntlet(bundle.scene_xml, meta, task, plan, runner.skills, fps=bundle.fps)
+    assert gauntlet["passed"], gauntlet["report"]
+    assert gauntlet["checks"]["non_trivial_start"] is True
+    assert gauntlet["checks"]["do_nothing_floor"] is True
