@@ -164,13 +164,29 @@ def render_asset_catalog_markdown(
         lines.extend([
             f"## {title}（{len(group)}）",
             "",
-            "| 预览图 | 资产 ID | 来源 | 说明 / 尺寸 / 控件 |",
-            "| :---: | :--- | :--- | :--- |",
+            "<table>",
+            "  <thead>",
+            "    <tr>",
+            '      <th width="260" align="center">预览图</th>',
+            '      <th width="240" align="left">资产 ID / 来源</th>',
+            '      <th align="left">说明 / 尺寸 / 控件</th>',
+            "    </tr>",
+            "  </thead>",
+            "  <tbody>",
         ])
         for asset in group:
             preview = _preview_cell(asset, preview_dir, catalog_path)
-            lines.append(f"| {preview} | **`{asset.id}`** | {_source_label(asset)} | {_details_cell(asset)} |")
-        lines.append("")
+            wrapped_id = asset.id.replace("_", "_<wbr>")
+            id_col = f"<b><code>{wrapped_id}</code></b><br>{_source_label(asset).replace('`', '')}"
+            detail = _details_cell(asset).replace("**", "").replace("`", "")
+            lines.extend([
+                "    <tr>",
+                f'      <td width="260" align="center">{preview}</td>',
+                f'      <td width="240">{id_col}</td>',
+                f"      <td>{detail}</td>",
+                "    </tr>",
+            ])
+        lines.extend(["  </tbody>", "</table>", ""])
     return "\n".join(lines)
 
 

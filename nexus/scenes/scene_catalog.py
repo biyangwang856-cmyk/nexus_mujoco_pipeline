@@ -47,15 +47,28 @@ def render_catalog_markdown(
         "",
         f"当前已注册场景总数：**{len(scenes)}**",
         "",
-        "| 场景全景图 | 场景代号 | 包含资产（机器人 / 仪器 / 物体） |",
-        "| :---: | :--- | :--- |",
+        "<table>",
+        "  <thead>",
+        "    <tr>",
+        '      <th width="300" align="center">场景全景图</th>',
+        '      <th width="240" align="left">场景代号</th>',
+        '      <th align="left">包含资产（机器人 / 仪器 / 物体）</th>',
+        "    </tr>",
+        "  </thead>",
+        "  <tbody>",
     ]
     for scene in sorted(scenes, key=lambda s: s.id):
         preview = _preview_cell(scene, preview_dir, catalog_path)
-        code_col = f"**`{scene.id}`**<br>{scene.description}"
-        assets_col = _asset_summary(scene)
-        lines.append(f"| {preview} | {code_col} | {assets_col} |")
-    lines.append("")
+        code_col = f"<b><code>{scene.id}</code></b><br>{scene.description}"
+        assets_col = _asset_summary(scene).replace("**", "").replace("`", "")
+        lines.extend([
+            "    <tr>",
+            f'      <td width="300" align="center">{preview}</td>',
+            f'      <td width="240">{code_col}</td>',
+            f"      <td>{assets_col}</td>",
+            "    </tr>",
+        ])
+    lines.extend(["  </tbody>", "</table>", ""])
     return "\n".join(lines)
 
 
