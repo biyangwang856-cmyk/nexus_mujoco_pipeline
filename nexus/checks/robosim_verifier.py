@@ -53,28 +53,45 @@ FLIGHT_MM = 5.0
 FLIGHT_STEPS = 10
 FLOOR_STEPS = 300
 HAND_FORCE_MARGIN = 1.25
+BLOWUP_MM = 5000.0  # >5 m displacement in a tabletop/lab scene signals solver blowup (INVALID)
 
 DEFAULT_MODES: tuple[str, ...] = ("written", "frozen", "open", "built", "heavy", "drop")
 
 # Datasheet-derived optional reference caps (keyed by robot adapter ID when not explicitly overridden).
 KNOWN_ARM_TORQUE_NM: dict[str, tuple[float, ...]] = {
     "franka_panda": (87.0, 87.0, 87.0, 87.0, 12.0, 12.0, 12.0),
+    "g2_o6": (60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0),
+    "g2crsb_o6_v2": (60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0),
+    # 6-axis Cartesian carrier (3 translational N + 3 rotational N*m) to prevent thousand-Newton wrist crushing
+    "linkerhand_o6_arm": (60.0, 60.0, 60.0, 20.0, 20.0, 20.0),
+}
+KNOWN_GRIPPER_TORQUE_NM: dict[str, float] = {
+    "linkerhand_o6_arm": 0.4,
+    "g2_o6": 0.4,
+    "g2crsb_o6_v2": 0.4,
 }
 KNOWN_HAND_FORCE_N: dict[str, float] = {
     "franka_panda": 140.0,
+    "linkerhand_o6_arm": 10.0,
+    "g2_o6": 10.0,
+    "g2crsb_o6_v2": 10.0,
 }
+HAND_FORCE_PEAK_FACTOR = 2.0  # p95 spike allowance over continuous two-jaw cap
 
 
 @dataclass(frozen=True)
 class VerifierLine:
     name: str
-    ok: bool | None  # True = PASS, False = FAIL, None = NOTE / SKIP
+    ok: bool | None  # True = PASS, False = FAIL / INVALID, None = NOTE / SKIP
     detail: str
     metrics: dict[str, Any] = field(default_factory=dict)
 
     def format_line(self) -> str:
-        word = {True: "PASS", False: "FAIL", None: "NOTE"}[self.ok]
-        return f"{word}  {self.name:<18} {self.detail}"
+        if self.metrics.get("status") == "INVALID":
+            word = "INVALID"
+        else:
+            word = {True: "PASS", False: "FAIL", None: "NOTE"}[self.ok]
+        return f"{word:<7}  {self.name:<18} {self.detail}"
 
 
 def _body_tree_ids(model: mj.MjModel, root_id: int) -> set[int]:
@@ -171,19 +188,45 @@ def _object_body_map(model: mj.MjModel, meta: dict) -> dict[str, set[int]]:
     return tracked
 
 
+def _all_arm_groups(robot: Any) -> list[list[int]]:
+    """Return every arm's actuator list (supports both single-arm and dual-arm adapters)."""
+    arms_map = getattr(robot, "arms", None)
+    if isinstance(arms_map, dict) and arms_map:
+        return [list(v) for v in arms_map.values() if v]
+    try:
+        arm_ids = list(getattr(robot, "arm_actuators", ()))
+    except KeyError:
+        arm_ids = []
+    return [arm_ids] if arm_ids else []
+
+
+def _all_gripper_actuators(robot: Any) -> list[int]:
+    """Return all gripper/finger actuators across every hand on the robot."""
+    fingers_map = getattr(robot, "fingers", None)
+    if isinstance(fingers_map, dict) and fingers_map:
+        out: list[int] = []
+        for ids in fingers_map.values():
+            out.extend(int(i) for i in ids)
+        return sorted(set(out))
+    try:
+        return [int(i) for i in getattr(robot, "gripper_actuators", ())]
+    except KeyError:
+        return []
+
+
 def _robot_body_ids(model: mj.MjModel, robot: Any) -> set[int]:
-    """Identify robot body IDs via actuators and declared finger bodies."""
+    """Identify ALL robot body IDs across both arms, both hands, and declared finger bodies."""
     bodies: set[int] = set()
-    for act_list in (getattr(robot, "arm_actuators", ()), getattr(robot, "gripper_actuators", ())):
-        for aid in act_list:
-            trntype = int(model.actuator_trntype[aid])
-            if trntype == mj.mjtTrn.mjTRN_JOINT:
-                jid = int(model.actuator_trnid[aid, 0])
-                bid = int(model.jnt_bodyid[jid])
-                bodies.update(_body_tree_ids(model, bid))
-                while bid > 0:
-                    bodies.add(bid)
-                    bid = int(model.body_parentid[bid])
+    all_acts: list[int] = [aid for grp in _all_arm_groups(robot) for aid in grp] + _all_gripper_actuators(robot)
+    for aid in all_acts:
+        trntype = int(model.actuator_trntype[aid])
+        if trntype == mj.mjtTrn.mjTRN_JOINT:
+            jid = int(model.actuator_trnid[aid, 0])
+            bid = int(model.jnt_bodyid[jid])
+            bodies.update(_body_tree_ids(model, bid))
+            while bid > 0:
+                bodies.add(bid)
+                bid = int(model.body_parentid[bid])
     for bname in getattr(robot, "finger_bodies", ()):
         bid = mj.mj_name2id(model, mj.mjtObj.mjOBJ_BODY, bname)
         if bid >= 0:
@@ -350,15 +393,24 @@ def audit_model_facts(scene_xml: Path | str, meta: dict) -> dict[str, Any]:
 
 
 def _open_gripper_ctrl(scene_xml: Path | str, adapter_name: str) -> tuple[list[int], np.ndarray]:
-    """Query the adapter's native open-gripper actuator targets on a clean model copy."""
+    """Query native open-gripper actuator targets across ALL hands on a clean model copy."""
     model = mj.MjModel.from_xml_path(str(scene_xml))
     data = mj.MjData(model)
     adapter_cls = ROBOTS.get(adapter_name)
     robot = adapter_cls(model, data, lambda: None)
-    grip_ids = list(getattr(robot, "gripper_actuators", ()))
+    grip_ids = _all_gripper_actuators(robot)
     if not grip_ids:
         return [], np.zeros(0, dtype=float)
-    robot.open_gripper()
+    fingers_map = getattr(robot, "fingers", None)
+    if isinstance(fingers_map, dict) and fingers_map:
+        for hand_name in fingers_map:
+            try:
+                robot.open_gripper(hand=hand_name)
+            except TypeError:
+                robot.open_gripper()
+                break
+    else:
+        robot.open_gripper()
     return grip_ids, data.ctrl[grip_ids].copy()
 
 
@@ -416,6 +468,7 @@ def _replay_mode(
     open_grip_ids: list[int] | None = None,
     open_grip_vals: np.ndarray | None = None,
     arm_torque_limits: tuple[float, ...] | None = None,
+    gripper_torque_limit: float | None = None,
     record_frames: bool = False,
 ) -> dict[str, Any]:
     """Execute one RoboSimStudio replay mode and gather per-object physics telemetry."""
@@ -435,21 +488,31 @@ def _replay_mode(
     if not finger_bodies:
         finger_bodies = robot_bodies
 
-    lowered = {"friction": False, "torque": False}
+    lowered = {"friction": False, "torque": False, "gripper_torque": False}
     if mode in ("built", "heavy"):
         over_mu = model.geom_friction[:, 0] > real_mu
         if np.any(over_mu):
             model.geom_friction[over_mu, 0] = real_mu
             lowered["friction"] = True
-        arm_ids = list(getattr(robot, "arm_actuators", ()))
-        if arm_torque_limits and len(arm_ids) == len(arm_torque_limits):
-            for aid, cap in zip(arm_ids, arm_torque_limits, strict=True):
+        for arm_ids in _all_arm_groups(robot):
+            if arm_torque_limits and len(arm_ids) == len(arm_torque_limits):
+                for aid, cap in zip(arm_ids, arm_torque_limits, strict=True):
+                    lo, hi = float(model.actuator_forcerange[aid, 0]), float(model.actuator_forcerange[aid, 1])
+                    limited = bool(model.actuator_forcelimited[aid])
+                    if (not limited) or hi > cap or lo < -cap:
+                        model.actuator_forcelimited[aid] = 1
+                        model.actuator_forcerange[aid] = [-cap, cap]
+                        lowered["torque"] = True
+        grip_ids = _all_gripper_actuators(robot)
+        if gripper_torque_limit is not None and grip_ids:
+            cap = float(gripper_torque_limit)
+            for aid in grip_ids:
                 lo, hi = float(model.actuator_forcerange[aid, 0]), float(model.actuator_forcerange[aid, 1])
                 limited = bool(model.actuator_forcelimited[aid])
                 if (not limited) or hi > cap or lo < -cap:
                     model.actuator_forcelimited[aid] = 1
                     model.actuator_forcerange[aid] = [-cap, cap]
-                    lowered["torque"] = True
+                    lowered["gripper_torque"] = True
 
     if mode == "heavy":
         tracked_body_ids = {b for bs in tracked.values() for b in bs}
@@ -490,7 +553,8 @@ def _replay_mode(
     init_ctrl = data.ctrl.copy()
     frames: list[dict] = []
     nonfinite = False
-    warnings_total = 0
+    blowup = False
+    warnings_init = int(np.sum(data.warning.number))
 
     for step_idx in range(1, nsteps + 1):
         if mode == "frozen":
@@ -504,15 +568,21 @@ def _replay_mode(
         for dev in devices.values():
             dev.step(model, data, data.time)
 
+        if not np.isfinite(data.qpos).all() or not np.isfinite(data.qvel).all():
+            nonfinite = True
+            break
+
         if step_idx % stride == 0:
-            if not np.isfinite(data.qpos).all() or not np.isfinite(data.qvel).all():
-                nonfinite = True
-                break
-            warnings_total += int(np.sum(data.warning.number))
             any_con, _, f_force = _step_contact_telemetry(model, data, tracked, finger_bodies, robot_bodies)
             for name, bid in root_body.items():
                 pos = data.xpos[bid].copy()
+                if not np.isfinite(pos).all():
+                    nonfinite = True
+                    blowup = True
+                    break
                 moved_mm = float(np.linalg.norm(pos - start_pos[name]) * 1000.0)
+                if moved_mm > BLOWUP_MM:
+                    blowup = True
                 rise_mm = float((pos[2] - start_pos[name][2]) * 1000.0)
                 if moved_mm > max_moved[name]:
                     max_moved[name] = moved_mm
@@ -539,11 +609,19 @@ def _replay_mode(
 
                 if mode == "written":
                     sample_trace[name].append((step_idx, float(pos[2]), data.qpos.copy()))
+            if nonfinite:
+                break
 
             if record_frames:
                 frame = _observe(model, data, robot, f"robosim_{mode}", state_indices)
                 frame["devices"] = {n: d.observe() for n, d in devices.items()}
                 frames.append(frame)
+
+    # MjData.warning.number is a cumulative counter since reset — read delta once at the end.
+    warnings_total = max(0, int(np.sum(data.warning.number)) - warnings_init)
+
+    def _safe_float(v: float, digits: int = 5) -> float | None:
+        return round(float(v), digits) if np.isfinite(v) else None
 
     things_summary = {}
     for name, bid in root_body.items():
@@ -551,17 +629,20 @@ def _replay_mode(
         forces = finger_forces[name]
         p50 = round(float(np.median(forces)), 2) if forces else 0.0
         p95 = round(float(np.percentile(forces, 95)), 2) if forces else 0.0
+        end_dist = float(np.linalg.norm(end_pos - start_pos[name]) * 1000.0) if np.isfinite(end_pos).all() else float("inf")
+        if not np.isfinite(end_dist) or end_dist > BLOWUP_MM:
+            blowup = True
         things_summary[name] = {
-            "start": [round(float(x), 5) for x in start_pos[name]],
-            "end": [round(float(x), 5) for x in end_pos],
-            "moved_max_mm": round(max_moved[name], 2),
-            "rise_max_mm": round(max_rise[name], 2),
-            "end_dist_from_start_mm": round(float(np.linalg.norm(end_pos - start_pos[name]) * 1000.0), 2),
+            "start": [_safe_float(x) for x in start_pos[name]],
+            "end": [_safe_float(x) for x in end_pos],
+            "moved_max_mm": _safe_float(max_moved[name], 2),
+            "rise_max_mm": _safe_float(max_rise[name], 2),
+            "end_dist_from_start_mm": _safe_float(end_dist, 2),
             "free_flight_longest": flight_longest[name],
             "free_flight_total": flight_total[name],
             "hand_force_p50_N": p50,
             "hand_force_p95_N": p95,
-            "peak_z": round(peak_z[name], 5),
+            "peak_z": _safe_float(peak_z[name], 5),
             "peak_step": peak_step[name],
         }
 
@@ -586,11 +667,127 @@ def _replay_mode(
     return {
         "mode": mode,
         "nonfinite": nonfinite,
+        "blowup": blowup,
         "warnings": warnings_total,
         "lowered": lowered,
         "things": things_summary,
         "apex": apex_info,
         "frames": frames,
+    }
+
+
+def check_initial_state(
+    scene_xml: Path | str,
+    meta: dict,
+    *,
+    settle_duration: float = 0.4,
+    max_initial_pen_mm: float = 1.0,
+    settle_mm: float = SETTLE_MM,
+    pushed_mm: float = PUSHED_MM,
+) -> dict[str, Any]:
+    """Standalone t=0 initial-state verification (decoupled from trajectory replay & floor checks).
+
+    Checks:
+    1. ``init_finite``: t=0 state is finite before stepping.
+    2. ``init_penetration``: worst contact penetration at t=0 <= ``max_initial_pen_mm``.
+    3. ``init_settle``: free objects settle within ``settle_mm`` (NOTE up to ``pushed_mm``, FAIL above)
+       with zero solver warnings/blowup over ``settle_duration`` seconds.
+    """
+    model = mj.MjModel.from_xml_path(str(scene_xml))
+    data = mj.MjData(model)
+    adapter_name = meta.get("adapter")
+    if adapter_name:
+        ROBOTS.get(adapter_name)(model, data, lambda: None)
+    else:
+        mj.mj_forward(model, data)
+
+    tracked = _object_body_map(model, meta)
+    root_body = {
+        name: int(mj.mj_name2id(model, mj.mjtObj.mjOBJ_BODY,
+                                meta.get("objects", {}).get(name, meta.get("instruments", {}).get(name, {})).get("body", name)))
+        for name in tracked
+    }
+
+    init_finite = bool(np.isfinite(data.qpos).all() and np.isfinite(data.qvel).all())
+    init_pen_mm = 0.0
+    init_pair: list[str] | None = None
+    for ci in range(int(data.ncon)):
+        pen_mm = max(0.0, -float(data.contact[ci].dist) * 1000.0)
+        if pen_mm > init_pen_mm:
+            init_pen_mm = pen_mm
+            init_pair = [
+                model.geom(int(data.contact[ci].geom1)).name or f"geom_{int(data.contact[ci].geom1)}",
+                model.geom(int(data.contact[ci].geom2)).name or f"geom_{int(data.contact[ci].geom2)}",
+            ]
+
+    start_pos = {name: data.xpos[bid].copy() for name, bid in root_body.items()}
+    init_ctrl = data.ctrl.copy()
+    nstep = max(1, round(settle_duration / model.opt.timestep))
+    warnings_init = int(np.sum(data.warning.number))
+    post_finite = True
+    max_drift = {name: 0.0 for name in root_body}
+    for _ in range(nstep):
+        data.ctrl[:] = init_ctrl
+        mj.mj_step(model, data)
+        if not np.isfinite(data.qpos).all() or not np.isfinite(data.qvel).all():
+            post_finite = False
+            break
+        for name, bid in root_body.items():
+            d_mm = float(np.linalg.norm(data.xpos[bid] - start_pos[name]) * 1000.0)
+            if d_mm > max_drift[name]:
+                max_drift[name] = d_mm
+    warnings_total = max(0, int(np.sum(data.warning.number)) - warnings_init)
+
+    worst_name = max(max_drift, key=max_drift.get) if max_drift else ""
+    worst_mm = max_drift.get(worst_name, 0.0)
+    blowup = (not post_finite) or warnings_total > 0 or worst_mm > BLOWUP_MM
+
+    if blowup:
+        settle_line = VerifierLine(
+            "init_settle", False,
+            f"INVALID: initial settle unstable (finite={post_finite}, warnings={warnings_total}, max_drift_mm={worst_mm:.2f})",
+            {"status": "INVALID", "warnings": warnings_total, "drift_mm": {k: round(v, 3) for k, v in max_drift.items()}},
+        )
+    elif worst_mm > pushed_mm:
+        settle_line = VerifierLine(
+            "init_settle", False,
+            f"{worst_name} shifted {worst_mm:.2f} mm during initial settle (> {pushed_mm:g} mm)",
+            {"drift_mm": {k: round(v, 3) for k, v in max_drift.items()}},
+        )
+    elif worst_mm > settle_mm:
+        settle_line = VerifierLine(
+            "init_settle", None,
+            f"{worst_name} wobbled {worst_mm:.2f} mm during initial settle (bar {settle_mm:g} mm)",
+            {"drift_mm": {k: round(v, 3) for k, v in max_drift.items()}},
+        )
+    else:
+        settle_line = VerifierLine(
+            "init_settle", True,
+            f"settled within {worst_mm:.2f} mm over {settle_duration:g}s (bar {settle_mm:g} mm)",
+            {"drift_mm": {k: round(v, 3) for k, v in max_drift.items()}},
+        )
+
+    lines = [
+        VerifierLine(
+            "init_finite", init_finite,
+            "t=0 state finite" if init_finite else "INVALID: nonfinite state at t=0",
+            {"status": "OK" if init_finite else "INVALID"},
+        ),
+        VerifierLine(
+            "init_penetration",
+            init_pen_mm <= max_initial_pen_mm,
+            f"t=0 max penetration {init_pen_mm:.3f} mm"
+            + (f" on {init_pair}" if init_pair else "")
+            + f" (bar {max_initial_pen_mm:g} mm)",
+            {"initial_penetration_mm": round(init_pen_mm, 4), "worst_pair": init_pair},
+        ),
+        settle_line,
+    ]
+    return {
+        "passed": all(l.ok is not False for l in lines),
+        "checks": {l.name: l.ok for l in lines},
+        "lines": [{"name": l.name, "ok": l.ok, "detail": l.detail, "metrics": l.metrics} for l in lines],
+        "report": "\n".join(l.format_line() for l in lines),
     }
 
 
@@ -612,16 +809,21 @@ def run_robosim_physics_suite(
     end_mm: float = END_MM,
     flight_steps: int = FLIGHT_STEPS,
     arm_torque_limits: tuple[float, ...] | None = None,
+    gripper_torque_limit: float | None = None,
     hand_force_limit_n: float | None = None,
 ) -> dict[str, Any]:
     """Run RoboSimStudio's full counterfactual physics verification suite on a MuJoCo episode."""
     adapter_name = meta["adapter"]
     torque_caps = arm_torque_limits if arm_torque_limits is not None else KNOWN_ARM_TORQUE_NM.get(adapter_name)
+    grip_torque_cap = (
+        gripper_torque_limit if gripper_torque_limit is not None else KNOWN_GRIPPER_TORQUE_NM.get(adapter_name)
+    )
     force_cap = hand_force_limit_n if hand_force_limit_n is not None else KNOWN_HAND_FORCE_N.get(adapter_name)
     open_ids, open_vals = _open_gripper_ctrl(scene_xml, adapter_name)
     plan_params = plan.params if plan is not None else {}
 
     facts = audit_model_facts(scene_xml, meta)
+    init_state = check_initial_state(scene_xml, meta, settle_mm=settle_mm, pushed_mm=pushed_mm)
     runs: dict[str, dict[str, Any]] = {}
     can_eval = (plan is not None and spans is not None and skills is not None)
 
@@ -640,6 +842,7 @@ def run_robosim_physics_suite(
             open_grip_ids=open_ids,
             open_grip_vals=open_vals,
             arm_torque_limits=torque_caps,
+            gripper_torque_limit=grip_torque_cap,
             record_frames=can_eval and mode in ("written", "built", "heavy"),
         )
 
@@ -649,20 +852,30 @@ def run_robosim_physics_suite(
         if info["moved_max_mm"] > FLIGHT_MM
     ]
 
-    # Build verdict lines mirroring RoboSimStudio's PASS / FAIL / NOTE report
+    # Build verdict lines mirroring RoboSimStudio's PASS / FAIL / INVALID / NOTE report
     lines: list[VerifierLine] = [
         VerifierLine(l["name"], l["ok"], l["detail"], l["metrics"]) for l in facts["lines"]
+    ] + [
+        VerifierLine(l["name"], l["ok"], l["detail"], l["metrics"]) for l in init_state["lines"]
     ]
 
-    # 1. Written finite + free-flight + grip squeeze force
+    def _is_invalid_run(run: dict, deltas: dict[str, float] | None = None) -> bool:
+        if run.get("nonfinite") or run.get("blowup") or run.get("warnings", 0) > 0:
+            return True
+        if deltas and any((d is None) or (not np.isfinite(d)) or d > BLOWUP_MM for d in deltas.values()):
+            return True
+        return False
+
+    # 1. Written finite + blowup + free-flight + grip squeeze force (p50 & p95)
     if written:
+        w_invalid = _is_invalid_run(written)
         lines.append(VerifierLine(
             "written",
-            not written["nonfinite"] and written["warnings"] == 0,
+            not w_invalid,
             f"finished cleanly; moved {', '.join(moved_names) or 'nothing'}"
-            if (not written["nonfinite"] and written["warnings"] == 0)
-            else f"nonfinite={written['nonfinite']}, warnings={written['warnings']}",
-            {"moved": moved_names, "warnings": written["warnings"]},
+            if not w_invalid
+            else f"INVALID: written replay unstable (nonfinite={written['nonfinite']}, blowup={written.get('blowup', False)}, warnings={written['warnings']})",
+            {"status": "INVALID" if w_invalid else "OK", "moved": moved_names, "warnings": written["warnings"]},
         ))
         flew = {
             k: t["free_flight_longest"]
@@ -681,68 +894,90 @@ def run_robosim_physics_suite(
         force_summary = {
             k: {"p50_N": t["hand_force_p50_N"], "p95_N": t["hand_force_p95_N"]}
             for k, t in written["things"].items()
-            if t["hand_force_p50_N"] > 0.0
+            if t["hand_force_p50_N"] > 0.0 or t["hand_force_p95_N"] > 0.0
         }
         crushed = []
         if force_cap is not None:
-            limit_two_jaws = HAND_FORCE_MARGIN * 2.0 * force_cap
+            limit_p50 = HAND_FORCE_MARGIN * 2.0 * force_cap
+            limit_p95 = HAND_FORCE_PEAK_FACTOR * limit_p50
             for k, fstats in force_summary.items():
-                if fstats["p50_N"] > limit_two_jaws:
-                    crushed.append(f"{k} {fstats['p50_N']:.1f} N > {limit_two_jaws:.1f} N")
+                if fstats["p50_N"] > limit_p50:
+                    crushed.append(f"{k} p50={fstats['p50_N']:.1f} N > {limit_p50:.1f} N")
+                if fstats["p95_N"] > limit_p95:
+                    crushed.append(f"{k} p95={fstats['p95_N']:.1f} N > {limit_p95:.1f} N")
         lines.append(VerifierLine(
             "grip_force",
             not crushed,
             f"finger contact forces realistic: {force_summary}"
             if not crushed
-            else "excessive squeeze force: " + "; ".join(crushed),
+            else "excessive squeeze/impact force: " + "; ".join(crushed),
             {"forces": force_summary, "hand_force_limit_n": force_cap},
         ))
 
-    # 2. Frozen check
+    # 2. Frozen check (unified INVALID gate before drift comparison)
     frozen = runs.get("frozen")
     if frozen:
-        drifts = {k: t["moved_max_mm"] for k, t in frozen["things"].items()}
-        worst_name = max(drifts, key=drifts.get) if drifts else ""
-        worst_mm = drifts.get(worst_name, 0.0)
-        if worst_mm > pushed_mm:
+        drifts = {k: (t["moved_max_mm"] if t["moved_max_mm"] is not None else float("inf")) for k, t in frozen["things"].items()}
+        if _is_invalid_run(frozen):
             lines.append(VerifierLine(
                 "frozen", False,
-                f"{worst_name} moved {worst_mm:.2f} mm with robot frozen (> {pushed_mm:g} mm): initial overlap or hidden force",
-                {"drift_mm": drifts},
-            ))
-        elif worst_mm > settle_mm:
-            lines.append(VerifierLine(
-                "frozen", None,
-                f"{worst_name} wobbled {worst_mm:.2f} mm with robot frozen (bar {settle_mm:g} mm)",
-                {"drift_mm": drifts},
+                f"INVALID: frozen replay unstable (nonfinite={frozen['nonfinite']}, blowup={frozen.get('blowup', False)}, warnings={frozen['warnings']})",
+                {"status": "INVALID", "warnings": frozen["warnings"]},
             ))
         else:
-            lines.append(VerifierLine(
-                "frozen", True,
-                f"nothing moved more than {worst_mm:.2f} mm with robot frozen (bar {settle_mm:g} mm)",
-                {"drift_mm": drifts},
-            ))
+            worst_name = max(drifts, key=drifts.get) if drifts else ""
+            worst_mm = drifts.get(worst_name, 0.0)
+            if worst_mm > pushed_mm:
+                lines.append(VerifierLine(
+                    "frozen", False,
+                    f"{worst_name} moved {worst_mm:.2f} mm with robot frozen (> {pushed_mm:g} mm): initial overlap or hidden force",
+                    {"drift_mm": drifts},
+                ))
+            elif worst_mm > settle_mm:
+                lines.append(VerifierLine(
+                    "frozen", None,
+                    f"{worst_name} wobbled {worst_mm:.2f} mm with robot frozen (bar {settle_mm:g} mm)",
+                    {"drift_mm": drifts},
+                ))
+            else:
+                lines.append(VerifierLine(
+                    "frozen", True,
+                    f"nothing moved more than {worst_mm:.2f} mm with robot frozen (bar {settle_mm:g} mm)",
+                    {"drift_mm": drifts},
+                ))
 
-    # Helper comparing end positions against written
-    def _end_deltas_mm(other_run: dict) -> dict[str, float]:
+    # Helper comparing end positions against written across ALL tracked objects (including bystanders!)
+    def _end_deltas_mm(other_run: dict, only_moved: bool = False) -> dict[str, float]:
+        names = moved_names if only_moved else list(written.get("things", {}).keys())
         out = {}
-        for k in moved_names:
+        for k in names:
             if k in written.get("things", {}) and k in other_run.get("things", {}):
-                p_w = np.asarray(written["things"][k]["end"], dtype=float)
-                p_o = np.asarray(other_run["things"][k]["end"], dtype=float)
-                out[k] = round(float(np.linalg.norm(p_o - p_w) * 1000.0), 2)
+                ew = written["things"][k]["end"]
+                eo = other_run["things"][k]["end"]
+                if any(v is None for v in ew) or any(v is None for v in eo):
+                    out[k] = float("inf")
+                else:
+                    p_w = np.asarray(ew, dtype=float)
+                    p_o = np.asarray(eo, dtype=float)
+                    out[k] = round(float(np.linalg.norm(p_o - p_w) * 1000.0), 2)
         return out
 
-    # 3. Open-gripper whole-episode check
+    # 3. Open-gripper whole-episode check (check INVALID first so blowup never reads as "diverged as expected"!)
     opened = runs.get("open")
     if opened:
         if not open_ids:
             lines.append(VerifierLine("open", None, "adapter exposes no gripper_actuators to hold open"))
+        elif _is_invalid_run(opened):
+            lines.append(VerifierLine(
+                "open", False,
+                f"INVALID: open-gripper replay unstable (nonfinite={opened['nonfinite']}, blowup={opened.get('blowup', False)}, warnings={opened['warnings']})",
+                {"status": "INVALID", "warnings": opened["warnings"]},
+            ))
         elif not moved_names:
             lines.append(VerifierLine("open", None, "no tracked objects moved in written replay"))
         else:
-            deltas = _end_deltas_mm(opened)
-            all_close = bool(deltas) and all(d <= end_mm for d in deltas.values())
+            deltas = _end_deltas_mm(opened, only_moved=True)
+            all_close = bool(deltas) and all(np.isfinite(d) and d <= end_mm for d in deltas.values())
             lines.append(VerifierLine(
                 "open",
                 None if all_close else True,
@@ -752,43 +987,61 @@ def run_robosim_physics_suite(
                 {"end_delta_mm": deltas},
             ))
 
-    # 4. Built check (real friction <= REAL_MU + real torque limits)
+    # 4. Built check (real friction <= REAL_MU + real arm & gripper torque limits across ALL tracked objects)
     built = runs.get("built")
     if built:
-        deltas = _end_deltas_mm(built)
+        deltas = _end_deltas_mm(built, only_moved=False)
+        invalid = _is_invalid_run(built, deltas)
         acc_ok = True
-        if can_eval and built["frames"]:
+        if (not invalid) and can_eval and built["frames"]:
             valid_spans = [(min(s, len(built["frames"])), min(e, len(built["frames"]))) for s, e in spans]
             acc_ok = verify_episode(task, plan, built["frames"], meta, valid_spans, skills, fps=fps).accepted
-        pos_ok = (not deltas) or all(d <= end_mm for d in deltas.values())
-        ok = (not built["nonfinite"]) and pos_ok and acc_ok
-        lines.append(VerifierLine(
-            "built",
-            ok,
-            f"passed under REAL_MU={real_mu:g} & torque caps (end delta mm: {deltas}, lowered={built['lowered']})"
-            if ok
-            else f"failed under real hardware caps (pos_ok={pos_ok}, accepted={acc_ok}, end_delta_mm={deltas})",
-            {"end_delta_mm": deltas, "lowered": built["lowered"], "accepted": acc_ok},
-        ))
+        pos_ok = (not deltas) or all(np.isfinite(d) and d <= end_mm for d in deltas.values())
+        ok = (not invalid) and pos_ok and acc_ok
+        if invalid:
+            lines.append(VerifierLine(
+                "built",
+                False,
+                f"INVALID: solver blowup under real hardware caps (nonfinite={built['nonfinite']}, blowup={built.get('blowup', False)}, warnings={built['warnings']}, end_delta_mm={deltas})",
+                {"status": "INVALID", "end_delta_mm": deltas, "lowered": built["lowered"], "warnings": built["warnings"]},
+            ))
+        else:
+            lines.append(VerifierLine(
+                "built",
+                ok,
+                f"passed under REAL_MU={real_mu:g} & torque caps (end delta mm: {deltas}, lowered={built['lowered']})"
+                if ok
+                else f"failed under real hardware caps (pos_ok={pos_ok}, accepted={acc_ok}, end_delta_mm={deltas})",
+                {"end_delta_mm": deltas, "lowered": built["lowered"], "accepted": acc_ok},
+            ))
 
-    # 5. Heavy check (2.0x mass grasp margin — NOTE if fails, matching RoboSimStudio)
+    # 5. Heavy check (2.0x mass grasp margin — NOTE if clean slip, INVALID/FAIL if solver explodes)
     heavy = runs.get("heavy")
     if heavy:
-        deltas = _end_deltas_mm(heavy)
+        deltas = _end_deltas_mm(heavy, only_moved=False)
+        invalid = _is_invalid_run(heavy, deltas)
         acc_ok = True
-        if can_eval and heavy["frames"]:
+        if (not invalid) and can_eval and heavy["frames"]:
             valid_spans = [(min(s, len(heavy["frames"])), min(e, len(heavy["frames"]))) for s, e in spans]
             acc_ok = verify_episode(task, plan, heavy["frames"], meta, valid_spans, skills, fps=fps).accepted
-        pos_ok = (not deltas) or all(d <= end_mm for d in deltas.values())
-        ok = (not heavy["nonfinite"]) and pos_ok and acc_ok
-        lines.append(VerifierLine(
-            "heavy",
-            True if ok else None,
-            f"held {heavy_scale:g}x mass margin (end delta mm: {deltas})"
-            if ok
-            else f"grasp margin exceeded at {heavy_scale:g}x mass (end delta mm: {deltas}, accepted={acc_ok})",
-            {"end_delta_mm": deltas, "heavy_scale": heavy_scale, "accepted": acc_ok},
-        ))
+        pos_ok = (not deltas) or all(np.isfinite(d) and d <= end_mm for d in deltas.values())
+        ok = (not invalid) and pos_ok and acc_ok
+        if invalid:
+            lines.append(VerifierLine(
+                "heavy",
+                False,
+                f"INVALID: solver blowup at {heavy_scale:g}x mass (nonfinite={heavy['nonfinite']}, blowup={heavy.get('blowup', False)}, warnings={heavy['warnings']}, end_delta_mm={deltas})",
+                {"status": "INVALID", "end_delta_mm": deltas, "heavy_scale": heavy_scale, "warnings": heavy["warnings"]},
+            ))
+        else:
+            lines.append(VerifierLine(
+                "heavy",
+                True if ok else None,
+                f"held {heavy_scale:g}x mass margin (end delta mm: {deltas})"
+                if ok
+                else f"grasp margin exceeded at {heavy_scale:g}x mass (end delta mm: {deltas}, accepted={acc_ok})",
+                {"end_delta_mm": deltas, "heavy_scale": heavy_scale, "accepted": acc_ok},
+            ))
 
     # 6. Drop check at 90% peak carry apex
     if "drop" in modes:
@@ -822,7 +1075,69 @@ def run_robosim_physics_suite(
         "lines": [{"name": l.name, "ok": l.ok, "detail": l.detail, "metrics": l.metrics} for l in lines],
         "report": "\n".join(l.format_line() for l in lines),
         "model_facts": facts,
+        "initial_state": init_state,
     }
+
+
+def _eval_idle_segment(
+    frames: list[dict],
+    meta: dict,
+    task: TaskSpec | None,
+    plan: SkillPlan,
+    skills: SkillRegistry,
+    fps: int,
+):
+    n_steps_plan = max(1, len(plan.steps))
+    n_frames = len(frames)
+    spans = [
+        (i * n_frames // n_steps_plan, max((i + 1) * n_frames // n_steps_plan, i * n_frames // n_steps_plan + 1))
+        for i in range(n_steps_plan)
+    ]
+    spans[-1] = (spans[-1][0], n_frames)
+    return verify_episode(task, plan, frames, meta, spans, skills, fps=fps, strict_physics=False)
+
+
+def _pure_state_goal_satisfied(fact: str, frame: dict, meta: dict) -> bool | None:
+    """Evaluate a goal fact purely from a static t=0 frame (decoupled from trajectory-history skill.verify)."""
+    parts = fact.split(":")
+    if not parts:
+        return None
+    pred = parts[0]
+    positions = frame.get("positions", {})
+    objects = (meta or {}).get("objects", {})
+
+    if pred == "on" and len(parts) == 3:
+        top, base = parts[1], parts[2]
+        if top in positions and base in positions:
+            pt = np.asarray(positions[top], dtype=float)
+            pb = np.asarray(positions[base], dtype=float)
+            hz_t = float(objects.get(top, {}).get("half_size", [0.02, 0.02, 0.02])[2])
+            hz_b = float(objects.get(base, {}).get("half_size", [0.02, 0.02, 0.02])[2])
+            xy = float(np.linalg.norm(pt[:2] - pb[:2]))
+            dz = float(pt[2] - pb[2])
+            return bool(xy < 0.03 and abs(dz - (hz_t + hz_b)) < 0.012)
+        return False
+
+    if pred in ("micro_placed", "in", "inside") and len(parts) == 3:
+        item, container = parts[1], parts[2]
+        if item in positions and container in positions:
+            pi = np.asarray(positions[item], dtype=float)
+            pc = np.asarray(positions[container], dtype=float)
+            rad = float(objects.get(item, {}).get("half_size", [0.008])[0])
+            xy = float(np.linalg.norm(pi[:2] - pc[:2]))
+            dz = abs(float(pi[2] - pc[2]))
+            return bool(xy + rad <= 0.015 and dz < 0.01)
+        return False
+
+    if pred == "at" and len(parts) == 3:
+        item, target = parts[1], parts[2]
+        if item in positions and target in positions:
+            pi = np.asarray(positions[item], dtype=float)
+            pt = np.asarray(positions[target], dtype=float)
+            return bool(np.linalg.norm(pi[:2] - pt[:2]) < 0.05 and abs(pi[2] - pt[2]) < 0.05)
+        return None
+
+    return None
 
 
 def run_task_gauntlet(
@@ -834,8 +1149,17 @@ def run_task_gauntlet(
     *,
     fps: int = 50,
     floor_steps: int = FLOOR_STEPS,
+    start_settle_frames: int = 15,
 ) -> dict[str, Any]:
-    """Port of RoboSimStudio's dynamic task gauntlet: ``non_trivial_start`` and ``do_nothing_floor``."""
+    """Port of RoboSimStudio's dynamic task gauntlet with cleanly split stages:
+
+    1. ``initial_state``: t=0 finiteness, initial penetration, and short settle stability.
+    2. ``non_trivial_start``: pure-state goal evaluation at t=0 (decoupled from trajectory-history skill.verify).
+       Empty goals fail closed as INVALID.
+    3. ``do_nothing_floor``: full idle rollout across ``floor_steps`` must not pass acceptance.
+    """
+    init_state = check_initial_state(scene_xml, meta)
+
     model = mj.MjModel.from_xml_path(str(scene_xml))
     data = mj.MjData(model)
     adapter_cls = ROBOTS.get(meta["adapter"])
@@ -846,7 +1170,8 @@ def run_task_gauntlet(
     stride = max(1, round(1.0 / (fps * model.opt.timestep)))
 
     idle_ctrl = data.ctrl.copy()
-    n_steps = max(floor_steps, stride * 20)
+    start_frames_needed = max(start_settle_frames, 15, len(plan.steps) + 1)
+    n_steps = max(floor_steps, stride * max(20, start_frames_needed))
     frames: list[dict] = []
     for step_idx in range(1, n_steps + 1):
         data.ctrl[:] = idle_ctrl
@@ -858,37 +1183,54 @@ def run_task_gauntlet(
             frame["devices"] = {n: d.observe() for n, d in devices.items()}
             frames.append(frame)
 
-    # Split idle frames uniformly across plan steps so every skill/goal predicate is evaluated cleanly.
-    n_steps_plan = max(1, len(plan.steps))
-    n_frames = len(frames)
-    spans = [
-        (i * n_frames // n_steps_plan, max((i + 1) * n_frames // n_steps_plan, i * n_frames // n_steps_plan + 1))
-        for i in range(n_steps_plan)
-    ]
-    spans[-1] = (spans[-1][0], n_frames)
-
-    idle_report = verify_episode(task, plan, frames, meta, spans, skills, fps=fps, strict_physics=False)
-    goal_checks = {k: v for k, v in idle_report.checks.items() if k.startswith("goal:")}
-    goals_already_true = bool(goal_checks) and all(goal_checks.values())
-    non_trivial_start = not goals_already_true
-    do_nothing_rejected = not idle_report.accepted
-
-    lines = [
-        VerifierLine(
+    # Stage 2: non-trivial start evaluated via pure-state predicates on t=0 settled frame (never empty-goal PASS)
+    goals = list(task.goal if task else plan.goal)
+    if not goals:
+        start_line = VerifierLine(
+            "non_trivial_start",
+            False,
+            "INVALID: task/plan specifies no goals (vacuous task cannot pass non_trivial_start)",
+            {"status": "INVALID", "goals": []},
+        )
+    else:
+        t0_frame = frames[min(start_frames_needed - 1, len(frames) - 1)]
+        start_report = _eval_idle_segment(frames[:start_frames_needed], meta, task, plan, skills, fps)
+        pure_eval: dict[str, bool] = {}
+        for fact in goals:
+            pure = _pure_state_goal_satisfied(fact, t0_frame, meta)
+            if pure is not None:
+                pure_eval[fact] = pure
+            else:
+                pure_eval[fact] = bool(start_report.checks.get(f"goal:{fact}", False))
+        # Trivial if ALL goals are already satisfied at t=0, OR if every pure-state spatial goal is already satisfied
+        spatial_keys = [f for f in goals if _pure_state_goal_satisfied(f, t0_frame, meta) is not None]
+        all_spatial_true = bool(spatial_keys) and all(pure_eval[f] for f in spatial_keys)
+        all_goals_true = all(pure_eval.values())
+        non_trivial_start = not (all_goals_true or all_spatial_true)
+        start_line = VerifierLine(
             "non_trivial_start",
             non_trivial_start,
-            "task goals are not already satisfied at t=0"
+            f"task goals are not already satisfied at t=0 ({pure_eval})"
             if non_trivial_start
-            else f"TRIVIAL START: all goals already true while idle ({goal_checks})",
-            {"goal_checks": goal_checks},
-        ),
+            else f"TRIVIAL START: goal already satisfied at t=0 ({pure_eval})",
+            {"pure_state_goals": pure_eval, "start_window_frames": start_frames_needed},
+        )
+
+    # Stage 3: do-nothing floor evaluated across the full idle rollout
+    floor_report = _eval_idle_segment(frames, meta, task, plan, skills, fps)
+    do_nothing_rejected = not floor_report.accepted
+
+    lines = [
+        VerifierLine(l["name"], l["ok"], l["detail"], l["metrics"]) for l in init_state["lines"]
+    ] + [
+        start_line,
         VerifierLine(
             "do_nothing_floor",
             do_nothing_rejected,
             f"idle policy properly rejected across {len(frames)} frames"
             if do_nothing_rejected
-            else f"DO-NOTHING FLOOR FAILED: idle robot passed acceptance ({idle_report.checks})",
-            {"idle_accepted": idle_report.accepted, "idle_checks": idle_report.checks},
+            else f"DO-NOTHING FLOOR FAILED: idle robot passed acceptance ({floor_report.checks})",
+            {"idle_accepted": floor_report.accepted, "idle_checks": floor_report.checks},
         ),
     ]
     return {
@@ -896,4 +1238,5 @@ def run_task_gauntlet(
         "checks": {l.name: l.ok for l in lines},
         "lines": [{"name": l.name, "ok": l.ok, "detail": l.detail, "metrics": l.metrics} for l in lines],
         "report": "\n".join(l.format_line() for l in lines),
+        "initial_state": init_state,
     }

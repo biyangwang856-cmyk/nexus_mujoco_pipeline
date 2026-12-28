@@ -12,7 +12,11 @@ from nexus.checks.physics_ablation import (
     verify_open_jaw_drop,
 )
 from nexus.checks.robosim_verifier import (
+    KNOWN_ARM_TORQUE_NM,
+    KNOWN_GRIPPER_TORQUE_NM,
+    KNOWN_HAND_FORCE_N,
     audit_model_facts,
+    check_initial_state,
     run_robosim_physics_suite,
     run_task_gauntlet,
 )
@@ -251,7 +255,16 @@ def test_visual_audit_numeric_gates_and_fake_vlm_judge():
         "1": {"geom_name": "g1", "body_name": "target_a", "asset": "asset_a", "kind": "object", "tags": []},
         "2": {"geom_name": "g2", "body_name": "target_b", "asset": "asset_b", "kind": "object", "tags": []},
     }
-    judge = FakeVLMJudge([{"passed": True, "criteria": {"task_complete": True}, "notes": "clean"}])
+    judge = FakeVLMJudge([{
+        "passed": True,
+        "criteria": {
+            "no_visual_penetration": True,
+            "no_floating": True,
+            "natural_posture": True,
+            "task_complete": True,
+        },
+        "notes": "clean",
+    }])
     rep = audit_rendered_frames(
         frames, segmentation=mask, semantics=semantics,
         required_objects=("target_a", "target_b"),
@@ -333,8 +346,93 @@ def test_robosim_model_facts_and_counterfactual_suite_on_live_panda(tmp_path):
     assert suite["checks"]["built"] is True
     assert suite["checks"]["drop"] is True
 
-    # 4. RoboSimStudio dynamic task gauntlet (non_trivial_start + do_nothing_floor)
+    # 4. RoboSimStudio dynamic task gauntlet (split initial_state + non_trivial_start + do_nothing_floor)
+    init_res = check_initial_state(bundle.scene_xml, meta)
+    assert init_res["passed"], init_res["report"]
+    assert init_res["checks"]["init_finite"] is True
+    assert init_res["checks"]["init_penetration"] is True
+    assert init_res["checks"]["init_settle"] is True
+
     gauntlet = run_task_gauntlet(bundle.scene_xml, meta, task, plan, runner.skills, fps=bundle.fps)
     assert gauntlet["passed"], gauntlet["report"]
+    assert gauntlet["checks"]["init_penetration"] is True
     assert gauntlet["checks"]["non_trivial_start"] is True
     assert gauntlet["checks"]["do_nothing_floor"] is True
+
+
+def test_verifier_four_bugfixes_vlm_false_string_o6_caps_and_heavy_invalid(tmp_path, monkeypatch):
+    # Fix 1: O6 arm, carrier, gripper torque & realistic hand force caps are registered
+    assert KNOWN_GRIPPER_TORQUE_NM["linkerhand_o6_arm"] == pytest.approx(0.4)
+    assert KNOWN_GRIPPER_TORQUE_NM["g2_o6"] == pytest.approx(0.4)
+    assert KNOWN_ARM_TORQUE_NM["g2_o6"] == (60.0,) * 7
+    assert len(KNOWN_ARM_TORQUE_NM["linkerhand_o6_arm"]) == 6
+    assert 0 < KNOWN_HAND_FORCE_N["linkerhand_o6_arm"] <= 15.0
+
+    # Fix 4: VLM string "false", partial float 0.2, missing/empty criteria must ALL fail closed
+    frames = np.full((4, 32, 32, 3), 120, dtype=np.uint8)
+    for t in range(4):
+        frames[t, 6:18, 4 + t * 4:12 + t * 4] = [220, 50, 40]
+    all_true = {"no_visual_penetration": True, "no_floating": True, "natural_posture": True, "task_complete": True}
+    for bad_reply in (
+        {"passed": "false", "criteria": all_true},
+        {"passed": "False", "criteria": all_true},
+        {"passed": 0.2, "criteria": all_true},
+        {"passed": -1, "criteria": all_true},
+        {"passed": True, "criteria": {**all_true, "no_floating": "false"}},
+        {"passed": True, "criteria": {}},
+        {"passed": True, "criteria": {"task_complete": True}},  # missing 3 requested criteria -> fail closed
+        {"passed": "uncertain", "criteria": all_true},
+    ):
+        rep = audit_rendered_frames(frames, instruction="test", vlm_judge=FakeVLMJudge([bad_reply]))
+        assert rep.checks["vlm_judge"] is False, bad_reply
+        assert rep.passed is False
+
+    # Fix 2: Blowup (>5m or nonfinite) in heavy, frozen, OR open must report INVALID (ok=False), never PASS/NOTE
+    from nexus.checks import robosim_verifier as rv
+
+    task = TaskRegistry().get("stack_red_on_blue")
+    scene = SceneRegistry().get(task.scene)
+    plan = task_plan(task)
+    runner = EpisodeRunner()
+    ep_dir = tmp_path / "ep"
+    bundle = runner.run(scene, plan, ep_dir, seed=0, task=task)
+    controls = np.load(ep_dir / "controls.npy")
+    _, meta = SceneCompiler().compile(scene, tmp_path / "meta", seed=0)
+
+    orig_replay = rv._replay_mode
+
+    def fake_replay(*args, **kwargs):
+        res = orig_replay(*args, **kwargs)
+        if res["mode"] in ("heavy", "frozen", "open"):
+            res["blowup"] = True
+            res["things"]["red_cube"]["end"] = [2553.0, 0.0, 0.0]
+        return res
+
+    monkeypatch.setattr(rv, "_replay_mode", fake_replay)
+    suite = run_robosim_physics_suite(
+        bundle.scene_xml, controls, meta, task, plan,
+        bundle.acceptance.details["spans"], runner.skills,
+        fps=bundle.fps, modes=("written", "frozen", "open", "heavy"),
+    )
+    assert suite["passed"] is False
+    for mode_name in ("heavy", "frozen", "open"):
+        assert suite["checks"][mode_name] is False, mode_name
+        mline = next(l for l in suite["lines"] if l["name"] == mode_name)
+        assert mline["metrics"].get("status") == "INVALID", mline
+    assert "INVALID" in suite["report"]
+
+    # Fix 3: Pure-state non_trivial_start catches BOTH empty goals AND an already-stacked t=0 scene!
+    empty_plan = replace(plan, goal=[])
+    g_empty = run_task_gauntlet(bundle.scene_xml, meta, None, empty_plan, runner.skills, fps=bundle.fps)
+    assert g_empty["checks"]["non_trivial_start"] is False
+
+    # Place red_cube directly on top of blue_cube at t=0 -> must fail non_trivial_start!
+    trivial_xml = ep_dir / "trivial_start.xml"
+    tree = ET.parse(bundle.scene_xml)
+    blue_b = tree.find(".//body[@name='blue_cube']")
+    red_b = tree.find(".//body[@name='red_cube']")
+    bx, by, bz = [float(v) for v in blue_b.attrib["pos"].split()]
+    red_b.attrib["pos"] = f"{bx} {by} {bz + 0.04}"
+    tree.write(trivial_xml)
+    g_triv = run_task_gauntlet(trivial_xml, meta, task, plan, runner.skills, fps=bundle.fps)
+    assert g_triv["checks"]["non_trivial_start"] is False, g_triv["report"]

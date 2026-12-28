@@ -75,6 +75,7 @@ class QwenVLMJudge:
             "model": self.model,
             "messages": [{"role": "user", "content": content}],
             "temperature": 0,
+            "enable_thinking": False,
             "response_format": {"type": "json_object"},
         }
         request = urllib.request.Request(
@@ -82,9 +83,34 @@ class QwenVLMJudge:
             data=json.dumps(payload, ensure_ascii=False).encode(),
             headers={"Authorization": f"Bearer {self.api_key}", "Content-Type": "application/json"},
         )
-        with urllib.request.urlopen(request, timeout=90) as response:
-            raw = json.loads(response.read())
-        return json.loads(raw["choices"][0]["message"]["content"])
+        try:
+            with urllib.request.urlopen(request, timeout=90) as response:
+                raw = json.loads(response.read())
+            return json.loads(raw["choices"][0]["message"]["content"])
+        except Exception as exc:
+            return {"passed": False, "criteria": {}, "notes": f"judge request/parse error: {type(exc).__name__}: {exc}"}
+
+
+def _parse_bool(value: Any) -> bool:
+    """Strictly parse boolean verdicts; fail closed on string 'false', partial floats, or unknown text."""
+    if isinstance(value, (bool, np.bool_)):
+        return bool(value)
+    if isinstance(value, (int, float, np.integer, np.floating)):
+        if not np.isfinite(value):
+            return False
+        if value == 1:
+            return True
+        if value == 0:
+            return False
+        return False
+    if isinstance(value, str):
+        token = value.strip().lower()
+        if token in {"true", "1", "yes", "pass", "passed"}:
+            return True
+        if token in {"false", "0", "no", "fail", "failed", ""}:
+            return False
+        return False
+    return False
 
 
 def _laplacian_variance(gray: np.ndarray) -> float:
@@ -193,6 +219,15 @@ def audit_rendered_frames(
     if vlm_judge is not None:
         keyframes = select_keyframes(np.asarray(frames_rgb, dtype=np.uint8), count=4)
         vlm_verdict = vlm_judge.judge_keyframes(keyframes, instruction, vlm_criteria)
-        checks["vlm_judge"] = bool(vlm_verdict.get("passed", False))
+        passed_flag = _parse_bool(vlm_verdict.get("passed", False)) if isinstance(vlm_verdict, dict) else False
+        crit_map = vlm_verdict.get("criteria") if isinstance(vlm_verdict, dict) else None
+        if vlm_criteria:
+            crit_ok = (
+                isinstance(crit_map, dict)
+                and all((c in crit_map) and _parse_bool(crit_map[c]) for c in vlm_criteria)
+            )
+        else:
+            crit_ok = isinstance(crit_map, dict) and all(_parse_bool(v) for v in crit_map.values()) if crit_map else True
+        checks["vlm_judge"] = bool(passed_flag and crit_ok)
 
     return VisualAuditReport(passed=all(checks.values()), checks=checks, metrics=metrics, vlm_verdict=vlm_verdict)
