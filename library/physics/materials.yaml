@@ -1,0 +1,83 @@
+# L1 Single Source of Truth — Real-World Material & Surface Contact Parameters
+# All friction values reflect measured Coulomb coefficients (no artificial super-sticky glue).
+# Explicit solref & priority prevent MuJoCo's default 20 ms table from diluting stiff contacts to 12 ms.
+version: "1.0"
+
+materials:
+  lab_bench:
+    description: "Phenolic resin / ESD laboratory benchtop"
+    provenance: "Engineering handbook (dry polymer/resin bench, rigid support)"
+    condim: 6
+    friction: [0.55, 0.008, 0.0005]
+    solref: [0.003, 1.0]
+    solimp: [0.95, 0.995, 0.0003, 0.5, 2.0]
+    priority: 0
+
+  silicone_fingertip:
+    description: "Shore-A 50-60 silicone fingertip pad on dexterous hand"
+    provenance: "Measured elastomer pad on dry metal/polymer (real upper bound ~1.0-1.1)"
+    condim: 6
+    friction: [1.0, 0.015, 0.001]
+    solref: [0.004, 1.0]
+    solimp: [0.92, 0.99, 0.0004, 0.5, 2.0]
+    priority: 1
+
+  stainless_steel:
+    description: "304/316 stainless steel (coin-cell casing, spring washer, instrument housing)"
+    provenance: "ASM Metals Handbook (density ~7900 kg/m^3, dry steel friction 0.30-0.45)"
+    density_kg_m3: 7900.0
+    condim: 6
+    friction: [0.40, 0.005, 0.0003]
+    solref: [0.0025, 1.0]
+    solimp: [0.95, 0.995, 0.0002, 0.5, 2.0]
+    priority: 1
+
+  serrated_steel_tip:
+    description: "Micro-serrated stainless steel precision tweezer inner teeth"
+    provenance: "Micro-serrated metal tip on foil/polymer (effective static friction 0.65-0.85)"
+    density_kg_m3: 7900.0
+    condim: 6
+    friction: [0.80, 0.012, 0.0008]
+    solref: [0.002, 1.0]
+    solimp: [0.95, 0.995, 0.00008, 0.5, 2.0]
+    priority: 2
+
+  pp_pe_separator:
+    description: "Polypropylene/polyethylene battery separator film (~0.30 mm)"
+    provenance: "Celgard PP/PE datasheet (density ~950-1080 kg/m^3, dry friction ~0.35-0.45)"
+    density_kg_m3: 1050.0
+    condim: 6
+    friction: [0.42, 0.006, 0.0004]
+    solref: [0.002, 1.0]
+    solimp: [0.95, 0.995, 0.00005, 0.5, 2.0]
+    priority: 2
+
+  graphite_sheet:
+    description: "Graphite anode electrode disc"
+    provenance: "Battery graphite datasheet (density ~2200 kg/m^3, friction ~0.25-0.40)"
+    density_kg_m3: 2200.0
+    condim: 6
+    friction: [0.35, 0.005, 0.0003]
+    solref: [0.002, 1.0]
+    solimp: [0.95, 0.995, 0.00005, 0.5, 2.0]
+    priority: 2
+
+  zinc_foil:
+    description: "Zinc metal electrode disc"
+    provenance: "Zinc handbook (density 7140 kg/m^3, dry metal friction ~0.40)"
+    density_kg_m3: 7140.0
+    condim: 6
+    friction: [0.42, 0.005, 0.0003]
+    solref: [0.002, 1.0]
+    solimp: [0.95, 0.995, 0.00005, 0.5, 2.0]
+    priority: 2
+
+  polypropylene_tube:
+    description: "Polypropylene 50 mL centrifuge tube"
+    provenance: "Lab PP plasticware (density ~910 kg/m^3, dry friction ~0.45)"
+    density_kg_m3: 910.0
+    condim: 6
+    friction: [0.45, 0.008, 0.0005]
+    solref: [0.003, 1.0]
+    solimp: [0.95, 0.995, 0.00025, 0.5, 2.0]
+    priority: 1

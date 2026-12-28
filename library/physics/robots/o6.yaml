@@ -1,0 +1,38 @@
+# L1 Single Source of Truth — Linker Hand O6 Dexterous Hand Physics Profile
+# Provenance: Nexus Design Doc §3.1.4 & §3.3.1 (candidate values pending 5-bench real hardware SysID)
+version: "1.0"
+robot_id: "o6"
+calibration_status: "candidate_pending_5bench_sysid"
+
+# Real hardware SDK channel order [pitch, yaw, index, middle, ring, pinky]
+# vs MJCF model order [thumb_cmc_yaw, thumb_cmc_pitch, index, middle, ring, pinky]
+sdk_to_mjcf_channel_map: [1, 0, 2, 3, 4, 5]
+
+actuators:
+  names_suffix:
+    - "thumb_cmc_yaw"
+    - "thumb_cmc_pitch"
+    - "index_mcp_pitch"
+    - "middle_mcp_pitch"
+    - "ring_mcp_pitch"
+    - "pinky_mcp_pitch"
+  kp: [20.0, 20.0, 20.0, 20.0, 20.0, 20.0]
+  kv: [0.3, 0.3, 0.3, 0.3, 0.3, 0.3]
+  damping: [0.18, 0.18, 0.18, 0.18, 0.18, 0.18]
+  torque_limit_nm: [0.4, 0.4, 0.4, 0.4, 0.4, 0.4]
+
+contact:
+  material: "silicone_fingertip"
+  self_collision_enabled: true
+  # Must have non-zero bitwise overlap (contype & conaffinity != 0) across intra-hand fingers!
+  required_contype_bit: 1
+  required_conaffinity_bit: 1
+  max_finger_force_p50_n: 10.0
+  max_finger_force_p95_n: 20.0
+
+calibration_benches:
+  - "bench_01_free_space_sweep"
+  - "bench_02_force_gauge_press"
+  - "bench_03_weighted_grasp_slip"
+  - "bench_04_static_and_moving_release"
+  - "bench_05_bimanual_handover"

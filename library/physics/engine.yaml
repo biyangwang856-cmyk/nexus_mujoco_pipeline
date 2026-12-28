@@ -1,0 +1,29 @@
+# L1 Single Source of Truth — MuJoCo Engine & Contact Solver Contract
+# Provenance: Nexus Design Doc §2.2 / §3.1 (pinned MuJoCo 3.3.7, 50 Hz = 40 x 0.5 ms substeps)
+version: "1.0"
+target_mujoco_version: "3.3.7"
+
+option:
+  timestep: 0.0005           # 2000 Hz physical substep (40 substeps per 50 Hz control tick)
+  gravity: [0.0, 0.0, -9.81] # Earth standard gravity [m/s^2]
+  integrator: "implicitfast"
+  cone: "elliptic"           # Real isotropic Coulomb friction cone (not pyramidal)
+  solver: "Newton"
+  iterations: 100
+  tolerance: 1.0e-10
+  ccd_tolerance: 1.0e-10     # Eliminates 9 mm convex-mesh false penetration ghosts
+  noslip_iterations: 3       # Suppresses static contact creep on resting stacks
+  impratio: 1.0
+
+flags:
+  multiccd: "enable"         # Multi-point contact manifolds for flat faces & thin discs
+
+audit_thresholds:
+  max_timestep_s: 0.0005
+  max_ccd_tolerance: 1.0e-9
+  require_multiccd: true
+  min_solref_timeconst_factor: 2.5   # solref[0] >= 2.5 * timestep to prevent numerical ringing
+  max_effective_solref_s: 0.006      # Catch silent 20 ms default table dilution (e.g. 4 ms -> 12 ms)
+  max_thin_width_ratio: 0.35         # effective solimp.width <= 0.35 * min_thickness for thin geoms
+  thin_geom_threshold_m: 0.001       # Geoms thinner than 1.0 mm require thin-body impedance guard
+  max_realistic_friction: 1.2        # Physical ceiling for rubber/silicone contact pads (no fake glue)

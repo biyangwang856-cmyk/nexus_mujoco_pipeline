@@ -1,0 +1,13 @@
+# L1 Single Source of Truth — Agibot G2 Dual-Arm Robot Physics Profile
+# Provenance: Nexus Design Doc §3.1.4 (candidate real-hardware torque limits, pending bench verification)
+version: "1.0"
+robot_id: "g2"
+calibration_status: "candidate_hardware_spec"
+
+arm:
+  dof_per_arm: 7
+  torque_limit_nm: [60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0]
+  velocity_limit_rad_s: [2.0, 2.0, 2.0, 2.0, 2.5, 2.5, 2.5]
+  damping_nm_s_rad: [2.0, 2.0, 2.0, 1.5, 1.0, 1.0, 0.8]
+  armature: [0.05, 0.05, 0.05, 0.04, 0.02, 0.02, 0.01]
+  self_collision_enabled: true

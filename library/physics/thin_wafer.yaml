@@ -1,0 +1,17 @@
+# L1 Single Source of Truth — Sub-Millimeter Thin-Body Stabilization Policy
+# Prevents tunneling when geom thickness h <= 1.0 mm (e.g. 0.30 mm separator film)
+# against default 1.0 mm solimp.width and 20 ms table solref.
+version: "1.0"
+
+thin_body_policy:
+  thickness_threshold_m: 0.001     # Applies to geoms with min full thickness <= 1.0 mm
+  require_multiccd: true           # Multi-point contact manifold prevents disc tipping
+  solref: [0.002, 1.0]             # 2.0 ms critically damped (>= 4 * 0.5 ms timestep)
+  solimp_dmin: 0.95
+  solimp_dmax: 0.995
+  solimp_width_fraction: 0.167     # width = min(h / 6, 0.00005 m) -> <= 0.05 mm on 0.30 mm film
+  solimp_width_max_m: 0.00005
+  solimp_midpoint: 0.5
+  solimp_power: 2.0
+  min_priority: 2                  # Beats default priority=0 benchtop to prevent 20 ms dilution
+  condim: 6
